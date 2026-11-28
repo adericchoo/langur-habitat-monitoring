@@ -49,7 +49,7 @@
 # Sources were read between 2026-11-19 and 2026-11-23. Quotes are kept short
 # and the bank stores no full texts, so it can sit in a public repository.
 
-bank_version: "0.5"
+bank_version: "0.6"
 
 cases:
   - id: VN-MINERALS-2024
@@ -156,7 +156,7 @@ cases:
       - title: "Ninh Binh newspaper: Ninh Binh set to establish conservation area for endangered Delacour's langurs (8 Oct 2025)"
         url: https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html
         locator: "news article"
-        quote: "Those projects will also carry out soil rehabilitation and environmental restoration."
+        quote: "Those projects will also carry out soil rehabilitation and environmental restoration"
         checked: full_text
     reviewed_by_svw: false
 
@@ -317,7 +317,7 @@ cases:
       been shown to hold back industrial pressure such as quarrying.
     sources:
       - title: "PANORAMA Solutions: Conservation of Delacour's Langur in Van Long Wetland Nature Reserve, Vietnam"
-        url: https://panorama.solutions/fr/node/5880
+        url: https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam
         locator: "case-study page"
         quote: "Recent counts confirmed c. 150-160 individuals of this langur"
         checked: full_text
@@ -384,7 +384,7 @@ cases:
       - title: "VietnamPlus: Ninh Binh establishes world's largest Delacour's langur sanctuary (6 Nov 2026)"
         url: https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp
         locator: "news article"
-        quote: "the conservation area covers 3,182ha, including over 3,016ha of natural limestone forest"
+        quote: "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest"
         checked: full_text
       - title: "Ninh Binh newspaper: Ninh Binh set to establish conservation area for endangered Delacour's langurs (8 Oct 2025)"
         url: https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html
