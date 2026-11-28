@@ -14,6 +14,7 @@ data/
 web/public/basemap/
 # Local Earth Engine configuration may contain private asset IDs.
 pipeline/gee/scripts/asset_config.local.js
+pipeline/gee/private/
 # secrets
 .env
 .env.*
