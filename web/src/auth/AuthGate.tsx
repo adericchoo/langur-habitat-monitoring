@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 
-type Role = 'viewer' | 'analyst'
+type Role = 'user' | 'admin'
 type Session = { name: string; role: Role }
 
 export default function AuthGate() {
@@ -14,8 +14,8 @@ export default function AuthGate() {
   function demoLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const accounts: Record<string, { password: string; name: string; role: Role }> = {
-      viewer: { password: 'view-demo', name: 'Demo viewer', role: 'viewer' },
-      analyst: { password: 'analyze-demo', name: 'Demo analyst', role: 'analyst' },
+      user: { password: 'user-demo', name: 'Demo user', role: 'user' },
+      admin: { password: 'admin-demo', name: 'Demo admin', role: 'admin' },
     }
     const account = accounts[username.trim().toLowerCase()]
     if (!import.meta.env.DEV || !account || account.password !== password) {
@@ -35,7 +35,7 @@ export default function AuthGate() {
         if (typeof value !== 'object' || value === null) return null
         const candidate = value as Record<string, unknown>
         return typeof candidate.name === 'string' &&
-          (candidate.role === 'viewer' || candidate.role === 'analyst')
+          (candidate.role === 'user' || candidate.role === 'admin')
           ? { name: candidate.name, role: candidate.role } as Session : null
       })
       .then(setSession)
@@ -63,7 +63,7 @@ export default function AuthGate() {
           </label>
           <button type="submit" className="rounded-pill bg-navy px-4 py-2 text-sm font-semibold text-white">Sign in</button>
         </form>
-        <p className="mt-4 text-xs text-secondary">Demo accounts: viewer / view-demo · analyst / analyze-demo</p>
+        <p className="mt-4 text-xs text-secondary">Demo accounts: user / user-demo · admin / admin-demo</p>
       </> : <>
         <p className="mt-3 text-sm text-secondary">Sign in through your organisation to view approved results.</p>
         <a href="/api/login" className="mt-5 inline-block rounded-pill bg-navy px-4 py-2 text-sm font-semibold text-white">Continue to sign in</a>
