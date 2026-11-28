@@ -1,17 +1,17 @@
 {
   "provenance": {
-    "bank_version": "0.5",
-    "bank_hash": "sha256:8df3dc55",
+    "bank_version": "0.6",
+    "bank_hash": "sha256:a4061da5",
     "config_version": "0.4-provisional",
-    "config_hash": "sha256:cef913f8"
+    "config_hash": "sha256:76eb15d5"
   },
   "caveat": "Screening output. Each flagged patch is a suspected land-cover change from satellite classification, and the options are matched from a curated case bank by fixed rules. Save Vietnam's Wildlife reviews every brief before it is used.",
   "overview": {
     "run": "This run (2025) scored 183 suspected forest-loss patches across 7 sites: 2 in the top priority tier, 31 in the middle and 150 in the lowest. The three sites with the highest-ranked patches are briefed: Tam Diep (42 patches, top priority 64.7); Kim Bang (27 patches, top priority 60.3); and Van Long - Dong Tam (33 patches, top priority 57.0). The other four sites (Cuc Phuong, Hoa Lu / Trang An, Huong Son - Lac Thuy and Pu Luong) hold the remaining 81 patches and are not briefed this run. No option is ready to raise outright yet: each one still has a condition to confirm or is already in place and needs checking. None of the cases has been reviewed by Save Vietnam's Wildlife yet.",
     "sites": {
-      "tam-diep-forest-nb": "**Tam Diep** has 42 suspected quarry patches, 154.9 ha in total; one of them is in the top priority tier. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. [A conservation-area designation like Kim Bang's](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp) would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years. [India's fixed no-mining buffer around protected areas](https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf) would ban mining within a set distance of the protected area, but it needs groundwork first: the condition \"the patch is within a defined buffer of a protected-area boundary\" is not met here.",
-      "kim-bang": "**Kim Bang** has 27 suspected quarry patches, 372.7 ha in total; one of them is in the top priority tier. [Kim Bang's conservation-area designation (November 2026)](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp) is already in place here, so the first step is to check whether the flagged patches fall inside the new boundary, which the data behind this run predates. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. [India's fixed no-mining buffer around protected areas](https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf) would ban mining within a set distance of the protected area, but it needs groundwork first: the condition \"the patch is within a defined buffer of a protected-area boundary\" is not met here.",
-      "van-long-dong-tam": "**Van Long - Dong Tam** has 33 suspected quarry patches, 55.0 ha in total; the highest-ranked is in the middle priority tier. Of these, 3 lie inside a protected area (Nature Reserve), 10 in a protected-area buffer zone and 20 outside any protected area, and the options differ between them. For the 3 patches inside a protected area (Nature Reserve): [Van Long's community-backed reserve management](https://panorama.solutions/fr/node/5880) is already in place here, so the question is whether it is working: ask the reserve's management board whether it knew of the clearing and what enforcement followed. [The Minerals Law's ban on mining in special-use and protective forest](https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf) would make quarrying here a breach of an existing prohibition; before raising it, confirm that the province's land records classify this land as special-use or protective forest. For the 10 patches in a protected-area buffer zone: Van Long's community-backed reserve management covers these patches too. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. For the 20 patches outside any protected area: The restoration deposit for quarries (Decree 08/2022) applies to these patches too, on the same conditions. [A conservation-area designation like Kim Bang's](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp) would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years."
+      "tam-diep-forest-nb": "**Tam Diep** has 42 suspected quarry patches, 154.9 ha in total; one of them is in the top priority tier. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. [A conservation-area designation like Kim Bang's](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest) would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years. [India's fixed no-mining buffer around protected areas](https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf) would ban mining within a set distance of the protected area, but it needs groundwork first: the condition \"the patch is within a defined buffer of a protected-area boundary\" is not met here.",
+      "kim-bang": "**Kim Bang** has 27 suspected quarry patches, 372.7 ha in total; one of them is in the top priority tier. [Kim Bang's conservation-area designation (November 2026)](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest) is already in place here, so the first step is to check whether the flagged patches fall inside the new boundary, which the data behind this run predates. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. [India's fixed no-mining buffer around protected areas](https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf) would ban mining within a set distance of the protected area, but it needs groundwork first: the condition \"the patch is within a defined buffer of a protected-area boundary\" is not met here.",
+      "van-long-dong-tam": "**Van Long - Dong Tam** has 33 suspected quarry patches, 55.0 ha in total; the highest-ranked is in the middle priority tier. Of these, 3 lie inside a protected area (Nature Reserve), 10 in a protected-area buffer zone and 20 outside any protected area, and the options differ between them. For the 3 patches inside a protected area (Nature Reserve): [Van Long's community-backed reserve management](https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam#:~:text=Recent%20counts%20confirmed%20c.%20150%2D160%20individuals%20of%20this%20langur) is already in place here, so the question is whether it is working: ask the reserve's management board whether it knew of the clearing and what enforcement followed. [The Minerals Law's ban on mining in special-use and protective forest](https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf) would make quarrying here a breach of an existing prohibition; before raising it, confirm that the province's land records classify this land as special-use or protective forest. For the 10 patches in a protected-area buffer zone: Van Long's community-backed reserve management covers these patches too. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. For the 20 patches outside any protected area: The restoration deposit for quarries (Decree 08/2022) applies to these patches too, on the same conditions. [A conservation-area designation like Kim Bang's](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest) would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years."
     }
   },
   "briefs": [
@@ -180,14 +180,16 @@
                   "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
                   "locator": "Decree 08/2022/ND-CP, Article 37(1)",
                   "quote": "provides adequate funding for environmental remediation and improvement",
-                  "checked": "passage"
+                  "checked": "passage",
+                  "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
                 },
                 {
                   "title": "Ninh Binh newspaper: Ninh Binh set to establish conservation area for endangered Delacour's langurs (8 Oct 2025)",
                   "url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html",
                   "locator": "news article",
-                  "quote": "Those projects will also carry out soil rehabilitation and environmental restoration.",
-                  "checked": "full_text"
+                  "quote": "Those projects will also carry out soil rehabilitation and environmental restoration",
+                  "checked": "full_text",
+                  "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
               "reviewed_by_svw": false,
@@ -236,29 +238,33 @@
                   "title": "VietnamPlus: Ninh Binh establishes world's largest Delacour's langur sanctuary (6 Nov 2026)",
                   "url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp",
                   "locator": "news article",
-                  "quote": "the conservation area covers 3,182ha, including over 3,016ha of natural limestone forest",
-                  "checked": "full_text"
+                  "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
+                  "checked": "full_text",
+                  "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
                 },
                 {
                   "title": "Ninh Binh newspaper: Ninh Binh set to establish conservation area for endangered Delacour's langurs (8 Oct 2025)",
                   "url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html",
                   "locator": "news article",
                   "quote": "mining sites within the planned reserve have been excluded",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=mining%20sites%20within%20the%20planned%20reserve%20have%20been%20excluded"
                 },
                 {
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "recommendation (1)",
                   "quote": "Urgently establish the Kim Bang Species and Habitat Conservation Area",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
                 },
                 {
                   "title": "The Star: Petition submitted to set up conservation area for rare langur species in Ninh Binh (2 Aug 2025)",
                   "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh",
                   "locator": "news article",
                   "quote": "Since 2016, conservation organisations and Government agencies have proposed establishing",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh#:~:text=Since%202016%2C%20conservation%20organisations%20and%20Government%20agencies%20have%20proposed%20establishing"
                 }
               ],
               "reviewed_by_svw": false,
@@ -303,14 +309,16 @@
                   "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
                   "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
                   "quote": "within an area of one kilometre from the boundary of such National Park",
-                  "checked": "passage"
+                  "checked": "passage",
+                  "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
                 },
                 {
                   "title": "Down To Earth: Supreme Court modifies order on construction ban within one kilometre of protected areas (26 Apr 2023)",
                   "url": "https://www.downtoearth.org.in/forests/supreme-court-modifies-order-on-construction-ban-within-one-kilometre-of-protected-areas-88982",
                   "locator": "news report",
                   "quote": "There are 104 national parks and 558 wildlife sanctuaries in India",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.downtoearth.org.in/forests/supreme-court-modifies-order-on-construction-ban-within-one-kilometre-of-protected-areas-88982#:~:text=There%20are%20104%20national%20parks%20and%20558%20wildlife%20sanctuaries%20in%20India"
                 }
               ],
               "reviewed_by_svw": false,
@@ -349,9 +357,9 @@
           ]
         }
       ],
-      "scoring_config_hash": "sha256:27c5a3e2",
-      "build_run_id": "build-20261123T125645Z",
-      "overview": "**Tam Diep** has 42 suspected quarry patches, 154.9 ha in total; one of them is in the top priority tier. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. [A conservation-area designation like Kim Bang's](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp) would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years. [India's fixed no-mining buffer around protected areas](https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf) would ban mining within a set distance of the protected area, but it needs groundwork first: the condition \"the patch is within a defined buffer of a protected-area boundary\" is not met here."
+      "scoring_config_hash": "sha256:8f17ce7c",
+      "build_run_id": "build-20261123T143312Z",
+      "overview": "**Tam Diep** has 42 suspected quarry patches, 154.9 ha in total; one of them is in the top priority tier. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. [A conservation-area designation like Kim Bang's](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest) would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years. [India's fixed no-mining buffer around protected areas](https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf) would ban mining within a set distance of the protected area, but it needs groundwork first: the condition \"the patch is within a defined buffer of a protected-area boundary\" is not met here."
     },
     {
       "site_id": "kim-bang",
@@ -490,29 +498,33 @@
                   "title": "VietnamPlus: Ninh Binh establishes world's largest Delacour's langur sanctuary (6 Nov 2026)",
                   "url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp",
                   "locator": "news article",
-                  "quote": "the conservation area covers 3,182ha, including over 3,016ha of natural limestone forest",
-                  "checked": "full_text"
+                  "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
+                  "checked": "full_text",
+                  "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
                 },
                 {
                   "title": "Ninh Binh newspaper: Ninh Binh set to establish conservation area for endangered Delacour's langurs (8 Oct 2025)",
                   "url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html",
                   "locator": "news article",
                   "quote": "mining sites within the planned reserve have been excluded",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=mining%20sites%20within%20the%20planned%20reserve%20have%20been%20excluded"
                 },
                 {
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "recommendation (1)",
                   "quote": "Urgently establish the Kim Bang Species and Habitat Conservation Area",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
                 },
                 {
                   "title": "The Star: Petition submitted to set up conservation area for rare langur species in Ninh Binh (2 Aug 2025)",
                   "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh",
                   "locator": "news article",
                   "quote": "Since 2016, conservation organisations and Government agencies have proposed establishing",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh#:~:text=Since%202016%2C%20conservation%20organisations%20and%20Government%20agencies%20have%20proposed%20establishing"
                 }
               ],
               "reviewed_by_svw": false,
@@ -558,14 +570,16 @@
                   "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
                   "locator": "Decree 08/2022/ND-CP, Article 37(1)",
                   "quote": "provides adequate funding for environmental remediation and improvement",
-                  "checked": "passage"
+                  "checked": "passage",
+                  "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
                 },
                 {
                   "title": "Ninh Binh newspaper: Ninh Binh set to establish conservation area for endangered Delacour's langurs (8 Oct 2025)",
                   "url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html",
                   "locator": "news article",
-                  "quote": "Those projects will also carry out soil rehabilitation and environmental restoration.",
-                  "checked": "full_text"
+                  "quote": "Those projects will also carry out soil rehabilitation and environmental restoration",
+                  "checked": "full_text",
+                  "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
               "reviewed_by_svw": false,
@@ -610,14 +624,16 @@
                   "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
                   "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
                   "quote": "within an area of one kilometre from the boundary of such National Park",
-                  "checked": "passage"
+                  "checked": "passage",
+                  "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
                 },
                 {
                   "title": "Down To Earth: Supreme Court modifies order on construction ban within one kilometre of protected areas (26 Apr 2023)",
                   "url": "https://www.downtoearth.org.in/forests/supreme-court-modifies-order-on-construction-ban-within-one-kilometre-of-protected-areas-88982",
                   "locator": "news report",
                   "quote": "There are 104 national parks and 558 wildlife sanctuaries in India",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.downtoearth.org.in/forests/supreme-court-modifies-order-on-construction-ban-within-one-kilometre-of-protected-areas-88982#:~:text=There%20are%20104%20national%20parks%20and%20558%20wildlife%20sanctuaries%20in%20India"
                 }
               ],
               "reviewed_by_svw": false,
@@ -656,9 +672,9 @@
           ]
         }
       ],
-      "scoring_config_hash": "sha256:27c5a3e2",
-      "build_run_id": "build-20261123T125645Z",
-      "overview": "**Kim Bang** has 27 suspected quarry patches, 372.7 ha in total; one of them is in the top priority tier. [Kim Bang's conservation-area designation (November 2026)](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp) is already in place here, so the first step is to check whether the flagged patches fall inside the new boundary, which the data behind this run predates. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. [India's fixed no-mining buffer around protected areas](https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf) would ban mining within a set distance of the protected area, but it needs groundwork first: the condition \"the patch is within a defined buffer of a protected-area boundary\" is not met here."
+      "scoring_config_hash": "sha256:8f17ce7c",
+      "build_run_id": "build-20261123T143312Z",
+      "overview": "**Kim Bang** has 27 suspected quarry patches, 372.7 ha in total; one of them is in the top priority tier. [Kim Bang's conservation-area designation (November 2026)](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest) is already in place here, so the first step is to check whether the flagged patches fall inside the new boundary, which the data behind this run predates. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. [India's fixed no-mining buffer around protected areas](https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf) would ban mining within a set distance of the protected area, but it needs groundwork first: the condition \"the patch is within a defined buffer of a protected-area boundary\" is not met here."
     },
     {
       "site_id": "van-long-dong-tam",
@@ -771,10 +787,11 @@
               "sources": [
                 {
                   "title": "PANORAMA Solutions: Conservation of Delacour's Langur in Van Long Wetland Nature Reserve, Vietnam",
-                  "url": "https://panorama.solutions/fr/node/5880",
+                  "url": "https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam",
                   "locator": "case-study page",
                   "quote": "Recent counts confirmed c. 150-160 individuals of this langur",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam#:~:text=Recent%20counts%20confirmed%20c.%20150%2D160%20individuals%20of%20this%20langur"
                 }
               ],
               "reviewed_by_svw": false,
@@ -819,14 +836,16 @@
                   "url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf",
                   "locator": "Article 26(1)(c)",
                   "quote": "Special-use forest, protective forest; geological sanctuaries, marine sanctuaries as per the law",
-                  "checked": "passage"
+                  "checked": "passage",
+                  "deep_url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf"
                 },
                 {
                   "title": "Ministry of Industry and Trade: Completing the legal framework for mineral extraction activities",
                   "url": "https://moit.gov.vn/en/news/completing-the-legal-framework-for-mineral-extraction-activities.html",
                   "locator": "news item",
                   "quote": "54/2024/QH15, which took effect on July 1, 2025",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://moit.gov.vn/en/news/completing-the-legal-framework-for-mineral-extraction-activities.html#:~:text=54%2F2024%2FQH15%2C%20which%20took%20effect%20on%20July%201%2C%202025"
                 }
               ],
               "reviewed_by_svw": false,
@@ -870,14 +889,16 @@
                   "url": "https://luatminhkhue.vn/van-ban/tai-d33857.aspx",
                   "locator": "Article 14(2)",
                   "quote": "Natural forests shall not be repurposed, except projects of national importance",
-                  "checked": "passage"
+                  "checked": "passage",
+                  "deep_url": "https://luatminhkhue.vn/van-ban/tai-d33857.aspx#:~:text=Natural%20forests%20shall%20not%20be%20repurposed%2C%20except%20projects%20of%20national%20importance"
                 },
                 {
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "page 1",
                   "quote": "only four rangers currently work at the station",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
                 }
               ],
               "reviewed_by_svw": false,
@@ -967,10 +988,11 @@
               "sources": [
                 {
                   "title": "PANORAMA Solutions: Conservation of Delacour's Langur in Van Long Wetland Nature Reserve, Vietnam",
-                  "url": "https://panorama.solutions/fr/node/5880",
+                  "url": "https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam",
                   "locator": "case-study page",
                   "quote": "Recent counts confirmed c. 150-160 individuals of this langur",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam#:~:text=Recent%20counts%20confirmed%20c.%20150%2D160%20individuals%20of%20this%20langur"
                 }
               ],
               "reviewed_by_svw": false,
@@ -1016,14 +1038,16 @@
                   "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
                   "locator": "Decree 08/2022/ND-CP, Article 37(1)",
                   "quote": "provides adequate funding for environmental remediation and improvement",
-                  "checked": "passage"
+                  "checked": "passage",
+                  "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
                 },
                 {
                   "title": "Ninh Binh newspaper: Ninh Binh set to establish conservation area for endangered Delacour's langurs (8 Oct 2025)",
                   "url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html",
                   "locator": "news article",
-                  "quote": "Those projects will also carry out soil rehabilitation and environmental restoration.",
-                  "checked": "full_text"
+                  "quote": "Those projects will also carry out soil rehabilitation and environmental restoration",
+                  "checked": "full_text",
+                  "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
               "reviewed_by_svw": false,
@@ -1072,29 +1096,33 @@
                   "title": "VietnamPlus: Ninh Binh establishes world's largest Delacour's langur sanctuary (6 Nov 2026)",
                   "url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp",
                   "locator": "news article",
-                  "quote": "the conservation area covers 3,182ha, including over 3,016ha of natural limestone forest",
-                  "checked": "full_text"
+                  "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
+                  "checked": "full_text",
+                  "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
                 },
                 {
                   "title": "Ninh Binh newspaper: Ninh Binh set to establish conservation area for endangered Delacour's langurs (8 Oct 2025)",
                   "url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html",
                   "locator": "news article",
                   "quote": "mining sites within the planned reserve have been excluded",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=mining%20sites%20within%20the%20planned%20reserve%20have%20been%20excluded"
                 },
                 {
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "recommendation (1)",
                   "quote": "Urgently establish the Kim Bang Species and Habitat Conservation Area",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
                 },
                 {
                   "title": "The Star: Petition submitted to set up conservation area for rare langur species in Ninh Binh (2 Aug 2025)",
                   "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh",
                   "locator": "news article",
                   "quote": "Since 2016, conservation organisations and Government agencies have proposed establishing",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh#:~:text=Since%202016%2C%20conservation%20organisations%20and%20Government%20agencies%20have%20proposed%20establishing"
                 }
               ],
               "reviewed_by_svw": false,
@@ -1210,14 +1238,16 @@
                   "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
                   "locator": "Decree 08/2022/ND-CP, Article 37(1)",
                   "quote": "provides adequate funding for environmental remediation and improvement",
-                  "checked": "passage"
+                  "checked": "passage",
+                  "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
                 },
                 {
                   "title": "Ninh Binh newspaper: Ninh Binh set to establish conservation area for endangered Delacour's langurs (8 Oct 2025)",
                   "url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html",
                   "locator": "news article",
-                  "quote": "Those projects will also carry out soil rehabilitation and environmental restoration.",
-                  "checked": "full_text"
+                  "quote": "Those projects will also carry out soil rehabilitation and environmental restoration",
+                  "checked": "full_text",
+                  "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
               "reviewed_by_svw": false,
@@ -1266,29 +1296,33 @@
                   "title": "VietnamPlus: Ninh Binh establishes world's largest Delacour's langur sanctuary (6 Nov 2026)",
                   "url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp",
                   "locator": "news article",
-                  "quote": "the conservation area covers 3,182ha, including over 3,016ha of natural limestone forest",
-                  "checked": "full_text"
+                  "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
+                  "checked": "full_text",
+                  "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
                 },
                 {
                   "title": "Ninh Binh newspaper: Ninh Binh set to establish conservation area for endangered Delacour's langurs (8 Oct 2025)",
                   "url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html",
                   "locator": "news article",
                   "quote": "mining sites within the planned reserve have been excluded",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=mining%20sites%20within%20the%20planned%20reserve%20have%20been%20excluded"
                 },
                 {
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "recommendation (1)",
                   "quote": "Urgently establish the Kim Bang Species and Habitat Conservation Area",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
                 },
                 {
                   "title": "The Star: Petition submitted to set up conservation area for rare langur species in Ninh Binh (2 Aug 2025)",
                   "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh",
                   "locator": "news article",
                   "quote": "Since 2016, conservation organisations and Government agencies have proposed establishing",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh#:~:text=Since%202016%2C%20conservation%20organisations%20and%20Government%20agencies%20have%20proposed%20establishing"
                 }
               ],
               "reviewed_by_svw": false,
@@ -1333,14 +1367,16 @@
                   "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
                   "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
                   "quote": "within an area of one kilometre from the boundary of such National Park",
-                  "checked": "passage"
+                  "checked": "passage",
+                  "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
                 },
                 {
                   "title": "Down To Earth: Supreme Court modifies order on construction ban within one kilometre of protected areas (26 Apr 2023)",
                   "url": "https://www.downtoearth.org.in/forests/supreme-court-modifies-order-on-construction-ban-within-one-kilometre-of-protected-areas-88982",
                   "locator": "news report",
                   "quote": "There are 104 national parks and 558 wildlife sanctuaries in India",
-                  "checked": "full_text"
+                  "checked": "full_text",
+                  "deep_url": "https://www.downtoearth.org.in/forests/supreme-court-modifies-order-on-construction-ban-within-one-kilometre-of-protected-areas-88982#:~:text=There%20are%20104%20national%20parks%20and%20558%20wildlife%20sanctuaries%20in%20India"
                 }
               ],
               "reviewed_by_svw": false,
@@ -1379,9 +1415,9 @@
           ]
         }
       ],
-      "scoring_config_hash": "sha256:27c5a3e2",
-      "build_run_id": "build-20261123T125645Z",
-      "overview": "**Van Long - Dong Tam** has 33 suspected quarry patches, 55.0 ha in total; the highest-ranked is in the middle priority tier. Of these, 3 lie inside a protected area (Nature Reserve), 10 in a protected-area buffer zone and 20 outside any protected area, and the options differ between them. For the 3 patches inside a protected area (Nature Reserve): [Van Long's community-backed reserve management](https://panorama.solutions/fr/node/5880) is already in place here, so the question is whether it is working: ask the reserve's management board whether it knew of the clearing and what enforcement followed. [The Minerals Law's ban on mining in special-use and protective forest](https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf) would make quarrying here a breach of an existing prohibition; before raising it, confirm that the province's land records classify this land as special-use or protective forest. For the 10 patches in a protected-area buffer zone: Van Long's community-backed reserve management covers these patches too. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. For the 20 patches outside any protected area: The restoration deposit for quarries (Decree 08/2022) applies to these patches too, on the same conditions. [A conservation-area designation like Kim Bang's](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp) would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years."
+      "scoring_config_hash": "sha256:8f17ce7c",
+      "build_run_id": "build-20261123T143312Z",
+      "overview": "**Van Long - Dong Tam** has 33 suspected quarry patches, 55.0 ha in total; the highest-ranked is in the middle priority tier. Of these, 3 lie inside a protected area (Nature Reserve), 10 in a protected-area buffer zone and 20 outside any protected area, and the options differ between them. For the 3 patches inside a protected area (Nature Reserve): [Van Long's community-backed reserve management](https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam#:~:text=Recent%20counts%20confirmed%20c.%20150%2D160%20individuals%20of%20this%20langur) is already in place here, so the question is whether it is working: ask the reserve's management board whether it knew of the clearing and what enforcement followed. [The Minerals Law's ban on mining in special-use and protective forest](https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf) would make quarrying here a breach of an existing prohibition; before raising it, confirm that the province's land records classify this land as special-use or protective forest. For the 10 patches in a protected-area buffer zone: Van Long's community-backed reserve management covers these patches too. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. For the 20 patches outside any protected area: The restoration deposit for quarries (Decree 08/2022) applies to these patches too, on the same conditions. [A conservation-area designation like Kim Bang's](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest) would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years."
     }
   ],
   "not_briefed": {

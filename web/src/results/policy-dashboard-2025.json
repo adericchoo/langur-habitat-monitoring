@@ -3,7 +3,7 @@
   "run_year": "2025",
   "earliest_change_year": "2017",
   "caveat": "Screening output. Each flagged patch is a suspected land-cover change from satellite classification, and the options are matched from a curated case bank by fixed rules. Save Vietnam's Wildlife reviews every brief before it is used.",
-  "bank_version": "0.5",
+  "bank_version": "0.6",
   "run": {
     "patches": 183,
     "sites": 7,
@@ -55,7 +55,8 @@
             "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
             "locator": "Decree 08/2022/ND-CP, Article 37(1)",
             "quote": "provides adequate funding for environmental remediation and improvement",
-            "checked": "passage"
+            "checked": "passage",
+            "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
           },
           "reviewed_by_svw": false
         },
@@ -79,8 +80,9 @@
             "title": "VietnamPlus: Ninh Binh establishes world's largest Delacour's langur sanctuary (6 Nov 2026)",
             "url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp",
             "locator": "news article",
-            "quote": "the conservation area covers 3,182ha, including over 3,016ha of natural limestone forest",
-            "checked": "full_text"
+            "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
+            "checked": "full_text",
+            "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
           },
           "reviewed_by_svw": false
         },
@@ -105,7 +107,8 @@
             "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
             "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
             "quote": "within an area of one kilometre from the boundary of such National Park",
-            "checked": "passage"
+            "checked": "passage",
+            "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
           },
           "reviewed_by_svw": false
         }
@@ -152,8 +155,9 @@
             "title": "VietnamPlus: Ninh Binh establishes world's largest Delacour's langur sanctuary (6 Nov 2026)",
             "url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp",
             "locator": "news article",
-            "quote": "the conservation area covers 3,182ha, including over 3,016ha of natural limestone forest",
-            "checked": "full_text"
+            "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
+            "checked": "full_text",
+            "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
           },
           "reviewed_by_svw": false
         },
@@ -178,7 +182,8 @@
             "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
             "locator": "Decree 08/2022/ND-CP, Article 37(1)",
             "quote": "provides adequate funding for environmental remediation and improvement",
-            "checked": "passage"
+            "checked": "passage",
+            "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
           },
           "reviewed_by_svw": false
         },
@@ -203,7 +208,8 @@
             "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
             "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
             "quote": "within an area of one kilometre from the boundary of such National Park",
-            "checked": "passage"
+            "checked": "passage",
+            "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
           },
           "reviewed_by_svw": false
         }
@@ -247,10 +253,11 @@
           "applies_to": "3 areas inside a protected area (Nature Reserve) and 10 in a protected-area buffer zone",
           "source": {
             "title": "PANORAMA Solutions: Conservation of Delacour's Langur in Van Long Wetland Nature Reserve, Vietnam",
-            "url": "https://panorama.solutions/fr/node/5880",
+            "url": "https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam",
             "locator": "case-study page",
             "quote": "Recent counts confirmed c. 150-160 individuals of this langur",
-            "checked": "full_text"
+            "checked": "full_text",
+            "deep_url": "https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam#:~:text=Recent%20counts%20confirmed%20c.%20150%2D160%20individuals%20of%20this%20langur"
           },
           "reviewed_by_svw": false
         },
@@ -275,7 +282,8 @@
             "url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf",
             "locator": "Article 26(1)(c)",
             "quote": "Special-use forest, protective forest; geological sanctuaries, marine sanctuaries as per the law",
-            "checked": "passage"
+            "checked": "passage",
+            "deep_url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf"
           },
           "reviewed_by_svw": false
         },
@@ -300,7 +308,8 @@
             "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
             "locator": "Decree 08/2022/ND-CP, Article 37(1)",
             "quote": "provides adequate funding for environmental remediation and improvement",
-            "checked": "passage"
+            "checked": "passage",
+            "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
           },
           "reviewed_by_svw": false
         },
@@ -324,8 +333,9 @@
             "title": "VietnamPlus: Ninh Binh establishes world's largest Delacour's langur sanctuary (6 Nov 2026)",
             "url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp",
             "locator": "news article",
-            "quote": "the conservation area covers 3,182ha, including over 3,016ha of natural limestone forest",
-            "checked": "full_text"
+            "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
+            "checked": "full_text",
+            "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
           },
           "reviewed_by_svw": false
         }

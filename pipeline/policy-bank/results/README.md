@@ -6,7 +6,7 @@ the team decides to keep a run.
 
 | File | Run | Inputs | Code |
 | --- | --- | --- | --- |
-| `policy-briefs-2025.json` | 2017 → 2025 classification, build `build-20261123T125645Z` | 183 scored hotspots across 7 sites | case bank 0.5, policy config 0.4-provisional, commit `0ae6175` |
+| `policy-briefs-2025.json` | 2017 → 2025 classification, build `build-20261123T125645Z` | 183 scored hotspots across 7 sites | case bank 0.6, policy config 0.4-provisional, commit `6d046a1` |
 
 **Not yet reviewed by Save Vietnam's Wildlife.** Every option in the file
 carries `reviewed_by_svw: false`. Treat it as screening output: each flagged
