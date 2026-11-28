@@ -7,8 +7,9 @@ copied verbatim to `pipeline/gee/private/classifier_2017_2025_code_editor.js` on
 this machine. That path is gitignored because the script contains private asset
 references. SHA-256 of the copy:
 `60209D3A61DAD3E521914409291E26795C5F7083D2EABA07F9FD1165C9A8DDB5`.
-The copy was supplied by the user; it has not been run or independently verified
-in this checkout. Do not commit it or its asset IDs to this public repository.
+The user supplied the same 699-line script again; its SHA-256 matched this copy
+exactly. It has not been run or independently verified in this checkout. Do not
+commit it or its asset IDs to this public repository.
 
 This is **not yet a callable backend module**. The Code Editor's `Export.*`
 calls create tasks for a person to start. A worker must reproduce those calls
