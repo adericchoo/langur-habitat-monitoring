@@ -1,9 +1,10 @@
 # Sign-in scaffold status
 
-The local Vite app now starts at a demo sign-in screen. In development, Viewer
-and Analyst buttons set an in-memory UI session only. Refreshing clears it.
-These buttons are **not authentication** and must never be used to grant access
-to sensitive data.
+The local Vite app now starts at a username/password demo sign-in screen.
+Development-only accounts: `viewer` / `view-demo` and `analyst` / `analyze-demo`.
+Successful sign-in sets an in-memory UI session; refreshing clears it. These
+hardcoded demo credentials are **not authentication** and must never protect
+or grant access to sensitive data. They are only reachable in Vite development.
 
 In production the UI requests `GET /api/session` with cookies. It accepts only
 an authenticated response shaped `{ "name": "…", "role": "viewer" | "analyst" }`.
