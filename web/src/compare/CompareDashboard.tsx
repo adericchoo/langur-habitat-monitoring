@@ -154,6 +154,13 @@ export default function CompareDashboard() {
             label: `Forest lost ${spanLabel}`,
             value: fmtHa(interval.grossLossHa),
             detail: 'Compare years (screening)',
+            period: { start: baselineYear, end: currentYear },
+            area: 'All regions (overall)',
+            source: 'Compare-year sample data',
+            validation: 'sample',
+            limitations: comparable
+              ? 'Illustrative class-transition estimate; independent validation pending.'
+              : `Different habitat-mask rules (${baseline.maskRule} and ${current.maskRule}); years are not directly comparable.`,
           })
         }
         aria-pressed={pinned}

@@ -119,6 +119,11 @@ export default function FragmentationStep() {
                   value: fmt(metricRow.value),
                   unit: metricRow.unit,
                   detail: site.name,
+                  period: { start: metricRow.year_start, end: metricRow.year_end },
+                  area: site.name,
+                  source: metricRow.source_script,
+                  validation: metricRow.source_script.includes('sample') ? 'sample' : 'screening',
+                  limitations: metricRow.limitations,
                 })
               }
             />

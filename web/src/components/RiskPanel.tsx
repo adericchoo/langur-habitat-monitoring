@@ -190,6 +190,11 @@ function RiskBody({
                   label: site.name,
                   value: site.score.toFixed(2),
                   detail: `${BAND_LABEL[site.band]} risk`,
+                  period: null,
+                  area: site.name,
+                  source: 'Habitat risk sample model',
+                  validation: 'sample',
+                  limitations: 'Illustrative composite score and confidence; no validated per-year risk output is connected.',
                 })
               }
             />

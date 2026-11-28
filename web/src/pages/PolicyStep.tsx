@@ -100,6 +100,11 @@ export default function PolicyStep() {
                         step: 'policy',
                         label: policy.name,
                         detail: policy.country,
+                        period: null,
+                        area: site.name,
+                        source: policy.source,
+                        validation: 'sample',
+                        limitations: policy.limitations,
                       })
                     }
                   />
