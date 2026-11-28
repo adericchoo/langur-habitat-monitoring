@@ -19,6 +19,12 @@ export interface PolicySource {
   /** Verbatim English, under 15 words. */
   quote: string
   checked: string
+  /** The url with a jump to the quoted passage (text fragment, or #page= for
+   *  a PDF). Absent in result files written before the field existed; the
+   *  Policy step then builds the same link client-side (lib/deepLink). */
+  deep_url?: string
+  /** PDF only: the page the quote sits on. */
+  page?: number
 }
 
 export interface PolicyOption {

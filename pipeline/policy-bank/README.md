@@ -173,8 +173,9 @@ reviewed):
   `name`, `country`, `description`, `howItFits`, `limitations` and `sources`,
   the fields the policy step's sample bank (`web/src/samples/policyBank.ts`)
   already uses, plus the grade and preconditions. Each source carries
-  `locator`, `quote` and `checked`. The run's overview text is under
-  `overview`, keyed by site.
+  `locator`, `quote`, `checked` and `deep_url` (the url with a jump to the
+  quoted passage — a text fragment, or `#page=` for a PDF). The run's
+  overview text is under `overview`, keyed by site.
 
 `sample/hotspots-scoring-input.csv` is **synthetic**: eight invented hotspots
 on publicly-known site names, shaped like the scorer's input, with no
@@ -211,6 +212,14 @@ case that is missing it. Rules for curating:
   section otherwise) and a verbatim English `quote` under 15 words. Quotes are
   kept short and the bank holds no full texts, which is why it can sit in a
   public repository; follow the link for the full text.
+- Source links **jump to the quoted passage** where the format allows: for an
+  HTML page the quote becomes a text fragment (`#:~:text=…`), so the browser
+  opens the page with the quoted sentence highlighted; for a PDF the link
+  opens at `page:` when the source carries one, so give every PDF source its
+  `page`. Both fail soft — an unmatched fragment opens the page at the top,
+  and the printed locator still says where to look. After adding or editing
+  a source, click its link in the generated brief once to check the jump
+  lands.
 - List the policy text itself first where an English version exists. The
   overview links the case's name to the first source.
 - Write the limits as carefully as the evidence. A case with mixed or

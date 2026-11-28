@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Sidebar from '../components/Sidebar'
 import PolicyBox from '../components/PolicyBox'
 import { usePins } from '../report/pins'
+import { deepLink } from '../lib/deepLink'
 import { GRADE_LABEL, policyDashboard } from '../results/policyDashboard'
 import type { PolicyOption } from '../types/policy'
 
@@ -122,7 +123,7 @@ export default function PolicyStep() {
                     country={option.country}
                     description={option.description}
                     source={option.source.title}
-                    sourceUrl={option.source.url}
+                    sourceUrl={deepLink(option.source)}
                     howItFits={howItFits(option, site.patches.count)}
                     status={
                       // In place: the fit text already says what to check there.

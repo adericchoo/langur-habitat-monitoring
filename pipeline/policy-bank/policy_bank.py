@@ -82,6 +82,9 @@ def check_sources(case):
                 raise ValueError(f"case {cid} source {n} has no {key}")
         if len(src["quote"].split()) > QUOTE_MAX_WORDS:
             raise ValueError(f"case {cid} source {n}: quote is over {QUOTE_MAX_WORDS} words")
+        if "page" in src and (not isinstance(src["page"], int) or src["page"] < 1):
+            raise ValueError(f"case {cid} source {n}: page must be a positive integer "
+                             "(the page of the PDF the quote sits on)")
     if not CITATION.search(case["evidence"]):
         raise ValueError(f"case {cid}: evidence cites no source")
     cited = {int(m) for m in CITATION.findall(cited_text(case))}
@@ -287,7 +290,9 @@ def match(facts, bank, cfg):
             "grade": grade, "grade_label": cfg["grades"][grade],
             "conditions": conditions,
             "matched_on": matched, "assumed": [] if home else assumed,
-            "sources": case["sources"],
+            # Each source also carries deep_url: the url with a jump to the
+            # quoted passage (text fragment, or #page= for a PDF).
+            "sources": [dict(s, deep_url=ov.deep_url(s)) for s in case["sources"]],
             "reviewed_by_svw": case.get("reviewed_by_svw", False),
             "plain_name": case["plain_name"], "plain_use": case["plain_use"],
             "plain_home_name": case.get("plain_home_name", ""),
@@ -333,8 +338,9 @@ def group_heading(facts, cfg):
 
 
 def source_line(src):
-    """One numbered source: link, where the quote sits, and the quote itself."""
-    link = f"[{src['title']}]({src['url']})"
+    """One numbered source: link, where the quote sits, and the quote itself.
+    The link jumps to the quoted passage where the format allows (ov.deep_url)."""
+    link = f"[{src['title']}]({ov.deep_url(src)})"
     if src["checked"] == "search_excerpt":
         return f"{link} (search excerpt only; source text to be checked)"
     return f"{link}. {src['locator'][0].upper() + src['locator'][1:]}: \u201c{src['quote']}\u201d"

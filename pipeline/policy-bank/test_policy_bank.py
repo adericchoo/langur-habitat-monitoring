@@ -13,6 +13,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "priority-scoring"))
 
 import narrate
+import overview as ov
 import policy_bank as pb
 from score_priority import score
 
@@ -371,7 +372,7 @@ def test_the_overview_is_plain_english_with_links_and_no_ids(scored, tmp_path, b
     assert not any(c["id"] in text for c in bank["cases"])
     assert not re.search(r"\bHS-\d", text)                 # no hotspot ids either
     assert not re.search(r"\[\d+\]", text)                # citation markers stay in the briefs
-    main_sources = {c["sources"][0]["url"] for c in bank["cases"]}
+    main_sources = {ov.deep_url(c["sources"][0]) for c in bank["cases"]}
     linked = set(re.findall(r"\]\((https://[^)]+)\)", text))
     assert linked and linked <= main_sources                # each link is a case's main source
     for b in payload["briefs"]:
@@ -494,3 +495,51 @@ def test_a_summary_with_an_unsourced_number_is_dropped(brief):
 def test_a_summary_with_no_citation_is_dropped(brief):
     narrate.add_narratives([brief], call=lambda prompt: "The board should act on this hotspot.")
     assert brief["narrative_rejected"] == ["cites no case"]
+
+
+# --- deep links: the source link jumps to the quoted passage ----------------
+
+def test_an_html_source_links_with_a_highlighted_text_fragment():
+    src = {"url": "https://ex.org/law", "quote": "one kilometre from the boundary"}
+    assert ov.deep_url(src) == "https://ex.org/law#:~:text=one%20kilometre%20from%20the%20boundary"
+
+
+def test_a_dash_in_the_quote_is_encoded_as_a_text_directive_delimiter():
+    src = {"url": "https://ex.org/a", "quote": "buffer-zone rules"}
+    assert "%2D" in ov.deep_url(src) and "-" not in ov.deep_url(src).split("text=")[1]
+
+
+def test_a_pdf_source_links_to_its_page_when_one_is_recorded():
+    src = {"url": "https://ex.org/order.pdf", "quote": "q", "page": 7}
+    assert ov.deep_url(src) == "https://ex.org/order.pdf#page=7"
+
+
+def test_a_pdf_source_without_a_page_keeps_its_bare_url():
+    src = {"url": "https://ex.org/order.PDF", "quote": "q"}
+    assert ov.deep_url(src) == "https://ex.org/order.PDF"
+
+
+def test_a_url_with_a_fragment_or_a_source_without_a_quote_is_left_alone():
+    assert ov.deep_url({"url": "https://ex.org/a#s3", "quote": "q"}) == "https://ex.org/a#s3"
+    assert ov.deep_url({"url": "https://ex.org/a"}) == "https://ex.org/a"
+
+
+def test_every_emitted_source_carries_a_deep_url(scored, tmp_path):
+    briefs = pb.run(scored, SAMPLE, tmp_path)
+    doc = json.loads((tmp_path / "policy-briefs.json").read_text(encoding="utf-8"))
+    for brief in doc["briefs"]:
+        for group in brief["groups"]:
+            for option in group["options"]:
+                for src in option["sources"]:
+                    assert src["deep_url"]
+                    if src["url"].split("?")[0].lower().endswith(".pdf"):
+                        assert "#:~:text=" not in src["deep_url"]
+                    elif src.get("quote"):
+                        assert src["deep_url"].startswith(src["url"] + "#:~:text=")
+
+
+def test_a_non_integer_page_on_a_source_is_refused(bank):
+    case = copy.deepcopy(bank["cases"][0])
+    case["sources"][0]["page"] = "seven"
+    with pytest.raises(ValueError, match="page"):
+        pb.check_sources(case)

@@ -21,7 +21,10 @@ SCHEMA = "policy-dashboard/v1"
 
 def _source(option):
     src = option["sources"][0]
-    return {k: src.get(k, "") for k in ("title", "url", "locator", "quote", "checked")}
+    out = {k: src.get(k, "") for k in ("title", "url", "locator", "quote", "checked")}
+    # The url with a jump to the quoted passage; the Policy step links with it.
+    out["deep_url"] = src.get("deep_url") or ov.deep_url(src)
+    return out
 
 
 def _areas(text):

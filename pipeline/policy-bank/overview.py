@@ -15,6 +15,7 @@ case), so a reader can go straight to the policy.
 """
 import re
 from collections import Counter
+from urllib.parse import quote as urlquote
 
 NUMBER_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
                 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
@@ -47,10 +48,39 @@ def join(items):
     return ", ".join(items[:-1]) + " and " + items[-1]
 
 
+def deep_url(src):
+    """The source's URL with a jump to the quoted passage, where the format allows.
+
+    An HTML page gets a text fragment (#:~:text=...) built from the source's
+    verbatim quote, so the browser scrolls to the quoted sentence and
+    highlights it. PDF viewers ignore text fragments, so a PDF gets #page=N
+    when the source carries a page number (desktop Chrome/Edge/Acrobat honour
+    it; most mobile viewers don't). A URL that already has a fragment, or a
+    source with no quote (a search excerpt), is returned unchanged.
+
+    Every fragment fails soft: a browser that cannot match the quote, or a
+    viewer that ignores the page anchor, opens the source at the top — and the
+    printed locator still says where to look.
+    """
+    url = src.get("url", "")
+    if not url or "#" in url:
+        return url
+    if url.split("?")[0].lower().endswith(".pdf"):
+        page = src.get("page")
+        return f"{url}#page={page}" if page else url
+    quote = src.get("quote")
+    if not quote:
+        return url
+    # Percent-encode everything; '-' must be encoded too, since it is a
+    # delimiter in the text-directive syntax (prefix-,start,end).
+    return url + "#:~:text=" + urlquote(quote, safe="").replace("-", "%2D")
+
+
 def linked(name, option):
-    """The option's plain name as a Markdown link to its main source."""
+    """The option's plain name as a Markdown link to its main source,
+    jumping to the quoted passage where the format allows."""
     sources = option.get("sources") or []
-    return f"[{name}]({sources[0]['url']})" if sources else name
+    return f"[{name}]({deep_url(sources[0])})" if sources else name
 
 
 def option_sentence(o, seen=None):
