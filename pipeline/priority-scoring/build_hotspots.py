@@ -84,7 +84,7 @@ SITE_SLUGS = {
     "Van Long NR-Dong Tam": "van-long-dong-tam",
 }
 
-# v_irrepl per site (framework §5 — SVW to overwrite after elicitation).
+# v_irrepl per site (framework §5 — a curator judgment for the partners to overwrite).
 V_IRREPL = {"kim-bang": 1.0, "tam-diep-forest-nb": 0.9,
             "huong-son-lac-thuy": 0.9, "van-long-dong-tam": 0.7,
             "pu-luong-karst": 0.6, "cuc-phuong": 0.4, "hoa-lu-trang-an": 0.4}

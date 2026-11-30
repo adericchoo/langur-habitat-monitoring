@@ -171,8 +171,8 @@ which config and build produced the result:
 - `config_version` and `scoring_config_hash`: change either and scores may
   shift; compare runs only when these match.
 - `weights_elicited: false` means **the dimension weights are placeholders**.
-  They should be replaced by weights from AI for Good / SVW through swing
-  weighting before any result is presented as their priorities.
+  They should be replaced by weights elicited from the project partners
+  through swing weighting before any result is presented as their priorities.
 - `build_run_ids`: which build of the input table was scored.
 
 ## What the current run can and cannot support
@@ -199,8 +199,9 @@ once yearly classifications exist.
 - Quarrying is the only threat the classifier can see. SVW's 2023 survey
   notes also record goat and cattle grazing and forest-product collection at
   langur locations; none of that appears here.
-- The scores have not been validated. The planned check is to give SVW a
-  sample of hotspots blind, ask them to tier them, and compare.
+- The scores have not been validated. The planned check is to give the
+  partners' field experts a sample of hotspots blind, ask them to tier them,
+  and compare.
 
 Present these results as a working ranking from provisional weights and
 two-date data. That claim holds.

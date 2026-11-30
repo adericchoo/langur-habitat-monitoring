@@ -44,7 +44,6 @@
 #                  [n] cites source n. Every claim in `evidence` carries one,
 #                  every marker must resolve, and every source must be cited;
 #                  a test enforces all three.
-#   reviewed_by_svw  false until Save Vietnam's Wildlife has signed the entry off.
 #
 # Sources were read between 2026-11-19 and 2026-11-23, and on 2026-11-30. Quotes are kept short
 # and the bank stores no full texts, so it can sit in a public repository.
@@ -100,7 +99,6 @@ cases:
         locator: "news item"
         quote: "54/2024/QH15, which took effect on July 1, 2025"
         checked: full_text
-    reviewed_by_svw: false
 
   - id: VN-REMEDIATION-DEPOSIT
     kind: instrument
@@ -158,7 +156,6 @@ cases:
         locator: "news article"
         quote: "Those projects will also carry out soil rehabilitation and environmental restoration"
         checked: full_text
-    reviewed_by_svw: false
 
   - id: VN-FORESTRY-2017
     kind: instrument
@@ -212,7 +209,6 @@ cases:
         locator: "page 1"
         quote: "only four rangers currently work at the station"
         checked: full_text
-    reviewed_by_svw: false
 
   - id: VN-PFES
     kind: instrument
@@ -266,7 +262,6 @@ cases:
         locator: "abstract"
         quote: "81.4% have escaped poverty, based on self-defined poverty criteria"
         checked: passage
-    reviewed_by_svw: false
 
   - id: VN-VANLONG-COMMUNITY
     kind: precedent
@@ -321,7 +316,6 @@ cases:
         locator: "case-study page"
         quote: "Recent counts confirmed c. 150-160 individuals of this langur"
         checked: full_text
-    reviewed_by_svw: false
 
   - id: VN-KIMBANG-DESIGNATION
     kind: precedent
@@ -401,7 +395,6 @@ cases:
         locator: "news article"
         quote: "Since 2016, conservation organisations and Government agencies have proposed establishing"
         checked: full_text
-    reviewed_by_svw: false
 
   - id: CN-CHONGZUO-RESERVE
     kind: precedent
@@ -443,7 +436,6 @@ cases:
         locator: "main text"
         quote: "a marked reduction in poaching appears to offer the strongest explanation"
         checked: full_text
-    reviewed_by_svw: false
 
   - id: IN-MINING-BUFFER-2023
     kind: precedent
@@ -495,7 +487,6 @@ cases:
         locator: "news report"
         quote: "There are 104 national parks and 558 wildlife sanctuaries in India"
         checked: full_text
-    reviewed_by_svw: false
 
   - id: VN-SPECIES-GROUP-IB
     kind: instrument
@@ -558,7 +549,6 @@ cases:
         locator: "Group IB list, entry 68: White-rumped langur (Trachypithecus delacouri)"
         quote: "issued in Appendix I attached to Decree No. 84/2021/ND-CP"
         checked: full_text
-    reviewed_by_svw: false
 
   - id: VN-PRIORITY-PROGRAMME-2030
     kind: instrument
@@ -611,7 +601,6 @@ cases:
         locator: "news item"
         quote: "various plans for primates protection in 2025 had been slowly implemented"
         checked: full_text
-    reviewed_by_svw: false
 
   - id: VN-CATBA-GUARDING
     kind: precedent
@@ -665,7 +654,6 @@ cases:
         locator: "main text"
         quote: "The first step was to put a stop to hunting"
         checked: full_text
-    reviewed_by_svw: false
 
   - id: ID-KENDENG-PERMIT
     kind: precedent
@@ -723,7 +711,6 @@ cases:
         locator: "news item"
         quote: "the revocation followed up a Supreme Court (MA) ruling"
         checked: passage
-    reviewed_by_svw: false
 
   - id: MY-KANTHAN-SETASIDE
     kind: precedent
@@ -780,7 +767,6 @@ cases:
         locator: "news item"
         quote: "conducting conservation works on Gunung Kanthan to preserve cave biodiversity"
         checked: full_text
-    reviewed_by_svw: false
 
   - id: VN-TRANGAN-REINTRO
     kind: precedent
@@ -849,4 +835,3 @@ cases:
         locator: "news item"
         quote: "the release of three captive-born Delacour’s langurs"
         checked: full_text
-    reviewed_by_svw: false

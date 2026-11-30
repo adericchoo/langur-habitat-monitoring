@@ -8,10 +8,9 @@ the team decides to keep a run.
 | --- | --- | --- | --- |
 | `policy-briefs-2025.json` | 2017 → 2025 classification, build `build-20261123T125645Z` | 183 scored hotspots across 7 sites | case bank 0.7, policy config 0.5-provisional, commit `ae27585` |
 
-**Not yet reviewed by Save Vietnam's Wildlife.** Every option in the file
-carries `reviewed_by_svw: false`. Treat it as screening output: each flagged
-patch is a suspected land-cover change from satellite classification, and the
-options are matched from the case bank by fixed rules.
+**Screening output.** Each flagged patch is a suspected land-cover change
+from satellite classification, and the options are matched from the case bank
+by fixed rules; verify a brief on the ground before acting on it.
 
 **What it holds.** Site names, patch counts, areas, priority tiers, protection
 status and hotspot ids, plus the matched policy options with their quoted

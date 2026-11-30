@@ -98,7 +98,6 @@ def site_options(brief, cfg):
             "next_step": step, "more_conditions": more,
             "patch_count": count, "applies_to": where,
             "source": _source(o),
-            "reviewed_by_svw": o["reviewed_by_svw"],
         })
     return out
 

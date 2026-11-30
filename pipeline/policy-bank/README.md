@@ -5,8 +5,8 @@ for each site, lists the policy options a manager could raise at a board meeting
 from a hand-curated bank of cases, each with its sources.
 
 **Screening, not advice.** Each hotspot is a *suspected* land-cover change from
-satellite classification, and the options are matched by fixed rules. Save
-Vietnam's Wildlife reviews every brief before it is used.
+satellite classification, and the options are matched by fixed rules. Verify a
+brief on the ground before acting on it.
 
 ```
 priority-scoring                     policy-bank
@@ -234,11 +234,9 @@ case that is missing it. Rules for curating:
   overview links the case's name to the first source.
 - Write the limits as carefully as the evidence. A case with mixed or
   unmeasured results belongs in the bank and is labelled as such.
-- Set `reviewed_by_svw: true` only after SVW has signed the entry off.
 
 ## Caveats
 
-- **No case is SVW-reviewed yet.** Every brief says so per option.
 - **Laws are quoted from unofficial English translations.** The Vietnamese
   text is authoritative. The Decree 08/2022 translation predates later
   amendments, so the current wording of Article 37 needs checking; the case's
@@ -246,7 +244,7 @@ case that is missing it. Rules for curating:
 - **No option currently grades as "ready to raise"**: each case has at least
   one precondition still marked unknown. That is the honest state of the bank.
 - **The curator's precondition statuses are provisional** readings from desk
-  research, to be replaced by SVW's and legal partners' judgment.
+  research, to be replaced by legal partners' judgment.
 - **The protected-area layer predates the Kim Bang designation** (November
   2026), so Kim Bang's patches score and match as outside any protected area.
   The Kim Bang brief says so and asks for a check against the new boundary;

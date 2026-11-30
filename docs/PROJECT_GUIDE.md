@@ -73,14 +73,14 @@ public repository.
   stated in that folder's README and in the outputs themselves.
 - The policy bank (step 5) briefs every site with scored patches from a
   curated case bank (14 cases as of bank 0.7; design target 30–50). Source
-  links open at the quoted passage. No case is SVW-reviewed yet.
+  links open at the quoted passage.
 - The dashboard (`web/`) is live against committed results: habitat loss,
   fragmentation, priority areas, policy and report steps read the files in
   `web/src/results/`.
 - Still open: yearly classifications 2018–2024, canopy clustering,
-  connectivity analysis, licence and ranger-station layers, SVW review of
-  weights and policy cases, and validation of the priority scores against
-  SVW's expert tiering.
+  connectivity analysis, licence and ranger-station layers, elicitation of
+  the dimension weights with the project partners, and validation of the
+  priority scores against expert tiering.
 
 See [`pipeline/gee/HANDOFF.md`](../pipeline/gee/HANDOFF.md) for the verified
 GEE numbers and the next GEE-specific tasks.

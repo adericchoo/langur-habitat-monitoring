@@ -52,7 +52,6 @@ export interface PolicyOption {
   /** "All 42 patches", or which groups of patches it covers. */
   applies_to: string
   source: PolicySource
-  reviewed_by_svw: boolean
 }
 
 export interface PolicySite {

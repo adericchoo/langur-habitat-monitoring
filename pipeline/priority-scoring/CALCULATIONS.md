@@ -42,8 +42,8 @@ units; normalisation happens only in 4b):
   `reliability × exp(−distance / d0)`, with `d0` read from
   `priority_config.yaml` so builder and scorer agree. `v_occupancy` and
   `v_site_last_record_year` are per-site facts from the DL record pack;
-  `v_irrepl` is the per-site table at the top of `build_hotspots.py`, for SVW
-  to overwrite.
+  `v_irrepl` is the per-site table at the top of `build_hotspots.py`, a
+  curator's judgment for the partners to overwrite.
 - **Exposure (`e_*`).** `e_adjacent_ha` is late-raster forest within 250 m of
   the patch; `e_edge_frac` is the share of the parent site's perimeter within
   100 m of it.
@@ -180,7 +180,7 @@ byte-identical outputs (the JSON's `generated_at` timestamp aside).
 
 Edit `dimension_weights` in `priority_config.yaml` (keep the sum at 1) and
 rerun 4b. The current weights are **placeholders** (`weights_elicited:
-false`): the intended replacement is swing weighting with SVW / AI for Good —
+false`): the intended replacement is swing weighting with the project partners —
 describe a hotspot at its worst on all four dimensions, ask which single
 dimension they would fix first (100 points), score the remaining swings
 relative to it, normalise. When elicited weights go in, set

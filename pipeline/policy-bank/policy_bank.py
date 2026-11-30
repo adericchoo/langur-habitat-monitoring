@@ -293,7 +293,6 @@ def match(facts, bank, cfg):
             # Each source also carries deep_url: the url with a jump to the
             # quoted passage (text fragment, or #page= for a PDF).
             "sources": [dict(s, deep_url=ov.deep_url(s)) for s in case["sources"]],
-            "reviewed_by_svw": case.get("reviewed_by_svw", False),
             "plain_name": case["plain_name"], "plain_use": case["plain_use"],
             "plain_home_name": case.get("plain_home_name", ""),
             "plain_home_check": case.get("plain_home_check", ""),
@@ -399,8 +398,7 @@ def render_markdown(brief, not_briefed, provenance, cfg):
                     "fill, not a finding that nothing can be done.", ""]
         for i, o in enumerate(g["options"], 1):
             out += [f"### {i}. {o['name']} [{o['case_id']}]", "",
-                    f"*{o['origin']} | {o['grade_label']}*"
-                    + ("" if o["reviewed_by_svw"] else " | *not yet reviewed by SVW*"), "",
+                    f"*{o['origin']} | {o['grade_label']}*", "",
                     f"**What it is.** {o['description']}", ""]
             if o["grade"] == "in_place":
                 out += [f"**Already in place here.** {o['howItFits']}", "",

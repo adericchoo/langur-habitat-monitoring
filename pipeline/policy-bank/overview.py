@@ -192,8 +192,6 @@ def run_overview(briefs, not_briefed, scored, cfg, site_names):
     if options and not any(o["grade"] == "ready" for o in options):
         out.append("No option is ready to raise outright yet: each one still has a condition to "
                    "confirm or is already in place and needs checking.")
-    if options and not any(o["reviewed_by_svw"] for o in options):
-        out.append("None of the cases has been reviewed by Save Vietnam's Wildlife yet.")
     return " ".join(out)
 
 
