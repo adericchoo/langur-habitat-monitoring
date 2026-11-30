@@ -3,7 +3,7 @@
   "run_year": "2025",
   "earliest_change_year": "2017",
   "caveat": "Screening output. Each flagged patch is a suspected land-cover change from satellite classification, and the options are matched from a curated case bank by fixed rules. Save Vietnam's Wildlife reviews every brief before it is used.",
-  "bank_version": "0.6",
+  "bank_version": "0.7",
   "run": {
     "patches": 183,
     "sites": 7,
@@ -32,7 +32,7 @@
           "P3": 31
         }
       },
-      "summary": "Tam Diep has 42 suspected quarry patches, 154.9 ha in total; one of them is in the top priority tier. The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. A conservation-area designation like Kim Bang's would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years. India's fixed no-mining buffer around protected areas would ban mining within a set distance of the protected area, but it needs groundwork first: the condition \"the patch is within a defined buffer of a protected-area boundary\" is not met here.",
+      "summary": "Tam Diep has 42 suspected quarry patches, 154.9 ha in total; one of them is in the top priority tier. The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. The langur's own Group IB strict-protection status (Decree 06/2019) would put the species' strictest legal status behind the report, not just the land's; before raising it, confirm that the province treats habitat destruction, not only hunting and trade, as an offence against a Group IB species. A conservation-area designation like Kim Bang's would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years.",
       "options": [
         {
           "id": "tam-diep-forest-nb:VN-REMEDIATION-DEPOSIT",
@@ -61,6 +61,32 @@
           "reviewed_by_svw": false
         },
         {
+          "id": "tam-diep-forest-nb:VN-SPECIES-GROUP-IB",
+          "case_id": "VN-SPECIES-GROUP-IB",
+          "kind": "instrument",
+          "country": "Vietnam",
+          "name": "The langur's own Group IB strict-protection status (Decree 06/2019)",
+          "does": "Would put the species' strictest legal status behind the report, not just the land's.",
+          "title": "Strict protection of the species itself (Decree 06/2019/ND-CP, Group IB)",
+          "description": "Vietnam's species-protection decree places Group I species under the strictest regime: threatened with extinction and banned from commercial exploitation. The current Group IB list names the White-rumped langur, Trachypithecus delacouri, and the 2025 Kim Bang petition invokes exactly this status.",
+          "how_it_fits": "Langur presence here is confirmed, so a report on this clearing can invoke the strictest species status in Vietnamese law, not only the land's classification: the forest being cleared is habitat of a Group IB species.",
+          "limitations": "The decree regulates exploitation and trade of specimens; it does not by itself prohibit clearing habitat. Its force here is in what the listing obliges other decisions to weigh, so it strengthens a report or a licence objection rather than standing alone.",
+          "grade": "confirm",
+          "next_step": "The province treats habitat destruction, not only hunting and trade, as an offence against a Group IB species",
+          "more_conditions": 0,
+          "patch_count": 42,
+          "applies_to": "All 42 areas",
+          "source": {
+            "title": "Decree No. 06/2019/ND-CP on management of endangered, precious and rare species of forest fauna and flora, English translation (WTO-hosted PDF)",
+            "url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf",
+            "locator": "Article 4(1)",
+            "quote": "banned from exploitation or use for commercial purpose",
+            "checked": "passage",
+            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
+          },
+          "reviewed_by_svw": false
+        },
+        {
           "id": "tam-diep-forest-nb:VN-KIMBANG-DESIGNATION",
           "case_id": "VN-KIMBANG-DESIGNATION",
           "kind": "precedent",
@@ -85,32 +111,6 @@
             "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
           },
           "reviewed_by_svw": false
-        },
-        {
-          "id": "tam-diep-forest-nb:IN-MINING-BUFFER-2023",
-          "case_id": "IN-MINING-BUFFER-2023",
-          "kind": "precedent",
-          "country": "India",
-          "name": "India's fixed no-mining buffer around protected areas",
-          "does": "Would ban mining within a set distance of the protected area.",
-          "title": "Fixed no-mining distance around protected areas (Supreme Court of India, 2023)",
-          "description": "India's Supreme Court held that mining is not permissible inside national parks and wildlife sanctuaries or within one kilometre of their boundaries.",
-          "how_it_fits": "The area is quarrying outside a protected-area boundary, which is the gap a fixed no-mining distance closes.",
-          "limitations": "No measurement of the ruling's effect on forest or wildlife was found. The Court relaxed the uniform zone for other activities, so the fixed distance survives only for mining.",
-          "grade": "groundwork",
-          "next_step": "The area is within a defined buffer of a protected-area boundary",
-          "more_conditions": 0,
-          "patch_count": 42,
-          "applies_to": "All 42 areas",
-          "source": {
-            "title": "Supreme Court of India: In re T.N. Godavarman Thirumulpad v. Union of India, order of 28 April 2023 (PDF via LiveLaw; the Court's own site, main.sci.gov.in, is often unreachable from outside India)",
-            "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
-            "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
-            "quote": "within an area of one kilometre from the boundary of such National Park",
-            "checked": "passage",
-            "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
-          },
-          "reviewed_by_svw": false
         }
       ],
       "brief": "briefs/tam-diep-forest-nb.md"
@@ -133,7 +133,7 @@
           "P3": 18
         }
       },
-      "summary": "Kim Bang has 27 suspected quarry patches, 372.7 ha in total; one of them is in the top priority tier. Kim Bang's conservation-area designation (November 2026) is already in place here, so the first step is to check whether the flagged patches fall inside the new boundary, which the data behind this run predates. The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. India's fixed no-mining buffer around protected areas would ban mining within a set distance of the protected area, but it needs groundwork first: the condition \"the patch is within a defined buffer of a protected-area boundary\" is not met here.",
+      "summary": "Kim Bang has 27 suspected quarry patches, 372.7 ha in total; one of them is in the top priority tier. Kim Bang's conservation-area designation (November 2026) is already in place here, so the first step is to check whether the flagged patches fall inside the new boundary, which the data behind this run predates. The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. The langur's own Group IB strict-protection status (Decree 06/2019) would put the species' strictest legal status behind the report, not just the land's; before raising it, confirm that the province treats habitat destruction, not only hunting and trade, as an offence against a Group IB species.",
       "options": [
         {
           "id": "kim-bang:VN-KIMBANG-DESIGNATION",
@@ -188,28 +188,28 @@
           "reviewed_by_svw": false
         },
         {
-          "id": "kim-bang:IN-MINING-BUFFER-2023",
-          "case_id": "IN-MINING-BUFFER-2023",
-          "kind": "precedent",
-          "country": "India",
-          "name": "India's fixed no-mining buffer around protected areas",
-          "does": "Would ban mining within a set distance of the protected area.",
-          "title": "Fixed no-mining distance around protected areas (Supreme Court of India, 2023)",
-          "description": "India's Supreme Court held that mining is not permissible inside national parks and wildlife sanctuaries or within one kilometre of their boundaries.",
-          "how_it_fits": "The area is quarrying outside a protected-area boundary, which is the gap a fixed no-mining distance closes.",
-          "limitations": "No measurement of the ruling's effect on forest or wildlife was found. The Court relaxed the uniform zone for other activities, so the fixed distance survives only for mining.",
-          "grade": "groundwork",
-          "next_step": "The area is within a defined buffer of a protected-area boundary",
+          "id": "kim-bang:VN-SPECIES-GROUP-IB",
+          "case_id": "VN-SPECIES-GROUP-IB",
+          "kind": "instrument",
+          "country": "Vietnam",
+          "name": "The langur's own Group IB strict-protection status (Decree 06/2019)",
+          "does": "Would put the species' strictest legal status behind the report, not just the land's.",
+          "title": "Strict protection of the species itself (Decree 06/2019/ND-CP, Group IB)",
+          "description": "Vietnam's species-protection decree places Group I species under the strictest regime: threatened with extinction and banned from commercial exploitation. The current Group IB list names the White-rumped langur, Trachypithecus delacouri, and the 2025 Kim Bang petition invokes exactly this status.",
+          "how_it_fits": "Langur presence here is confirmed, so a report on this clearing can invoke the strictest species status in Vietnamese law, not only the land's classification: the forest being cleared is habitat of a Group IB species.",
+          "limitations": "The decree regulates exploitation and trade of specimens; it does not by itself prohibit clearing habitat. Its force here is in what the listing obliges other decisions to weigh, so it strengthens a report or a licence objection rather than standing alone.",
+          "grade": "confirm",
+          "next_step": "The province treats habitat destruction, not only hunting and trade, as an offence against a Group IB species",
           "more_conditions": 0,
           "patch_count": 27,
           "applies_to": "All 27 areas",
           "source": {
-            "title": "Supreme Court of India: In re T.N. Godavarman Thirumulpad v. Union of India, order of 28 April 2023 (PDF via LiveLaw; the Court's own site, main.sci.gov.in, is often unreachable from outside India)",
-            "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
-            "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
-            "quote": "within an area of one kilometre from the boundary of such National Park",
+            "title": "Decree No. 06/2019/ND-CP on management of endangered, precious and rare species of forest fauna and flora, English translation (WTO-hosted PDF)",
+            "url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf",
+            "locator": "Article 4(1)",
+            "quote": "banned from exploitation or use for commercial purpose",
             "checked": "passage",
-            "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
+            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
           },
           "reviewed_by_svw": false
         }
@@ -233,7 +233,7 @@
           "P3": 26
         }
       },
-      "summary": "Van Long - Dong Tam has 33 suspected quarry patches, 55.0 ha in total; the highest-ranked is in the middle priority tier. Of these, 3 lie inside a protected area (Nature Reserve), 10 in a protected-area buffer zone and 20 outside any protected area, and the options differ between them. For the 3 patches inside a protected area (Nature Reserve): Van Long's community-backed reserve management is already in place here, so the question is whether it is working: ask the reserve's management board whether it knew of the clearing and what enforcement followed. The Minerals Law's ban on mining in special-use and protective forest would make quarrying here a breach of an existing prohibition; before raising it, confirm that the province's land records classify this land as special-use or protective forest. For the 10 patches in a protected-area buffer zone: Van Long's community-backed reserve management covers these patches too. The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. For the 20 patches outside any protected area: The restoration deposit for quarries (Decree 08/2022) applies to these patches too, on the same conditions. A conservation-area designation like Kim Bang's would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years.",
+      "summary": "Van Long - Dong Tam has 33 suspected quarry patches, 55.0 ha in total; the highest-ranked is in the middle priority tier. Of these, 3 lie inside a protected area (Nature Reserve), 10 in a protected-area buffer zone and 20 outside any protected area, and the options differ between them. For the 3 patches inside a protected area (Nature Reserve): Van Long's community-backed reserve management is already in place here, so the question is whether it is working: ask the reserve's management board whether it knew of the clearing and what enforcement followed. The Minerals Law's ban on mining in special-use and protective forest would make quarrying here a breach of an existing prohibition; before raising it, confirm that the province's land records classify this land as special-use or protective forest. For the 10 patches in a protected-area buffer zone: Van Long's community-backed reserve management covers these patches too. The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. For the 20 patches outside any protected area: The restoration deposit for quarries (Decree 08/2022) applies to these patches too, on the same conditions. The langur's own Group IB strict-protection status (Decree 06/2019) would put the species' strictest legal status behind the report, not just the land's; before raising it, confirm that the province treats habitat destruction, not only hunting and trade, as an offence against a Group IB species.",
       "options": [
         {
           "id": "van-long-dong-tam:VN-VANLONG-COMMUNITY",
@@ -314,28 +314,28 @@
           "reviewed_by_svw": false
         },
         {
-          "id": "van-long-dong-tam:VN-KIMBANG-DESIGNATION",
-          "case_id": "VN-KIMBANG-DESIGNATION",
-          "kind": "precedent",
+          "id": "van-long-dong-tam:VN-SPECIES-GROUP-IB",
+          "case_id": "VN-SPECIES-GROUP-IB",
+          "kind": "instrument",
           "country": "Vietnam",
-          "name": "A conservation-area designation like Kim Bang's",
-          "does": "Would put the forest under a conservation management board.",
-          "title": "Designating unprotected langur habitat as a conservation area (Kim Bang)",
-          "description": "Ninh Binh province established the Kim Bang Delacour's Langur Species and Habitat Conservation Area, divided into strictly protected, ecological restoration, and service and administrative zones, and assigned the provincial Special-use and Protection Forest Management Board to manage it.",
-          "how_it_fits": "The area is quarry expansion on langur habitat without reserve status, which is the situation Kim Bang was in before designation.",
-          "limitations": "Mining sites within the planned reserve were excluded from it. Designation is too recent for any effect on the langur population or the forest to have been measured.",
+          "name": "The langur's own Group IB strict-protection status (Decree 06/2019)",
+          "does": "Would put the species' strictest legal status behind the report, not just the land's.",
+          "title": "Strict protection of the species itself (Decree 06/2019/ND-CP, Group IB)",
+          "description": "Vietnam's species-protection decree places Group I species under the strictest regime: threatened with extinction and banned from commercial exploitation. The current Group IB list names the White-rumped langur, Trachypithecus delacouri, and the 2025 Kim Bang petition invokes exactly this status.",
+          "how_it_fits": "Langur presence here is confirmed, so a report on this clearing can invoke the strictest species status in Vietnamese law, not only the land's classification: the forest being cleared is habitat of a Group IB species.",
+          "limitations": "The decree regulates exploitation and trade of specimens; it does not by itself prohibit clearing habitat. Its force here is in what the listing obliges other decisions to weigh, so it strengthens a report or a licence objection rather than standing alone.",
           "grade": "confirm",
-          "next_step": "The provincial People's Committee is willing to designate",
-          "more_conditions": 1,
+          "next_step": "The province treats habitat destruction, not only hunting and trade, as an offence against a Group IB species",
+          "more_conditions": 0,
           "patch_count": 20,
           "applies_to": "20 areas outside any protected area",
           "source": {
-            "title": "VietnamPlus: Ninh Binh establishes world's largest Delacour's langur sanctuary (6 Nov 2026)",
-            "url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp",
-            "locator": "news article",
-            "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
-            "checked": "full_text",
-            "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
+            "title": "Decree No. 06/2019/ND-CP on management of endangered, precious and rare species of forest fauna and flora, English translation (WTO-hosted PDF)",
+            "url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf",
+            "locator": "Article 4(1)",
+            "quote": "banned from exploitation or use for commercial purpose",
+            "checked": "passage",
+            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
           },
           "reviewed_by_svw": false
         }
@@ -359,7 +359,7 @@
           "P3": 35
         }
       },
-      "summary": "Huong Son - Lac Thuy has 41 suspected quarry patches, 105.2 ha in total; the highest-ranked is in the middle priority tier. Of these, 33 lie outside any protected area and 8 in a protected-area buffer zone, and the options differ between them. For the 33 patches outside any protected area: The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. A conservation-area designation like Kim Bang's would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years. For the 8 patches in a protected-area buffer zone: The restoration deposit for quarries (Decree 08/2022) applies to these patches too, on the same conditions. A conservation-area designation like Kim Bang's applies to these patches too, on the same conditions.",
+      "summary": "Huong Son - Lac Thuy has 41 suspected quarry patches, 105.2 ha in total; the highest-ranked is in the middle priority tier. Of these, 33 lie outside any protected area and 8 in a protected-area buffer zone, and the options differ between them. For the 33 patches outside any protected area: The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. The langur's own Group IB strict-protection status (Decree 06/2019) would put the species' strictest legal status behind the report, not just the land's; before raising it, confirm that the province treats habitat destruction, not only hunting and trade, as an offence against a Group IB species. For the 8 patches in a protected-area buffer zone: The restoration deposit for quarries (Decree 08/2022) applies to these patches too, on the same conditions. The langur's own Group IB strict-protection status (Decree 06/2019) applies to these patches too, on the same conditions.",
       "options": [
         {
           "id": "huong-son-lac-thuy:VN-REMEDIATION-DEPOSIT",
@@ -388,28 +388,28 @@
           "reviewed_by_svw": false
         },
         {
-          "id": "huong-son-lac-thuy:VN-KIMBANG-DESIGNATION",
-          "case_id": "VN-KIMBANG-DESIGNATION",
-          "kind": "precedent",
+          "id": "huong-son-lac-thuy:VN-SPECIES-GROUP-IB",
+          "case_id": "VN-SPECIES-GROUP-IB",
+          "kind": "instrument",
           "country": "Vietnam",
-          "name": "A conservation-area designation like Kim Bang's",
-          "does": "Would put the forest under a conservation management board.",
-          "title": "Designating unprotected langur habitat as a conservation area (Kim Bang)",
-          "description": "Ninh Binh province established the Kim Bang Delacour's Langur Species and Habitat Conservation Area, divided into strictly protected, ecological restoration, and service and administrative zones, and assigned the provincial Special-use and Protection Forest Management Board to manage it.",
-          "how_it_fits": "The area is quarry expansion on langur habitat without reserve status, which is the situation Kim Bang was in before designation.",
-          "limitations": "Mining sites within the planned reserve were excluded from it. Designation is too recent for any effect on the langur population or the forest to have been measured.",
+          "name": "The langur's own Group IB strict-protection status (Decree 06/2019)",
+          "does": "Would put the species' strictest legal status behind the report, not just the land's.",
+          "title": "Strict protection of the species itself (Decree 06/2019/ND-CP, Group IB)",
+          "description": "Vietnam's species-protection decree places Group I species under the strictest regime: threatened with extinction and banned from commercial exploitation. The current Group IB list names the White-rumped langur, Trachypithecus delacouri, and the 2025 Kim Bang petition invokes exactly this status.",
+          "how_it_fits": "Langur presence here is confirmed, so a report on this clearing can invoke the strictest species status in Vietnamese law, not only the land's classification: the forest being cleared is habitat of a Group IB species.",
+          "limitations": "The decree regulates exploitation and trade of specimens; it does not by itself prohibit clearing habitat. Its force here is in what the listing obliges other decisions to weigh, so it strengthens a report or a licence objection rather than standing alone.",
           "grade": "confirm",
-          "next_step": "The provincial People's Committee is willing to designate",
-          "more_conditions": 1,
+          "next_step": "The province treats habitat destruction, not only hunting and trade, as an offence against a Group IB species",
+          "more_conditions": 0,
           "patch_count": 41,
           "applies_to": "All 41 areas",
           "source": {
-            "title": "VietnamPlus: Ninh Binh establishes world's largest Delacour's langur sanctuary (6 Nov 2026)",
-            "url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp",
-            "locator": "news article",
-            "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
-            "checked": "full_text",
-            "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
+            "title": "Decree No. 06/2019/ND-CP on management of endangered, precious and rare species of forest fauna and flora, English translation (WTO-hosted PDF)",
+            "url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf",
+            "locator": "Article 4(1)",
+            "quote": "banned from exploitation or use for commercial purpose",
+            "checked": "passage",
+            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
           },
           "reviewed_by_svw": false
         }
@@ -432,7 +432,7 @@
           "P3": 9
         }
       },
-      "summary": "Cuc Phuong has 9 suspected quarry patches, 10.4 ha in total; all of them are in the lowest priority tier. The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. India's fixed no-mining buffer around protected areas would ban mining within a set distance of the protected area; before raising it, confirm that A national body can impose one distance on every province. A conservation-area designation like Kim Bang's would put the forest under a conservation management board, but it needs groundwork first: the condition \"surveys confirm langurs at the site\" is not met here.",
+      "summary": "Cuc Phuong has 9 suspected quarry patches, 10.4 ha in total; all of them are in the lowest priority tier. The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. The national programme for prioritized endangered species (Decision 49/QD-TTg) would tie the site's protection to a national programme the province is tasked to implement; before raising it, confirm that the programme's implementation plan allocates actions or funding to this province and site. The Trang An trial reintroduction of Delacour's langur would keep this habitat intact as a future reintroduction site for the species; before raising it, confirm that the karst forest at the site remains largely intact and that captive-born animals are available for release when a site is ready.",
       "options": [
         {
           "id": "cuc-phuong:VN-REMEDIATION-DEPOSIT",
@@ -461,54 +461,54 @@
           "reviewed_by_svw": false
         },
         {
-          "id": "cuc-phuong:IN-MINING-BUFFER-2023",
-          "case_id": "IN-MINING-BUFFER-2023",
-          "kind": "precedent",
-          "country": "India",
-          "name": "India's fixed no-mining buffer around protected areas",
-          "does": "Would ban mining within a set distance of the protected area.",
-          "title": "Fixed no-mining distance around protected areas (Supreme Court of India, 2023)",
-          "description": "India's Supreme Court held that mining is not permissible inside national parks and wildlife sanctuaries or within one kilometre of their boundaries.",
-          "how_it_fits": "The area is quarrying outside a protected-area boundary, which is the gap a fixed no-mining distance closes.",
-          "limitations": "No measurement of the ruling's effect on forest or wildlife was found. The Court relaxed the uniform zone for other activities, so the fixed distance survives only for mining.",
+          "id": "cuc-phuong:VN-PRIORITY-PROGRAMME-2030",
+          "case_id": "VN-PRIORITY-PROGRAMME-2030",
+          "kind": "instrument",
+          "country": "Vietnam",
+          "name": "The national programme for prioritized endangered species (Decision 49/QD-TTg)",
+          "does": "Would tie the site's protection to a national programme the province is tasked to implement.",
+          "title": "National programme on prioritized endangered species to 2030 (Decision 49/QD-TTg, 2025)",
+          "description": "A Prime Minister's decision of January 2025 approves the national programme for conserving prioritized endangered, precious and rare wildlife to 2030, and the Delacour's langur is among the species it covers.",
+          "how_it_fits": "A hotspot in Delacour's langur range falls under a current national programme, so the ask to the province is to fund and carry out the programme's actions at this site rather than to create anything new.",
+          "limitations": "A programme decision directs ministries and provinces; it bans nothing at a specific quarry. Its predecessor's reported implementation lag is the honest caution: the lever is accountability to a stated national commitment, and it works only if someone keeps asking.",
           "grade": "confirm",
-          "next_step": "A national body can impose one distance on every province",
+          "next_step": "The programme's implementation plan allocates actions or funding to this province and site",
           "more_conditions": 0,
           "patch_count": 9,
           "applies_to": "All 9 areas",
           "source": {
-            "title": "Supreme Court of India: In re T.N. Godavarman Thirumulpad v. Union of India, order of 28 April 2023 (PDF via LiveLaw; the Court's own site, main.sci.gov.in, is often unreachable from outside India)",
-            "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
-            "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
-            "quote": "within an area of one kilometre from the boundary of such National Park",
+            "title": "Decision No. 49/QD-TTg of 8 January 2025 approving the National Program on conservation of prioritized endangered, precious and rare wildlife species, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/tai-nguyen/decision-49-qd-ttg-2025-conservation-of-endangered-precious-and-rare-wildlife-species-385079-d1.html",
+            "locator": "Article 1",
+            "quote": "To approve the National Program on conservation of endangered, precious and rare wildlife species",
             "checked": "passage",
-            "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
+            "deep_url": "https://english.luatvietnam.vn/tai-nguyen/decision-49-qd-ttg-2025-conservation-of-endangered-precious-and-rare-wildlife-species-385079-d1.html#:~:text=To%20approve%20the%20National%20Program%20on%20conservation%20of%20endangered%2C%20precious%20and%20rare%20wildlife%20species"
           },
           "reviewed_by_svw": false
         },
         {
-          "id": "cuc-phuong:VN-KIMBANG-DESIGNATION",
-          "case_id": "VN-KIMBANG-DESIGNATION",
+          "id": "cuc-phuong:VN-TRANGAN-REINTRO",
+          "case_id": "VN-TRANGAN-REINTRO",
           "kind": "precedent",
           "country": "Vietnam",
-          "name": "A conservation-area designation like Kim Bang's",
-          "does": "Would put the forest under a conservation management board.",
-          "title": "Designating unprotected langur habitat as a conservation area (Kim Bang)",
-          "description": "Ninh Binh province established the Kim Bang Delacour's Langur Species and Habitat Conservation Area, divided into strictly protected, ecological restoration, and service and administrative zones, and assigned the provincial Special-use and Protection Forest Management Board to manage it.",
-          "how_it_fits": "The area is quarry expansion on langur habitat without reserve status, which is the situation Kim Bang was in before designation.",
-          "limitations": "Mining sites within the planned reserve were excluded from it. Designation is too recent for any effect on the langur population or the forest to have been measured.",
-          "grade": "groundwork",
-          "next_step": "Surveys confirm langurs at the site",
-          "more_conditions": 0,
+          "name": "The Trang An trial reintroduction of Delacour's langur",
+          "does": "Would keep this habitat intact as a future reintroduction site for the species.",
+          "title": "Trial reintroduction of Delacour's langur into the Trang An World Heritage Site",
+          "description": "Where the langurs themselves are gone but karst forest remains, the species has been brought back before: in August 2020 three captive-born Delacour's langurs were released into the Trang An World Heritage Site, where a small population had survived until the late 1990s.",
+          "how_it_fits": "No recent langur record exists here, so the clearing cannot be opposed on a confirmed population; it can be opposed on the site's value as reintroduction habitat, which Trang An shows is a real, used pathway for this species.",
+          "limitations": "The trial is recent and small, three animals, with no outcome reported yet; reintroduction is slow, expensive and can fail. This option protects a possibility, and it only matters if the habitat is still there when the species is ready.",
+          "grade": "confirm",
+          "next_step": "The karst forest at the site remains largely intact",
+          "more_conditions": 1,
           "patch_count": 9,
           "applies_to": "All 9 areas",
           "source": {
-            "title": "VietnamPlus: Ninh Binh establishes world's largest Delacour's langur sanctuary (6 Nov 2026)",
-            "url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp",
-            "locator": "news article",
-            "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
-            "checked": "full_text",
-            "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
+            "title": "Rabett, O'Donnell, Nguyen & Nadler (2020): Delacour's langur reintroduction program - preliminary report on the trial release into the Trang An UNESCO World Heritage Site. Vietnamese Journal of Primatology 3(2): 39-48 (abstract via Northumbria research portal)",
+            "url": "https://researchportal.northumbria.ac.uk/en/publications/delacours-langur-trachypithecus-delacouri-reintroduction-program-/",
+            "locator": "abstract",
+            "quote": "a small population is known to have existed in the Trang An limestone massif",
+            "checked": "passage",
+            "deep_url": "https://researchportal.northumbria.ac.uk/en/publications/delacours-langur-trachypithecus-delacouri-reintroduction-program-/#:~:text=a%20small%20population%20is%20known%20to%20have%20existed%20in%20the%20Trang%20An%20limestone%20massif"
           },
           "reviewed_by_svw": false
         }
@@ -531,8 +531,34 @@
           "P3": 29
         }
       },
-      "summary": "Hoa Lu / Trang An has 29 suspected quarry patches, 33.1 ha in total; all of them are in the lowest priority tier. Of these, 21 lie inside a protected area (World Heritage Site) and 8 in a protected-area buffer zone, and the options differ between them. For the 21 patches inside a protected area (World Heritage Site): The Minerals Law's ban on mining in special-use and protective forest would make quarrying here a breach of an existing prohibition; before raising it, confirm that the province's land records classify this land as special-use or protective forest. The Forestry Law's limits on clearing natural forest would require the province to produce the approval for the clearing, or treat it as illegal; before raising it, confirm that the forest protection station has the rangers to follow up on the ground. For the 8 patches in a protected-area buffer zone: The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. India's fixed no-mining buffer around protected areas would ban mining within a set distance of the protected area; before raising it, confirm that A national body can impose one distance on every province.",
+      "summary": "Hoa Lu / Trang An has 29 suspected quarry patches, 33.1 ha in total; all of them are in the lowest priority tier. Of these, 21 lie inside a protected area (World Heritage Site) and 8 in a protected-area buffer zone, and the options differ between them. For the 21 patches inside a protected area (World Heritage Site): Trang An's own langur reintroduction programme is already in place here, so ask the Trang An Management Board how the released group is faring and whether reinforcement releases are planned. The Minerals Law's ban on mining in special-use and protective forest would make quarrying here a breach of an existing prohibition; before raising it, confirm that the province's land records classify this land as special-use or protective forest. For the 8 patches in a protected-area buffer zone: Trang An's own langur reintroduction programme covers these patches too. The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest.",
       "options": [
+        {
+          "id": "hoa-lu-trang-an:VN-TRANGAN-REINTRO",
+          "case_id": "VN-TRANGAN-REINTRO",
+          "kind": "precedent",
+          "country": "Vietnam",
+          "name": "Trang An's own langur reintroduction programme",
+          "does": "Already in place at this site.",
+          "title": "Trial reintroduction of Delacour's langur into the Trang An World Heritage Site",
+          "description": "Where the langurs themselves are gone but karst forest remains, the species has been brought back before: in August 2020 three captive-born Delacour's langurs were released into the Trang An World Heritage Site, where a small population had survived until the late 1990s.",
+          "how_it_fits": "The trial release is the arrangement already running here, so the question is how it is faring: ask the Trang An Management Board and the programme partners how the released group is doing and whether reinforcement is planned, and treat any habitat loss nearby as a direct threat to the programme.",
+          "limitations": "The trial is recent and small, three animals, with no outcome reported yet; reintroduction is slow, expensive and can fail. This option protects a possibility, and it only matters if the habitat is still there when the species is ready.",
+          "grade": "in_place",
+          "next_step": "Ask the Trang An Management Board how the released group is faring and whether reinforcement releases are planned",
+          "more_conditions": 0,
+          "patch_count": 29,
+          "applies_to": "All 29 areas",
+          "source": {
+            "title": "Rabett, O'Donnell, Nguyen & Nadler (2020): Delacour's langur reintroduction program - preliminary report on the trial release into the Trang An UNESCO World Heritage Site. Vietnamese Journal of Primatology 3(2): 39-48 (abstract via Northumbria research portal)",
+            "url": "https://researchportal.northumbria.ac.uk/en/publications/delacours-langur-trachypithecus-delacouri-reintroduction-program-/",
+            "locator": "abstract",
+            "quote": "a small population is known to have existed in the Trang An limestone massif",
+            "checked": "passage",
+            "deep_url": "https://researchportal.northumbria.ac.uk/en/publications/delacours-langur-trachypithecus-delacouri-reintroduction-program-/#:~:text=a%20small%20population%20is%20known%20to%20have%20existed%20in%20the%20Trang%20An%20limestone%20massif"
+          },
+          "reviewed_by_svw": false
+        },
         {
           "id": "hoa-lu-trang-an:VN-MINERALS-2024",
           "case_id": "VN-MINERALS-2024",
@@ -556,32 +582,6 @@
             "quote": "Special-use forest, protective forest; geological sanctuaries, marine sanctuaries as per the law",
             "checked": "passage",
             "deep_url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf"
-          },
-          "reviewed_by_svw": false
-        },
-        {
-          "id": "hoa-lu-trang-an:VN-FORESTRY-2017",
-          "case_id": "VN-FORESTRY-2017",
-          "kind": "instrument",
-          "country": "Vietnam",
-          "name": "The Forestry Law's limits on clearing natural forest",
-          "does": "Would require the province to produce the approval for the clearing, or treat it as illegal.",
-          "title": "Limits on repurposing natural forest (Law on Forestry 2017, Article 14)",
-          "description": "The law bars repurposing natural forest except for projects of national importance, defence and security projects, and urgent projects that meet Government criteria. It lists illegal felling, deforestation and encroachment among prohibited acts.",
-          "how_it_fits": "Loss of natural forest inside a protected area is either an approved repurposing or a prohibited act. The request is for the province to say which, and to produce the approval if there is one.",
-          "limitations": "The law sets the rules for repurposing; it does not by itself show whether a given clearing was approved. Follow-up depends on ranger capacity, which conservation organisations reported as thin at Kim Bang.",
-          "grade": "confirm",
-          "next_step": "The forest protection station has the rangers to follow up on the ground",
-          "more_conditions": 0,
-          "patch_count": 21,
-          "applies_to": "21 areas inside a protected area (World Heritage Site)",
-          "source": {
-            "title": "Luat Minh Khue: Law on Forestry No. 16/2017/QH14, consolidated English text",
-            "url": "https://luatminhkhue.vn/van-ban/tai-d33857.aspx",
-            "locator": "Article 14(2)",
-            "quote": "Natural forests shall not be repurposed, except projects of national importance",
-            "checked": "passage",
-            "deep_url": "https://luatminhkhue.vn/van-ban/tai-d33857.aspx#:~:text=Natural%20forests%20shall%20not%20be%20repurposed%2C%20except%20projects%20of%20national%20importance"
           },
           "reviewed_by_svw": false
         },
@@ -610,32 +610,6 @@
             "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
           },
           "reviewed_by_svw": false
-        },
-        {
-          "id": "hoa-lu-trang-an:IN-MINING-BUFFER-2023",
-          "case_id": "IN-MINING-BUFFER-2023",
-          "kind": "precedent",
-          "country": "India",
-          "name": "India's fixed no-mining buffer around protected areas",
-          "does": "Would ban mining within a set distance of the protected area.",
-          "title": "Fixed no-mining distance around protected areas (Supreme Court of India, 2023)",
-          "description": "India's Supreme Court held that mining is not permissible inside national parks and wildlife sanctuaries or within one kilometre of their boundaries.",
-          "how_it_fits": "The area is quarrying outside a protected-area boundary, which is the gap a fixed no-mining distance closes.",
-          "limitations": "No measurement of the ruling's effect on forest or wildlife was found. The Court relaxed the uniform zone for other activities, so the fixed distance survives only for mining.",
-          "grade": "confirm",
-          "next_step": "A national body can impose one distance on every province",
-          "more_conditions": 0,
-          "patch_count": 8,
-          "applies_to": "8 areas in a protected-area buffer zone",
-          "source": {
-            "title": "Supreme Court of India: In re T.N. Godavarman Thirumulpad v. Union of India, order of 28 April 2023 (PDF via LiveLaw; the Court's own site, main.sci.gov.in, is often unreachable from outside India)",
-            "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
-            "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
-            "quote": "within an area of one kilometre from the boundary of such National Park",
-            "checked": "passage",
-            "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
-          },
-          "reviewed_by_svw": false
         }
       ],
       "brief": "briefs/hoa-lu-trang-an.md"
@@ -656,7 +630,7 @@
           "P3": 2
         }
       },
-      "summary": "Pu Luong has 2 suspected quarry patches, 1.5 ha in total; all of them are in the lowest priority tier. Of these, 1 lies in a protected-area buffer zone and 1 inside a protected area (Nature Reserve), and the options differ between them. For the 1 patch in a protected-area buffer zone: The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. India's fixed no-mining buffer around protected areas would ban mining within a set distance of the protected area; before raising it, confirm that A national body can impose one distance on every province. For the 1 patch inside a protected area (Nature Reserve): The Minerals Law's ban on mining in special-use and protective forest would make quarrying here a breach of an existing prohibition; before raising it, confirm that the province's land records classify this land as special-use or protective forest. The Forestry Law's limits on clearing natural forest would require the province to produce the approval for the clearing, or treat it as illegal; before raising it, confirm that the forest protection station has the rangers to follow up on the ground.",
+      "summary": "Pu Luong has 2 suspected quarry patches, 1.5 ha in total; all of them are in the lowest priority tier. Of these, 1 lies in a protected-area buffer zone and 1 inside a protected area (Nature Reserve), and the options differ between them. For the 1 patch in a protected-area buffer zone: The restoration deposit for quarries (Decree 08/2022) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. The national programme for prioritized endangered species (Decision 49/QD-TTg) would tie the site's protection to a national programme the province is tasked to implement; before raising it, confirm that the programme's implementation plan allocates actions or funding to this province and site. For the 1 patch inside a protected area (Nature Reserve): The Minerals Law's ban on mining in special-use and protective forest would make quarrying here a breach of an existing prohibition; before raising it, confirm that the province's land records classify this land as special-use or protective forest. The Forestry Law's limits on clearing natural forest would require the province to produce the approval for the clearing, or treat it as illegal; before raising it, confirm that the forest protection station has the rangers to follow up on the ground.",
       "options": [
         {
           "id": "pu-luong-karst:VN-REMEDIATION-DEPOSIT",
@@ -685,28 +659,28 @@
           "reviewed_by_svw": false
         },
         {
-          "id": "pu-luong-karst:IN-MINING-BUFFER-2023",
-          "case_id": "IN-MINING-BUFFER-2023",
-          "kind": "precedent",
-          "country": "India",
-          "name": "India's fixed no-mining buffer around protected areas",
-          "does": "Would ban mining within a set distance of the protected area.",
-          "title": "Fixed no-mining distance around protected areas (Supreme Court of India, 2023)",
-          "description": "India's Supreme Court held that mining is not permissible inside national parks and wildlife sanctuaries or within one kilometre of their boundaries.",
-          "how_it_fits": "The area is quarrying outside a protected-area boundary, which is the gap a fixed no-mining distance closes.",
-          "limitations": "No measurement of the ruling's effect on forest or wildlife was found. The Court relaxed the uniform zone for other activities, so the fixed distance survives only for mining.",
+          "id": "pu-luong-karst:VN-PRIORITY-PROGRAMME-2030",
+          "case_id": "VN-PRIORITY-PROGRAMME-2030",
+          "kind": "instrument",
+          "country": "Vietnam",
+          "name": "The national programme for prioritized endangered species (Decision 49/QD-TTg)",
+          "does": "Would tie the site's protection to a national programme the province is tasked to implement.",
+          "title": "National programme on prioritized endangered species to 2030 (Decision 49/QD-TTg, 2025)",
+          "description": "A Prime Minister's decision of January 2025 approves the national programme for conserving prioritized endangered, precious and rare wildlife to 2030, and the Delacour's langur is among the species it covers.",
+          "how_it_fits": "A hotspot in Delacour's langur range falls under a current national programme, so the ask to the province is to fund and carry out the programme's actions at this site rather than to create anything new.",
+          "limitations": "A programme decision directs ministries and provinces; it bans nothing at a specific quarry. Its predecessor's reported implementation lag is the honest caution: the lever is accountability to a stated national commitment, and it works only if someone keeps asking.",
           "grade": "confirm",
-          "next_step": "A national body can impose one distance on every province",
+          "next_step": "The programme's implementation plan allocates actions or funding to this province and site",
           "more_conditions": 0,
           "patch_count": 1,
           "applies_to": "1 area in a protected-area buffer zone",
           "source": {
-            "title": "Supreme Court of India: In re T.N. Godavarman Thirumulpad v. Union of India, order of 28 April 2023 (PDF via LiveLaw; the Court's own site, main.sci.gov.in, is often unreachable from outside India)",
-            "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
-            "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
-            "quote": "within an area of one kilometre from the boundary of such National Park",
+            "title": "Decision No. 49/QD-TTg of 8 January 2025 approving the National Program on conservation of prioritized endangered, precious and rare wildlife species, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/tai-nguyen/decision-49-qd-ttg-2025-conservation-of-endangered-precious-and-rare-wildlife-species-385079-d1.html",
+            "locator": "Article 1",
+            "quote": "To approve the National Program on conservation of endangered, precious and rare wildlife species",
             "checked": "passage",
-            "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
+            "deep_url": "https://english.luatvietnam.vn/tai-nguyen/decision-49-qd-ttg-2025-conservation-of-endangered-precious-and-rare-wildlife-species-385079-d1.html#:~:text=To%20approve%20the%20National%20Program%20on%20conservation%20of%20endangered%2C%20precious%20and%20rare%20wildlife%20species"
           },
           "reviewed_by_svw": false
         },
