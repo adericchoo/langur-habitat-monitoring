@@ -7,7 +7,13 @@ where it is fragmenting, and where langurs are most at risk.
 
 ## The flow
 
-**Habitat loss → Fragmentation → Habitat risk → Policy → Report**
+**Habitat loss → Fragmentation → Priority areas → Policy → Report**
+
+Behind the last three steps sit the documented pipeline stages: priority
+scoring ranks each detected change patch on threat, value, exposure and
+governance ([how, exactly](pipeline/priority-scoring/CALCULATIONS.md)), and
+the policy bank matches the briefed sites to sourced policy options
+([method and curation rules](pipeline/policy-bank/README.md)).
 
 ## Repo structure
 

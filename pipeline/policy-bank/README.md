@@ -189,9 +189,14 @@ coordinates. Its numbers are not findings. To brief the real run instead, point
 
 ## The case bank
 
-`policy_cases.yaml` holds 8 cases: four Vietnamese laws or programmes in force,
-two Vietnamese precedents (Van Long, Kim Bang) and two from elsewhere (Guangxi,
-India). The design target is 30 to 50.
+`policy_cases.yaml` holds 14 cases (bank 0.7): six Vietnamese laws or
+programmes in force (the Minerals Law ban, the remediation deposit, the
+Forestry Law, PFES, the species' own Group IB listing, and the 2025 national
+programme for prioritized species), four Vietnamese precedents (Van Long,
+Kim Bang, the Cat Ba langur guarding programme, the Trang An trial
+reintroduction) and four from elsewhere (Guangxi, India, the Kendeng permit
+case in Indonesia, the Gunung Kanthan set-aside in Malaysia). The design
+target is 30 to 50.
 
 To add a case, copy an entry and fill every field. The tests check that each
 case has a source, that its switches use known values, that each precondition
