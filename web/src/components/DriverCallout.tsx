@@ -1,4 +1,5 @@
 import type { DriverBlobProps } from '../types/drivers'
+import { REGIONS } from '../regions/registry'
 
 const DRIVER_NAME: Record<DriverBlobProps['driver'], string> = {
   quarry: 'Quarry',
@@ -14,12 +15,14 @@ const signed = (n: number) => `${n >= 0 ? '+' : ''}${fmt(n)}`
  */
 export default function DriverCallout({ blob }: { blob: DriverBlobProps }) {
   const { driver, areaHa, regionAreaHa, deltaHa, window, confidence } = blob
+  const regionName = REGIONS.find((region) => region.id === blob.regionId)?.name ?? 'Attributed region'
   return (
     <div className="min-w-[210px] font-sans text-ink">
       <p className="text-sm font-bold text-navy">{DRIVER_NAME[driver]}</p>
       <dl className="mt-1.5 space-y-1 text-xs">
+        <Row label="Region" value={regionName} />
         <Row label="Whole footprint" value={`${fmt(areaHa)} ha`} />
-        <Row label="In this region (habitat loss)" value={`${fmt(regionAreaHa)} ha`} emphasise />
+        <Row label="Footprint within region" value={`${fmt(regionAreaHa)} ha`} emphasise />
         <Row label={`Growth ${window[0]}–${window[1]}`} value={`${signed(deltaHa)} ha`} />
         <Row label="Confidence" value={`${confidence.label} (${confidence.score.toFixed(2)})`} />
       </dl>

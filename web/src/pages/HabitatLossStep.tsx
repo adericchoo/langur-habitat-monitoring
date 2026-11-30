@@ -8,8 +8,9 @@ import { useMetricSites } from '../report/metrics'
 import { habitatLossSites } from '../samples/habitatLoss'
 import type { MetricSite } from '../types/contract'
 import { useCompare } from '../compare/CompareContext'
-import CompareDashboard from '../compare/CompareDashboard'
+import CompareDashboard from '../compare/RasterCompareDashboard'
 import LayerSection, { type HabitatLayer } from '../components/LayerSection'
+import { availableCompareYears } from '../samples/compareYears'
 
 interface CardSpec {
   key: string
@@ -63,10 +64,10 @@ export default function HabitatLossStep() {
   const habitatSite: MetricSite = habitatSites.find((s) => s.id === siteId) ?? habitatSites[0]
   const forestSite: MetricSite = forestSites.find((s) => s.id === habitatSite.id) ?? forestSites[0]
 
-  // Available display years span the loss window (year_start…year_end), newest first.
+  // The selector follows years with hosted imagery/classifier outputs, not the
+  // broader sample-metric period (which can include 2000 or future placeholder years).
   const yearStart = habitatSite.metrics[0]?.year_start ?? 2017
-  const yearEnd = habitatSite.metrics[0]?.year_end ?? 2025
-  const years = Array.from({ length: yearEnd - yearStart + 1 }, (_, i) => yearEnd - i)
+  const years = [...availableCompareYears].sort((a, b) => b - a)
 
   return (
     <Sidebar
@@ -91,6 +92,9 @@ export default function HabitatLossStep() {
                 </option>
               ))}
             </select>
+            <span className="ml-1 text-[10px] text-secondary">
+              Driver overlay · {year === 2017 ? '2017 baseline' : `${year - 1}–${year}`}
+            </span>
           </span>
         )
       }
@@ -251,6 +255,11 @@ function LayerMetrics({
                 value: fmt(metricRow.value),
                 unit: metricRow.unit,
                 detail: `${noun} · ${site.name}`,
+                period: { start: metricRow.year_start, end: metricRow.year_end },
+                area: site.name,
+                source: metricRow.source_script,
+                validation: metricRow.source_script.includes('(sample)') ? 'sample' : 'screening',
+                limitations: metricRow.limitations,
               })
             }
           />

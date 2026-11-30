@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FeatureCollection } from 'geojson'
+import { usePrivateDataAccess } from '../auth/PrivateDataAccess'
 
 /**
  * DEV-ONLY study-area overlay data: the 7 analysis regions (a copy of
@@ -17,10 +18,11 @@ import type { FeatureCollection } from 'geojson'
  * web/public/dev/study_areas.geojson`).
  */
 export function useDevStudyAreas(): FeatureCollection | null {
+  const enabled = usePrivateDataAccess()
   const [data, setData] = useState<FeatureCollection | null>(null)
 
   useEffect(() => {
-    if (!import.meta.env.DEV) return
+    if (!enabled) return
     let alive = true
     fetch('/dev/study_areas.geojson')
       .then((r) => (r.ok ? (r.json() as Promise<FeatureCollection>) : null))
@@ -33,7 +35,7 @@ export function useDevStudyAreas(): FeatureCollection | null {
     return () => {
       alive = false
     }
-  }, [])
+  }, [enabled])
 
   return data
 }

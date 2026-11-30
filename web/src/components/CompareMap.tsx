@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Map, { Layer, Source } from 'react-map-gl/maplibre'
 import type { ViewStateChangeEvent } from 'react-map-gl/maplibre'
 import type { FeatureCollection } from 'geojson'
-import { corridorSample } from '../map/sampleLayers'
+import { useDevStudyAreas } from '../map/useDevStudyAreas'
 import protectedAreasJson from '../map/protectedAreas.json'
 import {
   BASEMAP_BOUNDS,
@@ -11,8 +11,9 @@ import {
   resolveBasemapYearAtOrBefore,
   satelliteRaster,
 } from '../map/basemap'
-import { corridorLineFor, protectedLine } from '../map/layers'
+import { corridorLineFor, protectedLine, habitatOutline, regionOutline, labelSymbol } from '../map/layers'
 import { CORRIDOR_STATUSES } from '../map/mapTokens'
+import { usePrivateDataAccess } from '../auth/PrivateDataAccess'
 
 const protectedAreas = protectedAreasJson as FeatureCollection
 
@@ -28,12 +29,8 @@ type SharedView = {
  * D2 split map: two panes side by side (baseline left, current right) locked to
  * ONE shared camera — pan/zoom either and both move, because both <Map>s are
  * controlled by the same viewState. They share the demotiles style and the vector
- * highlight layers; only the per-year satellite source differs between panes.
- *
- * We only hold imagery for 2000 + 2025, so each pane's IMAGERY snaps to the
- * newest basemap at or before its year (so 2017 shows 2000, not future 2025; the
- * pane label says when they differ) while the compare metrics use the true
- * selected years. Clean seam left for a later swipe/curtain compare — not now.
+ * highlight layers. Each pane uses its selected year's imagery and matching
+ * classified land-cover raster, served through the authenticated Worker.
  */
 export default function CompareMap({
   baselineYear,
@@ -47,6 +44,9 @@ export default function CompareMap({
     bearing: 0,
     pitch: 0,
   })
+  const [showLandcover, setShowLandcover] = useState(false)
+  const privateDataAccess = usePrivateDataAccess()
+  const studyAreas = useDevStudyAreas()
   const onMove = (e: ViewStateChangeEvent) =>
     setView({
       longitude: e.viewState.longitude,
@@ -58,9 +58,10 @@ export default function CompareMap({
 
   return (
     <div className="relative flex h-full w-full">
-      <MapPane year={baselineYear} role="Baseline" view={view} onMove={onMove} />
+      <MapPane year={baselineYear} role="Baseline" view={view} onMove={onMove} showLandcover={showLandcover} studyAreas={studyAreas} privateDataAccess={privateDataAccess} />
       <div className="w-px shrink-0 bg-brd" aria-hidden />
-      <MapPane year={currentYear} role="Current" view={view} onMove={onMove} />
+      <MapPane year={currentYear} role="Current" view={view} onMove={onMove} showLandcover={showLandcover} studyAreas={studyAreas} privateDataAccess={privateDataAccess} />
+      <label className="absolute right-3 top-3 z-10 rounded-pill border border-brd bg-card px-3 py-1 text-xs font-semibold text-navy shadow-sm"><input type="checkbox" checked={showLandcover} onChange={(e) => setShowLandcover(e.target.checked)} className="mr-2 align-middle" />Land-cover classes</label>
     </div>
   )
 }
@@ -70,20 +71,29 @@ function MapPane({
   role,
   view,
   onMove,
+  showLandcover,
+  studyAreas,
+  privateDataAccess,
 }: {
   year: number
   role: string
   view: SharedView
   onMove: (e: ViewStateChangeEvent) => void
+  showLandcover: boolean
+  studyAreas: FeatureCollection | null
+  privateDataAccess: boolean
 }) {
-  // Historical pane: snap to the newest imagery at or before the pane's year, so
-  // the baseline never shows future imagery (2017 → 2000 with current tiles).
+  const patches = useYearOverlay('habitat_patches', year, privateDataAccess)
+  const corridors = useYearOverlay('habitat_corridors', year, privateDataAccess)
+  // Fall back to the newest available imagery at or before the selected year.
   const imageryYear = resolveBasemapYearAtOrBefore(year)
   const tiles = BASEMAP_TILES_BY_YEAR[imageryYear]
+  const classificationUrl = `${window.location.origin}/rasters/landcover_${year}.tif`
 
   return (
     <div className="relative h-full min-w-0 flex-1">
       <Map
+        key={year}
         {...view}
         onMove={onMove}
         mapStyle="https://demotiles.maplibre.org/style.json"
@@ -102,15 +112,37 @@ function MapPane({
         >
           <Layer {...satelliteRaster} />
         </Source>
-        <Source id="corridors" type="geojson" data={corridorSample}>
+        {showLandcover && (
+          <Source
+            id={`classification-source-${year}`}
+            type="raster"
+            url={`cog://${classificationUrl}`}
+            tileSize={256}
+          >
+            <Layer
+              id={`classification-raster-${year}`}
+              type="raster"
+              paint={{ 'raster-opacity': 0.72 }}
+            />
+          </Source>
+        )}
+        {privateDataAccess && patches.data && <Source id={`patches-${year}`} type="geojson" data={patches.data}><Layer {...habitatOutline()} /></Source>}
+        {privateDataAccess && corridors.data && <Source id={`corridors-${year}`} type="geojson" data={corridors.data}>
           {CORRIDOR_STATUSES.map((status) => (
             <Layer key={status} {...corridorLineFor(status)} />
           ))}
-        </Source>
+        </Source>}
         <Source id="pa" type="geojson" data={protectedAreas}>
           <Layer {...protectedLine()} />
         </Source>
+        {privateDataAccess && studyAreas && <Source id={`study-areas-${year}`} type="geojson" data={studyAreas}><Layer {...regionOutline()} /><Layer {...labelSymbol('name')} /></Source>}
       </Map>
+
+      {privateDataAccess && (patches.status === 'missing' || corridors.status === 'missing') && (
+        <div className="absolute bottom-3 left-3 z-10 rounded-card border border-brd bg-card/95 px-3 py-2 text-xs text-secondary shadow-sm">
+          {year} outlines unavailable: {[patches.status === 'missing' ? 'habitat patches' : null, corridors.status === 'missing' ? 'corridors' : null].filter(Boolean).join(', ')}.
+        </div>
+      )}
 
       {/* Pane label. */}
       <div className="absolute left-3 top-3 z-10 rounded-pill border border-brd bg-card px-3 py-1 font-sans shadow-sm">
@@ -124,4 +156,23 @@ function MapPane({
       </div>
     </div>
   )
+}
+
+type YearOverlay = { year: number; data: FeatureCollection | null; status: 'loading' | 'ready' | 'missing' }
+
+function useYearOverlay(kind: 'habitat_patches' | 'habitat_corridors', year: number, enabled: boolean): YearOverlay {
+  const [overlay, setOverlay] = useState<YearOverlay>({ year, data: null, status: 'loading' })
+  useEffect(() => {
+    if (!enabled) return
+    const controller = new AbortController()
+    fetch(`/dev/${kind}_${year}.geojson`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error(`No ${kind} file for ${year}`)
+        return response.json() as Promise<FeatureCollection>
+      })
+      .then((data) => setOverlay({ year, data, status: 'ready' }))
+      .catch(() => { if (!controller.signal.aborted) setOverlay({ year, data: null, status: 'missing' }) })
+    return () => controller.abort()
+  }, [enabled, kind, year])
+  return overlay.year === year ? overlay : { year, data: null, status: 'loading' }
 }

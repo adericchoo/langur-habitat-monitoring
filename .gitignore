@@ -7,6 +7,13 @@ data/
 *.dbf
 *.prj
 *.gpkg
+# Local downloads/archives and source bundles; may contain sensitive geometries,
+# raster tiles, or generated products. Keep these out of git in every location.
+DL records/
+langur-data-light/
+basemap/
+basemap.zip
+*.tif.aux.xml
 # Derived basemap imagery (generated locally from the GEE export; large binaries,
 # never committed). Includes the reprojected COG/GeoTIFFs and the gdal2tiles PNG
 # pyramid. The .tif/.tiff rules above already cover the rasters; this covers the
@@ -14,6 +21,7 @@ data/
 web/public/basemap/
 # Local Earth Engine configuration may contain private asset IDs.
 pipeline/gee/scripts/asset_config.local.js
+pipeline/gee/private/
 # secrets
 .env
 .env.*
@@ -24,6 +32,12 @@ pipeline/gee/scripts/asset_config.local.js
 __pycache__/
 *.pyc
 .venv/
+.venv-*/
+backend/edge/.wrangler/
+backend/edge/*.local.sql
+backend/edge/wrangler.jsonc
+/.wrangler/
+backend/deployment/staging-site/
 .ipynb_checkpoints/
 
 # priority-scoring outputs — hotspot rows carry precise quarry coordinates;
@@ -204,3 +218,6 @@ vite.config.ts.timestamp-*
 # policy-bank outputs — briefs are regenerated from the scorer's output and are
 # kept out of git until Save Vietnam's Wildlife has reviewed them.
 pipeline/policy-bank/outputs/
+
+# Local archive of files not used by the website.
+/not in use/

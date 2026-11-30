@@ -73,8 +73,12 @@ const YEARS: YearData[] = [
 /** The sample years, newest first — the order the selects present them in. */
 export const compareYearsData: YearData[] = [...YEARS].sort((a, b) => b.year - a.year)
 
-/** Just the years present in the data (ascending), for building the selects. */
-export const availableCompareYears: number[] = YEARS.map((y) => y.year).sort((a, b) => a - b)
+/** Years with local imagery and classified rasters. Comparison figures remain
+ * unavailable until a matching per-year metrics snapshot is supplied. */
+export const availableCompareYears: number[] = Array.from(
+  { length: 2025 - 2017 + 1 },
+  (_, index) => 2017 + index,
+)
 
 /** Default pair (spec example): 2017 baseline → 2025 current. */
 export const DEFAULT_BASELINE_YEAR = 2017

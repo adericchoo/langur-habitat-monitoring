@@ -5,7 +5,7 @@ import type { DriverKind } from '../map/mapTokens'
  * SAMPLE tier only — synthetic, COARSE driver blobs over the general (publicly
  * known) regions. NO real quarry / cropland boundaries or langur/threat locations
  * (SECURITY.md). Shaped to the driver contract (types/drivers.ts); replaced at
- * runtime by the real gitignored GeoJSON when staged (useDrivers → /data/drivers.json).
+ * runtime by the real gitignored per-year GeoJSON when staged (useDrivers → /data/drivers/drivers_YYYY.geojson).
  *
  * Seeded so switching regions in Step Zero shows different blobs; `pu-luong` and
  * `huong-son-lac-thuy` are intentionally left with none, to exercise the empty state.

@@ -38,8 +38,8 @@ export default function RiskSiteCard({ site, pinned, onTogglePin }: RiskSiteCard
             <span className="truncate">{site.name}</span>
           </p>
           <div className="mt-1.5 flex items-center gap-2">
-            <RiskBadge level={site.band} />
-            <span className="text-xs text-secondary">score {site.score.toFixed(2)}</span>
+            <RiskBadge level={site.band} label={site.sample ? undefined : site.band === 'high' ? 'P1 priority' : site.band === 'med' ? 'P2 priority' : 'P3 priority'} />
+            <span className="text-xs text-secondary">score {site.sample ? site.score.toFixed(2) : `${(site.score * 100).toFixed(1)}/100`}</span>
           </div>
         </button>
 
@@ -48,7 +48,8 @@ export default function RiskSiteCard({ site, pinned, onTogglePin }: RiskSiteCard
 
       {expanded ? (
         <div id={panelId} className="mt-4">
-          <ConfidenceBand confidence={site.confidence} />
+          {site.confidence ? <ConfidenceBand confidence={site.confidence} calculated={!site.sample} /> :
+            <div className="rounded-card bg-teal-tint px-3 py-2.5 text-xs text-secondary"><span className="font-semibold uppercase tracking-wide text-navy">Confidence</span><p>Not available from this output · {site.patchCount} suspected patches</p></div>}
           <ul className="mt-4 space-y-4">
             {site.dimensions.map((dim, i) => (
               <DimensionRow key={dim.key} index={i + 1} dim={dim} />
@@ -62,13 +63,13 @@ export default function RiskSiteCard({ site, pinned, onTogglePin }: RiskSiteCard
 
 /** Separate confidence block (teal-tint). Shows the confidence label + score and,
  *  when flagged, a "verify first" note — it never changes the risk score/band. */
-function ConfidenceBand({ confidence }: { confidence: RiskSite['confidence'] }) {
+function ConfidenceBand({ confidence, calculated }: { confidence: NonNullable<RiskSite['confidence']>; calculated: boolean }) {
   return (
     <div className="rounded-card bg-teal-tint px-3 py-2.5">
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="text-xs font-semibold uppercase tracking-wide text-navy">Confidence</span>
         <span className="text-sm font-semibold text-teal">
-          {confidence.label} · {confidence.score.toFixed(2)}
+          {calculated ? `${(confidence.score * 100).toFixed(1)}% assigned-class model confidence` : `${confidence.label} · ${confidence.score.toFixed(2)}`}
         </span>
         {confidence.verifyFirst ? (
           <span className="text-xs text-secondary">— flagged to verify first, never demoted</span>

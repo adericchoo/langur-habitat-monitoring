@@ -3,6 +3,9 @@ import Sidebar from '../components/Sidebar'
 import ReportGroup, { type ReportItem } from '../components/ReportGroup'
 import { usePins, type PinnedItem } from '../report/pins'
 import { STEPS } from '../steps'
+import { buildReportDocument, type ReportDocument } from '../report/document'
+import ReportPreview from '../report/ReportPreview'
+import ReportImagePicker from '../report/ReportImagePicker'
 
 // Steps that can contribute pinned items (everything but Report itself), in
 // journey order so the report reads top-to-bottom like the workflow.
@@ -19,37 +22,12 @@ function toRow(item: PinnedItem): ReportItem {
   return { label, value }
 }
 
-/** Assemble the pinned items into a plain-text/Markdown report. Kept as one pure
- *  function so a richer formatter — or an LLM summariser — can replace it later
- *  without touching the page. */
-function buildReport(items: PinnedItem[]): string {
-  const today = new Date().toISOString().slice(0, 10)
-  const lines: string[] = [
-    '# Habitat screening report',
-    '',
-    `Generated ${today} · ${items.length} pinned item${items.length === 1 ? '' : 's'}`,
-    '',
-    '_Screening product — suspected / likelihood, not confirmed. Sample data._',
-    '',
-  ]
-  for (const step of REPORT_STEPS) {
-    const group = items.filter((i) => i.step === step.slug)
-    if (group.length === 0) continue
-    lines.push(`## ${step.label}`)
-    for (const item of group) {
-      const { label, value } = toRow(item)
-      lines.push(`- ${label}: ${value}`)
-    }
-    lines.push('')
-  }
-  return lines.join('\n').trimEnd()
-}
-
 /** Step 05 — Report. Pure consumer of the shared pin store: groups pinned items
  *  by step and assembles a preview on demand. */
 export default function ReportStep() {
-  const { items, count } = usePins()
-  const [report, setReport] = useState<string | null>(null)
+  const { items, count, setImage } = usePins()
+  const [report, setReport] = useState<ReportDocument | null>(null)
+  const [previewOpen, setPreviewOpen] = useState(false)
 
   const grouped = REPORT_STEPS.map((step) => ({
     step,
@@ -77,9 +55,26 @@ export default function ReportStep() {
             <ReportGroup key={step.slug} title={step.label} items={rows} />
           ))}
 
+          <section aria-labelledby="report-map-images" className="space-y-2">
+            <h2 id="report-map-images" className="text-sm font-semibold text-navy">Map images</h2>
+            <p className="text-xs text-secondary">
+              Snip the relevant map area with Win + Shift + S, then attach it to the matching finding.
+              You can also choose a saved PNG. Images stay in this browser session.
+            </p>
+            {items.map((item) => (
+              <ReportImagePicker key={item.id} item={item} onChange={(image) => {
+                setImage(item.id, image)
+                setReport(null)
+              }} />
+            ))}
+          </section>
+
           <button
             type="button"
-            onClick={() => setReport(buildReport(items))}
+            onClick={() => {
+              setReport(buildReportDocument(items))
+              setPreviewOpen(true)
+            }}
             className="w-full rounded-pill bg-navy px-4 py-2 text-sm font-semibold text-card hover:opacity-90"
           >
             {report === null ? 'Generate report' : 'Regenerate report'}
@@ -88,11 +83,15 @@ export default function ReportStep() {
           {report !== null && (
             <div className="rounded-card border border-brd bg-card p-4">
               <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-secondary">
-                Preview
+                Formatted preview ready
               </p>
-              <pre className="whitespace-pre-wrap break-words font-sans text-xs leading-relaxed text-ink">
-                {report}
-              </pre>
+              <p className="text-xs text-secondary">
+                {report.itemCount} pinned items · {report.containsSampleData ? 'includes sample data' : 'screening data'}
+              </p>
+              <button type="button" onClick={() => setPreviewOpen(true)}
+                className="mt-3 text-sm font-semibold text-teal underline">
+                Open report preview
+              </button>
             </div>
           )}
         </div>
@@ -101,6 +100,9 @@ export default function ReportStep() {
       <p className="mt-4 text-xs text-secondary">
         Screening product — not confirmed loss or threat. Sample data.
       </p>
+      {report && previewOpen && (
+        <ReportPreview report={report} onClose={() => setPreviewOpen(false)} />
+      )}
     </Sidebar>
   )
 }

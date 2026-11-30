@@ -31,6 +31,18 @@ interface LegendColumn {
 
 const COLUMNS: LegendColumn[] = [
   {
+    key: 'classification',
+    title: 'Land cover · screening',
+    rows: [
+      { on: 'classification', label: 'Forest', color: '#90EE90', form: 'fill' },
+      { on: 'classification', label: 'Karst forest proxy', color: '#006400', form: 'fill' },
+      { on: 'classification', label: 'Quarry', color: '#ff0000', form: 'fill' },
+      { on: 'classification', label: 'Agriculture', color: '#ffff00', form: 'fill' },
+      { on: 'classification', label: 'Urban / buildings', color: '#ff8c00', form: 'fill' },
+      { on: 'classification', label: 'Other', color: '#808080', form: 'fill' },
+    ],
+  },
+  {
     key: 'regions',
     title: 'Regions',
     rows: [

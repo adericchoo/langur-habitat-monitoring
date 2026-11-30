@@ -1,46 +1,53 @@
 import { useEffect, useState } from 'react'
 import type { DriverCollection, DriverFeature } from '../types/drivers'
 import type { Region } from '../regions/registry'
-import { driverBlobsSample } from '../samples/drivers'
-
+import { usePrivateDataAccess } from '../auth/PrivateDataAccess'
 /**
- * Driver-blob loader (B4 seam, mirrors useMetricSites): fetch the real, gitignored
- * GeoJSON from web/public/data/ at runtime; fall back to the synthetic sample until
- * it is staged, or on a missing file / parse error. The client only renders — no
- * grouping or clustering here.
+ * Load the local, gitignored year-specific GeoJSON. Missing data must be visible
+ * as unavailable rather than silently substituting a different time period.
  */
-export type DriverStatus = 'loading' | 'ready' | 'stale' | 'error'
+export type DriverStatus = 'loading' | 'ready' | 'error'
 
 export interface DriversResult {
   status: DriverStatus
   blobs: DriverFeature[]
 }
 
-export function useDrivers(): DriversResult {
+export function useDrivers(year: number): DriversResult {
+  const enabled = usePrivateDataAccess()
   const [state, setState] = useState<DriversResult>({ status: 'loading', blobs: [] })
 
   useEffect(() => {
     let alive = true
-    fetch('/data/drivers.json')
-      .then((r) => (r.ok ? (r.json() as Promise<DriverCollection>) : null))
+    if (!enabled) {
+      setState({ status: 'error', blobs: [] })
+      return () => { alive = false }
+    }
+    setState({ status: 'loading', blobs: [] })
+    fetch(`/data/drivers/drivers_${year}.geojson`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`Driver data for ${year} unavailable (${r.status})`)
+        return r.json() as Promise<DriverCollection>
+      })
       .then((json) => {
         if (!alive) return
-        // Real data staged → ready. Expected-absent (404/empty) → the sample is the
-        // intended fallback, still a clean "ready".
         const feats = json && Array.isArray(json.features) ? json.features : []
-        setState({ status: 'ready', blobs: feats.length ? feats : driverBlobsSample.features })
+        if (!feats.length) throw new Error(`Driver data for ${year} contains no features`)
+        // Namespacing prevents a pin from a previous year opening on the new map.
+        const yearFeatures = feats.map((feature) => ({
+          ...feature,
+          properties: { ...feature.properties, id: `${year}-${feature.properties.id}` },
+        }))
+        setState({ status: 'ready', blobs: yearFeatures })
       })
       .catch(() => {
         if (!alive) return
-        // Network / parse error: show the sample as a stale fallback, or error if
-        // even the sample is unexpectedly empty.
-        const sample = driverBlobsSample.features
-        setState({ status: sample.length ? 'stale' : 'error', blobs: sample })
+        setState({ status: 'error', blobs: [] })
       })
     return () => {
       alive = false
     }
-  }, [])
+  }, [enabled, year])
 
   return state
 }
