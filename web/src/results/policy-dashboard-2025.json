@@ -3,7 +3,7 @@
   "run_year": "2025",
   "earliest_change_year": "2017",
   "caveat": "Screening output. Each flagged patch is a suspected land-cover change from satellite classification, and the options are matched from a curated case bank by fixed rules. Verify a brief on the ground before acting on it.",
-  "bank_version": "0.7",
+  "bank_version": "0.8",
   "run": {
     "patches": 183,
     "sites": 7,
@@ -42,7 +42,7 @@
           "name": "The restoration deposit for quarries (Decree 08/2022)",
           "does": "Would make the operator pay to restore the cleared site.",
           "title": "Environmental remediation deposit for mineral extraction (Decree 08/2022/ND-CP, Article 37)",
-          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator is dissolved or goes bankrupt, the authority that approved the mine closure plan uses the deposit to do the work.",
+          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator goes bankrupt, the authority that approved the mine closure scheme uses the deposit to do the work.",
           "how_it_fits": "Whether the quarry holds a licence is not yet known. If it does, a deposit and a remediation plan should already exist, and the request is for the province to check the plan covers the cleared forest and to hold the operator to it. If it does not, this option falls away and the area is an unlicensed operation.",
           "limitations": "The deposit pays for restoration after extraction. It does not stop the clearing, and restored quarry floor is not karst forest. The English translation predates later amendments to the Decree, so the current wording of Article 37 needs checking.",
           "grade": "confirm",
@@ -51,12 +51,12 @@
           "patch_count": 42,
           "applies_to": "All 42 areas",
           "source": {
-            "title": "Winrock International: Law on Environmental Protection 2020 and Decree 08/2022/ND-CP, English translation (PDF)",
-            "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
-            "locator": "Decree 08/2022/ND-CP, Article 37(1)",
-            "quote": "provides adequate funding for environmental remediation and improvement",
+            "title": "Decree No. 08/2022/ND-CP detailing the Law on Environmental Protection, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html",
+            "locator": "Article 37, clauses 1 and 9",
+            "quote": "Deposit amounts shall be calculated to cover all environmental remediation and rehabilitation expenses",
             "checked": "passage",
-            "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
+            "deep_url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html#:~:text=Deposit%20amounts%20shall%20be%20calculated%20to%20cover%20all%20environmental%20remediation%20and%20rehabilitation%20expenses"
           }
         },
         {
@@ -165,7 +165,7 @@
           "name": "The restoration deposit for quarries (Decree 08/2022)",
           "does": "Would make the operator pay to restore the cleared site.",
           "title": "Environmental remediation deposit for mineral extraction (Decree 08/2022/ND-CP, Article 37)",
-          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator is dissolved or goes bankrupt, the authority that approved the mine closure plan uses the deposit to do the work.",
+          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator goes bankrupt, the authority that approved the mine closure scheme uses the deposit to do the work.",
           "how_it_fits": "Whether the quarry holds a licence is not yet known. If it does, a deposit and a remediation plan should already exist, and the request is for the province to check the plan covers the cleared forest and to hold the operator to it. If it does not, this option falls away and the area is an unlicensed operation.",
           "limitations": "The deposit pays for restoration after extraction. It does not stop the clearing, and restored quarry floor is not karst forest. The English translation predates later amendments to the Decree, so the current wording of Article 37 needs checking.",
           "grade": "confirm",
@@ -174,12 +174,12 @@
           "patch_count": 27,
           "applies_to": "All 27 areas",
           "source": {
-            "title": "Winrock International: Law on Environmental Protection 2020 and Decree 08/2022/ND-CP, English translation (PDF)",
-            "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
-            "locator": "Decree 08/2022/ND-CP, Article 37(1)",
-            "quote": "provides adequate funding for environmental remediation and improvement",
+            "title": "Decree No. 08/2022/ND-CP detailing the Law on Environmental Protection, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html",
+            "locator": "Article 37, clauses 1 and 9",
+            "quote": "Deposit amounts shall be calculated to cover all environmental remediation and rehabilitation expenses",
             "checked": "passage",
-            "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
+            "deep_url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html#:~:text=Deposit%20amounts%20shall%20be%20calculated%20to%20cover%20all%20environmental%20remediation%20and%20rehabilitation%20expenses"
           }
         },
         {
@@ -271,12 +271,12 @@
           "patch_count": 3,
           "applies_to": "3 areas inside a protected area (Nature Reserve)",
           "source": {
-            "title": "Apolat Legal: Law on Geology and Minerals No. 54/2024/QH15, English translation (PDF)",
-            "url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf",
-            "locator": "Article 26(1)(c)",
-            "quote": "Special-use forest, protective forest; geological sanctuaries, marine sanctuaries as per the law",
+            "title": "Law on Geology and Minerals No. 54/2024/QH15, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/cong-nghiep/law-on-geology-and-minerals-2024-380163-d1.html",
+            "locator": "Article 26, clause 1(c)",
+            "quote": "Areas of special-use forest land and protection forest land; geological conservation zones",
             "checked": "passage",
-            "deep_url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf"
+            "deep_url": "https://english.luatvietnam.vn/cong-nghiep/law-on-geology-and-minerals-2024-380163-d1.html#:~:text=Areas%20of%20special%2Duse%20forest%20land%20and%20protection%20forest%20land%3B%20geological%20conservation%20zones"
           }
         },
         {
@@ -287,7 +287,7 @@
           "name": "The restoration deposit for quarries (Decree 08/2022)",
           "does": "Would make the operator pay to restore the cleared site.",
           "title": "Environmental remediation deposit for mineral extraction (Decree 08/2022/ND-CP, Article 37)",
-          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator is dissolved or goes bankrupt, the authority that approved the mine closure plan uses the deposit to do the work.",
+          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator goes bankrupt, the authority that approved the mine closure scheme uses the deposit to do the work.",
           "how_it_fits": "Whether the quarry holds a licence is not yet known. If it does, a deposit and a remediation plan should already exist, and the request is for the province to check the plan covers the cleared forest and to hold the operator to it. If it does not, this option falls away and the area is an unlicensed operation.",
           "limitations": "The deposit pays for restoration after extraction. It does not stop the clearing, and restored quarry floor is not karst forest. The English translation predates later amendments to the Decree, so the current wording of Article 37 needs checking.",
           "grade": "confirm",
@@ -296,12 +296,12 @@
           "patch_count": 30,
           "applies_to": "10 areas in a protected-area buffer zone and 20 outside any protected area",
           "source": {
-            "title": "Winrock International: Law on Environmental Protection 2020 and Decree 08/2022/ND-CP, English translation (PDF)",
-            "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
-            "locator": "Decree 08/2022/ND-CP, Article 37(1)",
-            "quote": "provides adequate funding for environmental remediation and improvement",
+            "title": "Decree No. 08/2022/ND-CP detailing the Law on Environmental Protection, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html",
+            "locator": "Article 37, clauses 1 and 9",
+            "quote": "Deposit amounts shall be calculated to cover all environmental remediation and rehabilitation expenses",
             "checked": "passage",
-            "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
+            "deep_url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html#:~:text=Deposit%20amounts%20shall%20be%20calculated%20to%20cover%20all%20environmental%20remediation%20and%20rehabilitation%20expenses"
           }
         },
         {
@@ -359,7 +359,7 @@
           "name": "The restoration deposit for quarries (Decree 08/2022)",
           "does": "Would make the operator pay to restore the cleared site.",
           "title": "Environmental remediation deposit for mineral extraction (Decree 08/2022/ND-CP, Article 37)",
-          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator is dissolved or goes bankrupt, the authority that approved the mine closure plan uses the deposit to do the work.",
+          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator goes bankrupt, the authority that approved the mine closure scheme uses the deposit to do the work.",
           "how_it_fits": "Whether the quarry holds a licence is not yet known. If it does, a deposit and a remediation plan should already exist, and the request is for the province to check the plan covers the cleared forest and to hold the operator to it. If it does not, this option falls away and the area is an unlicensed operation.",
           "limitations": "The deposit pays for restoration after extraction. It does not stop the clearing, and restored quarry floor is not karst forest. The English translation predates later amendments to the Decree, so the current wording of Article 37 needs checking.",
           "grade": "confirm",
@@ -368,12 +368,12 @@
           "patch_count": 41,
           "applies_to": "All 41 areas",
           "source": {
-            "title": "Winrock International: Law on Environmental Protection 2020 and Decree 08/2022/ND-CP, English translation (PDF)",
-            "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
-            "locator": "Decree 08/2022/ND-CP, Article 37(1)",
-            "quote": "provides adequate funding for environmental remediation and improvement",
+            "title": "Decree No. 08/2022/ND-CP detailing the Law on Environmental Protection, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html",
+            "locator": "Article 37, clauses 1 and 9",
+            "quote": "Deposit amounts shall be calculated to cover all environmental remediation and rehabilitation expenses",
             "checked": "passage",
-            "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
+            "deep_url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html#:~:text=Deposit%20amounts%20shall%20be%20calculated%20to%20cover%20all%20environmental%20remediation%20and%20rehabilitation%20expenses"
           }
         },
         {
@@ -430,7 +430,7 @@
           "name": "The restoration deposit for quarries (Decree 08/2022)",
           "does": "Would make the operator pay to restore the cleared site.",
           "title": "Environmental remediation deposit for mineral extraction (Decree 08/2022/ND-CP, Article 37)",
-          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator is dissolved or goes bankrupt, the authority that approved the mine closure plan uses the deposit to do the work.",
+          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator goes bankrupt, the authority that approved the mine closure scheme uses the deposit to do the work.",
           "how_it_fits": "Whether the quarry holds a licence is not yet known. If it does, a deposit and a remediation plan should already exist, and the request is for the province to check the plan covers the cleared forest and to hold the operator to it. If it does not, this option falls away and the area is an unlicensed operation.",
           "limitations": "The deposit pays for restoration after extraction. It does not stop the clearing, and restored quarry floor is not karst forest. The English translation predates later amendments to the Decree, so the current wording of Article 37 needs checking.",
           "grade": "confirm",
@@ -439,12 +439,12 @@
           "patch_count": 9,
           "applies_to": "All 9 areas",
           "source": {
-            "title": "Winrock International: Law on Environmental Protection 2020 and Decree 08/2022/ND-CP, English translation (PDF)",
-            "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
-            "locator": "Decree 08/2022/ND-CP, Article 37(1)",
-            "quote": "provides adequate funding for environmental remediation and improvement",
+            "title": "Decree No. 08/2022/ND-CP detailing the Law on Environmental Protection, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html",
+            "locator": "Article 37, clauses 1 and 9",
+            "quote": "Deposit amounts shall be calculated to cover all environmental remediation and rehabilitation expenses",
             "checked": "passage",
-            "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
+            "deep_url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html#:~:text=Deposit%20amounts%20shall%20be%20calculated%20to%20cover%20all%20environmental%20remediation%20and%20rehabilitation%20expenses"
           }
         },
         {
@@ -560,12 +560,12 @@
           "patch_count": 21,
           "applies_to": "21 areas inside a protected area (World Heritage Site)",
           "source": {
-            "title": "Apolat Legal: Law on Geology and Minerals No. 54/2024/QH15, English translation (PDF)",
-            "url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf",
-            "locator": "Article 26(1)(c)",
-            "quote": "Special-use forest, protective forest; geological sanctuaries, marine sanctuaries as per the law",
+            "title": "Law on Geology and Minerals No. 54/2024/QH15, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/cong-nghiep/law-on-geology-and-minerals-2024-380163-d1.html",
+            "locator": "Article 26, clause 1(c)",
+            "quote": "Areas of special-use forest land and protection forest land; geological conservation zones",
             "checked": "passage",
-            "deep_url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf"
+            "deep_url": "https://english.luatvietnam.vn/cong-nghiep/law-on-geology-and-minerals-2024-380163-d1.html#:~:text=Areas%20of%20special%2Duse%20forest%20land%20and%20protection%20forest%20land%3B%20geological%20conservation%20zones"
           }
         },
         {
@@ -576,7 +576,7 @@
           "name": "The restoration deposit for quarries (Decree 08/2022)",
           "does": "Would make the operator pay to restore the cleared site.",
           "title": "Environmental remediation deposit for mineral extraction (Decree 08/2022/ND-CP, Article 37)",
-          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator is dissolved or goes bankrupt, the authority that approved the mine closure plan uses the deposit to do the work.",
+          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator goes bankrupt, the authority that approved the mine closure scheme uses the deposit to do the work.",
           "how_it_fits": "Whether the quarry holds a licence is not yet known. If it does, a deposit and a remediation plan should already exist, and the request is for the province to check the plan covers the cleared forest and to hold the operator to it. If it does not, this option falls away and the area is an unlicensed operation.",
           "limitations": "The deposit pays for restoration after extraction. It does not stop the clearing, and restored quarry floor is not karst forest. The English translation predates later amendments to the Decree, so the current wording of Article 37 needs checking.",
           "grade": "confirm",
@@ -585,12 +585,12 @@
           "patch_count": 8,
           "applies_to": "8 areas in a protected-area buffer zone",
           "source": {
-            "title": "Winrock International: Law on Environmental Protection 2020 and Decree 08/2022/ND-CP, English translation (PDF)",
-            "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
-            "locator": "Decree 08/2022/ND-CP, Article 37(1)",
-            "quote": "provides adequate funding for environmental remediation and improvement",
+            "title": "Decree No. 08/2022/ND-CP detailing the Law on Environmental Protection, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html",
+            "locator": "Article 37, clauses 1 and 9",
+            "quote": "Deposit amounts shall be calculated to cover all environmental remediation and rehabilitation expenses",
             "checked": "passage",
-            "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
+            "deep_url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html#:~:text=Deposit%20amounts%20shall%20be%20calculated%20to%20cover%20all%20environmental%20remediation%20and%20rehabilitation%20expenses"
           }
         }
       ],
@@ -622,7 +622,7 @@
           "name": "The restoration deposit for quarries (Decree 08/2022)",
           "does": "Would make the operator pay to restore the cleared site.",
           "title": "Environmental remediation deposit for mineral extraction (Decree 08/2022/ND-CP, Article 37)",
-          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator is dissolved or goes bankrupt, the authority that approved the mine closure plan uses the deposit to do the work.",
+          "description": "A mineral operation pays a deposit so that environmental remediation of the site is funded. If the operator goes bankrupt, the authority that approved the mine closure scheme uses the deposit to do the work.",
           "how_it_fits": "Whether the quarry holds a licence is not yet known. If it does, a deposit and a remediation plan should already exist, and the request is for the province to check the plan covers the cleared forest and to hold the operator to it. If it does not, this option falls away and the area is an unlicensed operation.",
           "limitations": "The deposit pays for restoration after extraction. It does not stop the clearing, and restored quarry floor is not karst forest. The English translation predates later amendments to the Decree, so the current wording of Article 37 needs checking.",
           "grade": "confirm",
@@ -631,12 +631,12 @@
           "patch_count": 1,
           "applies_to": "1 area in a protected-area buffer zone",
           "source": {
-            "title": "Winrock International: Law on Environmental Protection 2020 and Decree 08/2022/ND-CP, English translation (PDF)",
-            "url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf",
-            "locator": "Decree 08/2022/ND-CP, Article 37(1)",
-            "quote": "provides adequate funding for environmental remediation and improvement",
+            "title": "Decree No. 08/2022/ND-CP detailing the Law on Environmental Protection, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html",
+            "locator": "Article 37, clauses 1 and 9",
+            "quote": "Deposit amounts shall be calculated to cover all environmental remediation and rehabilitation expenses",
             "checked": "passage",
-            "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
+            "deep_url": "https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html#:~:text=Deposit%20amounts%20shall%20be%20calculated%20to%20cover%20all%20environmental%20remediation%20and%20rehabilitation%20expenses"
           }
         },
         {
@@ -681,12 +681,12 @@
           "patch_count": 1,
           "applies_to": "1 area inside a protected area (Nature Reserve)",
           "source": {
-            "title": "Apolat Legal: Law on Geology and Minerals No. 54/2024/QH15, English translation (PDF)",
-            "url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf",
-            "locator": "Article 26(1)(c)",
-            "quote": "Special-use forest, protective forest; geological sanctuaries, marine sanctuaries as per the law",
+            "title": "Law on Geology and Minerals No. 54/2024/QH15, English translation (LuatVietnam)",
+            "url": "https://english.luatvietnam.vn/cong-nghiep/law-on-geology-and-minerals-2024-380163-d1.html",
+            "locator": "Article 26, clause 1(c)",
+            "quote": "Areas of special-use forest land and protection forest land; geological conservation zones",
             "checked": "passage",
-            "deep_url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf"
+            "deep_url": "https://english.luatvietnam.vn/cong-nghiep/law-on-geology-and-minerals-2024-380163-d1.html#:~:text=Areas%20of%20special%2Duse%20forest%20land%20and%20protection%20forest%20land%3B%20geological%20conservation%20zones"
           }
         },
         {
