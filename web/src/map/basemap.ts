@@ -5,15 +5,22 @@ import type { LayerProps } from 'react-map-gl/maplibre'
 // own alpha, so the area outside the study polygon is transparent (demotiles
 // shows through) and MapLibre composites them natively — no cog:// reader/decode.
 // Dev serves from web/public/basemap/tiles*; prod sets the VITE_* templates to
-// hosted paths. Tiles are gitignored, never committed. One XYZ pyramid per year
-// we actually have imagery for (2000 + 2025 so far); add a row when a new year's
-// tiles land.
+// hosted paths. Tiles are gitignored, never committed. Add a row when a new
+// year's tiles land.
 //
 // Extracted here (out of MapStage) so the single-year map and the D2 compare
 // split-map resolve basemaps from ONE source of truth. See docs/basemap-protocol.md
 // for the production (manifest-driven) direction.
 export const BASEMAP_TILES_BY_YEAR: Record<number, string> = {
   2000: import.meta.env.VITE_BASEMAP_TILES_2000 ?? '/basemap/tiles-2000/{z}/{x}/{y}.png',
+  2017: '/basemap/tiles-2017/{z}/{x}/{y}.png',
+  2018: '/basemap/tiles-2018/{z}/{x}/{y}.png',
+  2019: '/basemap/tiles-2019/{z}/{x}/{y}.png',
+  2020: '/basemap/tiles-2020/{z}/{x}/{y}.png',
+  2021: '/basemap/tiles-2021/{z}/{x}/{y}.png',
+  2022: '/basemap/tiles-2022/{z}/{x}/{y}.png',
+  2023: '/basemap/tiles-2023/{z}/{x}/{y}.png',
+  2024: '/basemap/tiles-2024/{z}/{x}/{y}.png',
   2025: import.meta.env.VITE_BASEMAP_TILES ?? '/basemap/tiles/{z}/{x}/{y}.png',
 }
 

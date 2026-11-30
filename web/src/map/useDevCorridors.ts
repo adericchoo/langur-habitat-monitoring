@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FeatureCollection } from 'geojson'
+import { usePrivateDataAccess } from '../auth/PrivateDataAccess'
 
 /**
  * DEV-ONLY habitat-corridor overlay data (Part B output; see corridor-method.md).
@@ -17,13 +18,15 @@ import type { FeatureCollection } from 'geojson'
  * regenerate it with pipeline/metrics/habitat_corridors.py, then copy the output
  * into web/public/dev/).
  */
-export function useDevCorridors(): FeatureCollection | null {
+export function useDevCorridors(year: number): FeatureCollection | null {
+  const enabled = usePrivateDataAccess()
   const [data, setData] = useState<FeatureCollection | null>(null)
 
   useEffect(() => {
-    if (!import.meta.env.DEV) return
+    setData(null)
+    if (!enabled) return
     let alive = true
-    fetch('/dev/habitat_corridors_2025.geojson')
+    fetch(`/dev/habitat_corridors_${year}.geojson`)
       .then((r) => (r.ok ? (r.json() as Promise<FeatureCollection>) : null))
       .then((json) => {
         if (alive && json) setData(json)
@@ -34,7 +37,7 @@ export function useDevCorridors(): FeatureCollection | null {
     return () => {
       alive = false
     }
-  }, [])
+  }, [enabled, year])
 
   return data
 }

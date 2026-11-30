@@ -1,7 +1,7 @@
 import { MAP_TOKENS } from '../map/mapTokens'
 
 /** Display status for the driver-site control line (the five states). */
-export type DriverDisplayStatus = 'loading' | 'empty' | 'stale' | 'error' | 'ready'
+export type DriverDisplayStatus = 'loading' | 'empty' | 'error' | 'ready'
 
 export interface DriverControlsProps {
   minHa: number
@@ -14,8 +14,7 @@ export interface DriverControlsProps {
 
 const MESSAGE: Record<Exclude<DriverDisplayStatus, 'ready'>, string> = {
   loading: 'Loading driver sites…',
-  empty: 'No driver sites flagged in this region · screening',
-  stale: 'Showing sample driver sites · screening',
+  empty: 'No driver polygons available for this year · screening',
   error: 'Driver sites unavailable',
 }
 
@@ -26,7 +25,7 @@ const MESSAGE: Record<Exclude<DriverDisplayStatus, 'ready'>, string> = {
  * these blobs). Dark chrome via MAP_TOKENS to match the panel.
  */
 export default function DriverControls({ minHa, onMinHa, maxHa = 500, status, count }: DriverControlsProps) {
-  const message = status === 'ready' ? `${count} driver site${count === 1 ? '' : 's'} · screening` : MESSAGE[status]
+  const message = status === 'ready' ? `${count} driver polygons across regions · screening` : MESSAGE[status]
   return (
     <div className="mt-2 border-t pt-1.5" style={{ borderColor: 'rgba(248,250,252,0.15)' }}>
       <label className="block">

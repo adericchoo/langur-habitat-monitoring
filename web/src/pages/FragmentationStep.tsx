@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import type { MapYearContext } from '../App'
+import { useCompare } from '../compare/CompareContext'
 import Sidebar from '../components/Sidebar'
 import MetricCard, { type MetricCardVariant } from '../components/MetricCard'
 import { usePins } from '../report/pins'
-import { fragmentationSites } from '../samples/fragmentation'
-import { useMetricSites } from '../report/metrics'
+import { groupMetricSites } from '../report/metrics'
+import type { SummaryMetric } from '../types/contract'
 import type { MetricSite } from '../types/contract'
 
 interface CardSpec {
@@ -27,36 +28,62 @@ const CARD_SPECS: CardSpec[] = [
 
 const fmt = (value: number) =>
   Number.isInteger(value) ? value.toLocaleString('en-US') : String(value)
+const signed = (value: number) => {
+  const rounded = Math.round(value * 100) / 100
+  return `${rounded > 0 ? '+' : ''}${fmt(rounded)}`
+}
 
-/** Step 02 — Fragmentation. Patch/mesh metric cards for a selected site; pins
- *  are local to this step for E1 (H1 lifts them to a shared store). Corridors
- *  on the map are E2, not this step. Sample data — metrics are upstream TODO. */
+async function loadYear(year: number, signal: AbortSignal): Promise<MetricSite[]> {
+  const response = await fetch(`/data/fragmentation_${year}.json`, { signal })
+  if (!response.ok) throw new Error('Annual fragmentation output unavailable')
+  const rows = await response.json() as SummaryMetric[]
+  if (!Array.isArray(rows) || rows.length !== 40 || rows.some((row) =>
+    row.year_start !== year || row.year_end !== year ||
+    !Number.isFinite(row.value) || row.source_script !== `fragmentation_metrics_${year}`)) {
+    throw new Error('Invalid annual fragmentation output')
+  }
+  return groupMetricSites(rows)
+}
+
+/** Annual, single-snapshot landscape metrics derived from the class-2 raster. */
 export default function FragmentationStep() {
-  // Real pipeline metrics (fragmentation_metrics.py → web/public/data/, gitignored)
-  // when staged; otherwise the sample fallback. Same MetricSite[] shape either way.
-  const sites = useMetricSites('/data/fragmentation.json', fragmentationSites)
-  const [siteId, setSiteId] = useState(fragmentationSites[0].id)
-  // Year is shared with the map (via App's Outlet context), so this selector
-  // also switches the satellite basemap to the nearest available year — the
-  // same bar the Habitat loss step uses.
+  const [sites, setSites] = useState<MetricSite[]>([])
+  const [baselineSites, setBaselineSites] = useState<MetricSite[]>([])
+  const [loading, setLoading] = useState(true)
+  const [siteId, setSiteId] = useState('all-regions-overall')
   const { mapYear: year, setMapYear: setYear } = useOutletContext<MapYearContext>()
+  const { compareOn, baselineYear, currentYear } = useCompare()
   const { isPinned, toggle, count } = usePins()
+  useEffect(() => {
+    const controller = new AbortController()
+    setSites([])
+    setBaselineSites([])
+    setLoading(true)
+    const shownYear = compareOn ? currentYear : year
+    Promise.all([
+      loadYear(shownYear, controller.signal),
+      compareOn ? loadYear(baselineYear, controller.signal) : Promise.resolve([]),
+    ])
+      .then(([current, baseline]) => {
+        setSites(current)
+        setBaselineSites(baseline)
+      })
+      .catch(() => { if (!controller.signal.aborted) setSites([]) })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [year, compareOn, baselineYear, currentYear])
 
   // Resolve the selected site; when the data source swaps (sample → real) the old
   // id may not exist, so fall back to the first site and drive the <select> off it.
-  const site: MetricSite = sites.find((s) => s.id === siteId) ?? sites[0]
-
-  // Available display years span the metric window (year_start…year_end), newest first.
-  const yearStart = site.metrics[0]?.year_start ?? 2000
-  const yearEnd = site.metrics[0]?.year_end ?? 2026
-  const years = Array.from({ length: yearEnd - yearStart + 1 }, (_, i) => yearEnd - i)
-
-  const valueOf = (metric: string) => site.metrics.find((x) => x.metric === metric)
+  const site = sites.find((s) => s.id === siteId) ?? sites[0]
+  const baselineSite = baselineSites.find((s) => s.id === site?.id)
+  const years = Array.from({ length: 9 }, (_, i) => 2025 - i)
+  const valueOf = (metric: string) => site?.metrics.find((x) => x.metric === metric)
 
   return (
     <Sidebar
       title="Fragmentation"
-      subtitle={
+      subtitle={compareOn ? `${baselineYear} → ${currentYear} · screening snapshots` :
         <span className="flex flex-wrap items-center gap-1.5">
           <span>Year displayed ·</span>
           <select
@@ -71,15 +98,14 @@ export default function FragmentationStep() {
               </option>
             ))}
           </select>
-        </span>
-      }
+        </span>}
       headerAction={
         <span className="rounded-pill bg-teal-tint px-2.5 py-0.5 text-xs font-semibold text-teal">
           Report · {count} pinned
         </span>
       }
     >
-      <label className="mb-3 block">
+      {site && <label className="mb-3 block">
         <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">
           Site
         </span>
@@ -94,13 +120,23 @@ export default function FragmentationStep() {
             </option>
           ))}
         </select>
-      </label>
+      </label>}
 
-      <div className="space-y-3">
+      {!site && <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
+        {loading ? 'Loading calculated fragmentation metrics…' :
+          `Calculated fragmentation metrics for ${compareOn ? `${baselineYear}–${currentYear}` : year} are unavailable. No sample figures are shown.`}
+      </p>}
+
+      {site && <div className="space-y-3">
         {CARD_SPECS.map((spec) => {
           const metricRow = valueOf(spec.metric)
           if (!metricRow) return null
-          const id = `fragmentation:${site.id}:${spec.key}`
+          const baselineRow = baselineSite?.metrics.find((row) => row.metric === spec.metric)
+          const comparison = compareOn && baselineRow
+          const shownYear = compareOn ? currentYear : year
+          const id = `fragmentation:${compareOn ? `${baselineYear}-${currentYear}` : shownYear}:${site.id}:${spec.key}`
+          const difference = baselineRow ? signed(metricRow.value - baselineRow.value) : ''
+          const differenceUnit = metricRow.unit === '%' ? 'percentage points' : metricRow.unit
           return (
             <MetricCard
               key={spec.key}
@@ -108,7 +144,7 @@ export default function FragmentationStep() {
               label={spec.label}
               value={fmt(metricRow.value)}
               unit={metricRow.unit}
-              caption={spec.caption}
+              caption={comparison ? `${baselineYear}: ${fmt(baselineRow.value)} ${metricRow.unit} · difference ${difference} ${differenceUnit}` : spec.caption}
               pinned={isPinned(id)}
               onTogglePin={() =>
                 toggle({
@@ -117,13 +153,18 @@ export default function FragmentationStep() {
                   label: spec.label,
                   value: fmt(metricRow.value),
                   unit: metricRow.unit,
-                  detail: site.name,
+                  detail: comparison ? `${site.name}; ${baselineYear}: ${fmt(baselineRow.value)} ${metricRow.unit}; difference ${difference} ${differenceUnit}` : site.name,
+                  period: { start: compareOn ? baselineYear : shownYear, end: shownYear },
+                  area: site.name,
+                  source: metricRow.source_script,
+                  validation: 'screening',
+                  limitations: `${metricRow.limitations}${comparison ? ' The difference is arithmetic between two classified snapshots; it is not an independently validated habitat trend.' : ''}`,
                 })
               }
             />
           )
         })}
-      </div>
+      </div>}
 
       <p className="mt-4 text-xs text-secondary">
         Pinned figures carry into Step 05 · Report. Screening product — landscape

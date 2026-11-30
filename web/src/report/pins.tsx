@@ -13,6 +13,22 @@ export interface PinnedItem {
   unit?: string
   /** Small secondary line: site name, risk level, country. */
   detail?: string
+  /** Reporting period represented by the finding; null when the source has no year. */
+  period: { start: number; end: number } | null
+  /** Public-facing, coarsened study-area label. */
+  area: string
+  /** Human-readable source or processing script for the pinned value. */
+  source: string
+  /** Never infer validation from a score or the presence of pipeline data. */
+  validation: 'sample' | 'screening' | 'validated'
+  limitations: string
+  /** Add only imagery explicitly cleared for inclusion in a shared report. */
+  image?: {
+    url: string
+    alt: string
+    caption: string
+    approvedForReport: true
+  }
 }
 
 interface PinStore {
@@ -20,6 +36,7 @@ interface PinStore {
   isPinned: (id: string) => boolean
   /** Add the item if absent, remove it if already pinned (keyed by id). */
   toggle: (item: PinnedItem) => void
+  setImage: (id: string, image: PinnedItem['image'] | undefined) => void
   count: number
 }
 
@@ -38,14 +55,19 @@ export function PinProvider({ children }: { children: ReactNode }) {
     )
   }, [])
 
+  const setImage = useCallback((id: string, image: PinnedItem['image'] | undefined) => {
+    setItems((prev) => prev.map((item) => item.id === id ? { ...item, image } : item))
+  }, [])
+
   const value = useMemo<PinStore>(
     () => ({
       items,
       isPinned: (id) => items.some((p) => p.id === id),
       toggle,
+      setImage,
       count: items.length,
     }),
-    [items, toggle],
+    [items, toggle, setImage],
   )
 
   return <PinContext.Provider value={value}>{children}</PinContext.Provider>

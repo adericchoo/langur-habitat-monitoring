@@ -21,6 +21,7 @@ import {
 import { MAP_TOKENS } from '../map/mapTokens'
 import { WORLD_RECT, regionHitFill, spotlightFromGeometry } from '../map/spotlight'
 import { useDevStudyAreas } from '../map/useDevStudyAreas'
+import { usePrivateDataAccess } from '../auth/PrivateDataAccess'
 import { useRegion } from '../regions/RegionContext'
 import { regionByName } from '../regions/registry'
 import BasemapOpacityControl from './BasemapOpacityControl'
@@ -56,6 +57,7 @@ const REGIONS_REVEAL_DELAY_MS = 600
  */
 export default function StepZeroMap() {
   const { activeRegion, setActiveRegion } = useRegion()
+  const privateDataAccess = usePrivateDataAccess()
   const devStudyAreas = useDevStudyAreas()
 
   const [opacity, setOpacity] = useState(1)
@@ -154,7 +156,7 @@ export default function StepZeroMap() {
         </Source>
 
         {/* Regions: hit target + inactive outlines (dev-only geometry). */}
-        {showRegions && devStudyAreas && (
+        {privateDataAccess && showRegions && devStudyAreas && (
           <Source id="study-areas" type="geojson" data={devStudyAreas}>
             <Layer {...regionHitFill} />
             <Layer {...regionOutline()} />
@@ -169,7 +171,7 @@ export default function StepZeroMap() {
         )}
 
         {/* Active-region highlight (faint habitat fill + white outline) + labels. */}
-        {showRegions && devStudyAreas && (
+        {privateDataAccess && showRegions && devStudyAreas && (
           <Source id="study-areas-top" type="geojson" data={devStudyAreas}>
             <Layer {...{ ...habitatFill(), filter: regionActiveFilter }} />
             <Layer {...{ ...regionActiveOutline(), filter: regionActiveFilter }} />

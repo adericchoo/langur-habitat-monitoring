@@ -176,6 +176,18 @@ def load_d0(config_path):
 
 def main(args):
     pack = Path(args.pack)
+    required = [pack / "Current DL areas.shp", pack / "Protected areas in historical range.shp"]
+    missing = [str(path) for path in required if not path.is_file()]
+    if missing:
+        raise FileNotFoundError("Missing required partner context layers: " + ", ".join(missing))
+    record_files = [path for path in pack.glob("*.shp") if path.name not in {p.name for p in required}]
+    if not record_files:
+        raise FileNotFoundError("No independent langur record shapefiles found in partner pack: " + str(pack))
+    with rasterio.open(args.class_early) as early, rasterio.open(args.class_late) as late:
+        if early.crs != late.crs or early.transform != late.transform or early.shape != late.shape:
+            raise ValueError("Classification rasters must share a CRS, transform, and shape")
+        if early.crs.to_epsg() != 32648:
+            raise ValueError("Reproject both rasters to the same EPSG:32648 grid before priority scoring; Web Mercator distorts area and distance indicators")
     y0, y1 = args.year_early, args.year_late
     span = y1 - y0
 
@@ -191,15 +203,24 @@ def main(args):
          rasterio.open(args.class_late) as l:
         assert e.transform == l.transform and e.shape == l.shape, \
             "rasters not on the same grid"
+        if e.crs != l.crs:
+            raise ValueError("rasters have different CRS")
         a, b = e.read(1), l.read(1)
         transform, crs, rshape = e.transform, e.crs, e.shape
         pix_ha = abs(e.res[0] * e.res[1]) / 10_000
         raster_bbox = box(*e.bounds)
-    forest_late = b == CLASS_FOREST
+    if args.class_schema == "six-class":
+        # Annual v2 legend: 1 forest, 2 karst forest, 3 quarry,
+        # 4 agriculture, 5 urban, 6 other. Bare rock has no separate class.
+        change_classes = {(1, 3): "forest_to_quarry", (2, 3): "forest_to_quarry"}
+        forest_late = (b == 1) | (b == 2)
+    else:
+        change_classes = CHANGE_CLASSES
+        forest_late = b == CLASS_FOREST
 
     print("[3/5] vectorising patches")
     pieces = []
-    for (c_from, c_to), label in CHANGE_CLASSES.items():
+    for (c_from, c_to), label in change_classes.items():
         mask = (a == c_from) & (b == c_to)
         geoms = [shape(g) for g, v in
                  rfeat.shapes(mask.astype(np.uint8), mask=mask,
@@ -340,7 +361,7 @@ def main(args):
     df = pd.DataFrame(index=patches.index)
     order = patches.sort_values("t_area_ha", ascending=False).index
     rank = {ix: i + 1 for i, ix in enumerate(order)}
-    df["hotspot_id"] = [f"HS-{y1}-{rank[ix]:03d}" for ix in patches.index]
+    df["hotspot_id"] = [f"HS-{y0}-{y1}-{rank[ix]:03d}" for ix in patches.index]
     df["site_id"] = patches["site_id"]
     df["run_year"] = y1
     df["change_class"] = patches["change_class"]
@@ -385,6 +406,8 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--class-early", required=True)
     ap.add_argument("--class-late", required=True)
+    ap.add_argument("--class-schema", choices=["four-class", "six-class"], default="four-class",
+                    help="Source classifier legend; six-class runs stop until its hotspot method is adapted")
     ap.add_argument("--year-early", type=int, default=2017)
     ap.add_argument("--year-late", type=int, default=2025)
     ap.add_argument("--pack", required=True)
