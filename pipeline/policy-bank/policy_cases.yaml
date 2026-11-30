@@ -48,7 +48,7 @@
 # Sources were read between 2026-11-19 and 2026-11-23, and on 2026-11-30. Quotes are kept short
 # and the bank stores no full texts, so it can sit in a public repository.
 
-bank_version: "0.7"
+bank_version: "0.8"
 
 cases:
   - id: VN-MINERALS-2024
@@ -89,10 +89,10 @@ cases:
       been reclassified for mining falls outside it, and the law text alone
       does not show which patches that applies to.
     sources:
-      - title: "Apolat Legal: Law on Geology and Minerals No. 54/2024/QH15, English translation (PDF)"
-        url: https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf
-        locator: "Article 26(1)(c)"
-        quote: "Special-use forest, protective forest; geological sanctuaries, marine sanctuaries as per the law"
+      - title: "Law on Geology and Minerals No. 54/2024/QH15, English translation (LuatVietnam)"
+        url: https://english.luatvietnam.vn/cong-nghiep/law-on-geology-and-minerals-2024-380163-d1.html
+        locator: "Article 26, clause 1(c)"
+        quote: "Areas of special-use forest land and protection forest land; geological conservation zones"
         checked: passage
       - title: "Ministry of Industry and Trade: Completing the legal framework for mineral extraction activities"
         url: https://moit.gov.vn/en/news/completing-the-legal-framework-for-mineral-extraction-activities.html
@@ -108,14 +108,13 @@ cases:
     plain_use: "would make the operator pay to restore the cleared site"
     summary: >
       A mineral operation pays a deposit so that environmental remediation of
-      the site is funded. If the operator is dissolved or goes bankrupt, the
-      authority that approved the mine closure plan uses the deposit to do the
-      work [1].
+      the site is funded. If the operator goes bankrupt, the authority that
+      approved the mine closure scheme uses the deposit to do the work [1].
     evidence: >
       Article 37 of Decree 08/2022/ND-CP governs paying and refunding the
       deposit for environmental remediation during mineral mining; under clause
       9 the deposit, with its interest, passes to the authority that approved
-      the mine closure plan if the operator is dissolved or bankrupt [1]. In
+      the mine closure scheme if the operator goes bankrupt [1]. In
       the former Kim Bang area, mineral projects in four localities were to end
       operations by 31 December 2025 and carry out soil rehabilitation and
       environmental restoration [2].
@@ -146,10 +145,10 @@ cases:
       translation predates later amendments to the Decree, so the current
       wording of Article 37 needs checking [1].
     sources:
-      - title: "Winrock International: Law on Environmental Protection 2020 and Decree 08/2022/ND-CP, English translation (PDF)"
-        url: https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf
-        locator: "Decree 08/2022/ND-CP, Article 37(1)"
-        quote: "provides adequate funding for environmental remediation and improvement"
+      - title: "Decree No. 08/2022/ND-CP detailing the Law on Environmental Protection, English translation (LuatVietnam)"
+        url: https://english.luatvietnam.vn/decree-no-08-2022-nd-cp-detailing-a-number-of-articles-of-the-law-on-environmental-protection-215632-doc1.html
+        locator: "Article 37, clauses 1 and 9"
+        quote: "Deposit amounts shall be calculated to cover all environmental remediation and rehabilitation expenses"
         checked: passage
       - title: "Ninh Binh newspaper: Ninh Binh set to establish conservation area for endangered Delacour's langurs (8 Oct 2025)"
         url: https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html

@@ -124,6 +124,8 @@ export default function PolicyStep() {
                     description={option.description}
                     source={option.source.title}
                     sourceUrl={deepLink(option.source)}
+                    sourceLocator={option.source.locator}
+                    sourceQuote={option.source.quote}
                     howItFits={howItFits(option, site.patches.count)}
                     status={
                       // In place: the fit text already says what to check there.

@@ -8,6 +8,10 @@ export interface PolicyBoxProps {
   limitations: string
   /** Optional link for the source line. */
   sourceUrl?: string
+  /** Where in the source the evidence sits, e.g. "Article 26(1)(c)". */
+  sourceLocator?: string
+  /** The verbatim passage behind the claim — what to search for in the source. */
+  sourceQuote?: string
   /** Optional section between "How it fits" and "Limitations", e.g. what to
    *  check before raising the option. */
   status?: { label: string; body: string }
@@ -25,6 +29,8 @@ export default function PolicyBox({
   howItFits,
   limitations,
   sourceUrl,
+  sourceLocator,
+  sourceQuote,
   status,
   pinned = false,
   onTogglePin,
@@ -69,6 +75,18 @@ export default function PolicyBox({
           {pinned ? 'Pinned' : <><span className="mr-1 text-teal">●</span>Add</>}
         </button>
       </div>
+
+      {sourceLocator ? (
+        <p className="mt-1 text-xs text-secondary">
+          <span className="font-semibold">Where to read:</span> {sourceLocator}
+          {sourceQuote ? (
+            <>
+              {' — '}
+              <span className="italic">“{sourceQuote}”</span>
+            </>
+          ) : null}
+        </p>
+      ) : null}
 
       <PolicySection label="How it fits" body={howItFits} />
       {status ? <PolicySection label={status.label} body={status.body} /> : null}
