@@ -1,4 +1,4 @@
-config_version: "0.4-provisional"
+config_version: "0.5-provisional"
 note: >
   Every tunable the policy bank uses lives in this file: how many sites are
   briefed, how many options a brief carries, how a change class maps to a loss
@@ -8,7 +8,10 @@ note: >
 
 # Selection: the sites with the highest-priority scored patches, one brief per
 # site. Policies act on a site or province, not on a single patch.
-max_briefs: 3
+# 7 covers every current DL area, so each site's page on the dashboard has its
+# options; unscored-only sites still get no brief. Was 3 (top sites only)
+# until config 0.5.
+max_briefs: 7
 
 # How many of a site's highest-ranked patches the brief lists by name.
 top_patches_shown: 5

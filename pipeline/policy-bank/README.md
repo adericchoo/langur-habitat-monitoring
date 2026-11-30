@@ -37,10 +37,15 @@ the display names under `site_labels`.
 
 ## Method
 
-**1. Select.** One brief per site, for the `max_briefs` (3) sites whose
-highest-priority patch ranks highest. Everything else is counted by tier and
-action, and every brief states that count, so three briefs are never read as
-the whole picture.
+**1. Select.** One brief per site, for the `max_briefs` (7) sites whose
+highest-priority patch ranks highest — with 7 current DL areas, that is every
+site with at least one scored patch, so the dashboard can show each site its
+own options. A site whose rows are all unscored still gets no brief, and
+whatever falls outside the briefed sites is counted by tier and action, with
+every brief stating that count, so the briefs are never read as more complete
+than they are. The site's triage action (step 4) keeps the framing honest:
+only an `act` site gets an escalation brief, the rest get watch, survey-first
+or for-the-record briefs.
 
 Briefs are per site because the options act on a site or a province (a
 designation, a licence check, a provincial decision), and the real data has

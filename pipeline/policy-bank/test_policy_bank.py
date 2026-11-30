@@ -307,7 +307,11 @@ def test_a_brief_carries_at_most_the_configured_number_of_each_kind(bank, cfg):
 def test_end_to_end_from_the_scorer(scored, tmp_path, cfg):
     payload = pb.run(scored, SAMPLE, tmp_path / "out")
     briefs = payload["briefs"]
-    assert len(briefs) == cfg["max_briefs"]
+    # Every site with at least one scored patch is briefed, capped at
+    # max_briefs; a site whose rows are all unscored gets no brief.
+    briefable = {r["site_id"] for r in csv.DictReader(open(scored))
+                 if r["priority"] not in ("", None)}
+    assert len(briefs) == min(cfg["max_briefs"], len(briefable))
     tops = [b["top_priority"] for b in briefs]
     assert tops == sorted(tops, reverse=True)
     total = len(list(csv.DictReader(open(SAMPLE))))
