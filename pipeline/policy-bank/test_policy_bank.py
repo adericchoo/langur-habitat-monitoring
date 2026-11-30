@@ -204,7 +204,10 @@ def test_a_case_matching_more_of_the_patch_is_listed_first(bank, cfg):
 
 
 def test_a_failed_check_grades_the_option_as_groundwork(bank, cfg):
-    options, _ = pb.match(facts(g_protected="outside", g_designation="none"), bank, cfg)
+    # Raise the per-brief caps so the graded option is visible regardless of
+    # how many better-graded cases the bank has grown.
+    wide = dict(cfg, max_instruments=99, max_precedents=99)
+    options, _ = pb.match(facts(g_protected="outside", g_designation="none"), bank, wide)
     india = next(o for o in options if o["case_id"] == "IN-MINING-BUFFER-2023")
     assert india["grade"] == "groundwork"
     assert any(c["status"] == "not_met" for c in india["conditions"])

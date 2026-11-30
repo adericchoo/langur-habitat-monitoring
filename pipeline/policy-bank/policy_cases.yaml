@@ -46,10 +46,10 @@
 #                  a test enforces all three.
 #   reviewed_by_svw  false until Save Vietnam's Wildlife has signed the entry off.
 #
-# Sources were read between 2026-11-19 and 2026-11-23. Quotes are kept short
+# Sources were read between 2026-11-19 and 2026-11-23, and on 2026-11-30. Quotes are kept short
 # and the bank stores no full texts, so it can sit in a public repository.
 
-bank_version: "0.6"
+bank_version: "0.7"
 
 cases:
   - id: VN-MINERALS-2024
@@ -494,5 +494,359 @@ cases:
         url: https://www.downtoearth.org.in/forests/supreme-court-modifies-order-on-construction-ban-within-one-kilometre-of-protected-areas-88982
         locator: "news report"
         quote: "There are 104 national parks and 558 wildlife sanctuaries in India"
+        checked: full_text
+    reviewed_by_svw: false
+
+  - id: VN-SPECIES-GROUP-IB
+    kind: instrument
+    jurisdiction: Vietnam
+    name: Strict protection of the species itself (Decree 06/2019/ND-CP, Group IB)
+    plain_name: "the langur's own Group IB strict-protection status (Decree 06/2019)"
+    plain_use: "would put the species' strictest legal status behind the report, not just the land's"
+    summary: >
+      Vietnam's species-protection decree places Group I species under the
+      strictest regime: threatened with extinction and banned from commercial
+      exploitation [1]. The current Group IB list names the White-rumped
+      langur, Trachypithecus delacouri [3], and the 2025 Kim Bang petition
+      invokes exactly this status [2].
+    evidence: >
+      Article 4(1) of Decree 06/2019/ND-CP defines Group I as species
+      threatened with extinction that are banned from exploitation or use for
+      commercial purposes, with Group IB the forest fauna [1]. The list in
+      force (Appendix I to Decree 84/2021/ND-CP) places the White-rumped
+      langur, Trachypithecus delacouri, in Group IB [3]. The 2025 petition on
+      Kim Bang states the Delacour's langur is afforded the highest level of
+      protection under these decrees [2].
+    outcome: in_force
+    applies_when:
+      v_occupancy: [confirmed]
+    fit_note: >
+      Langur presence here is confirmed, so a report on this clearing can
+      invoke the strictest species status in Vietnamese law, not only the
+      land's classification: the forest being cleared is habitat of a Group IB
+      species.
+    fit_note_if_assumed:
+      v_occupancy: >
+        Whether langurs still use this site is not confirmed. If a survey
+        confirms them, a report on the clearing can invoke the species' Group
+        IB status, the strictest in Vietnamese law, alongside the land's
+        classification.
+    preconditions:
+      - text: Langur presence at the site is confirmed by a recent record
+        check: {field: v_occupancy, in: [confirmed]}
+      - text: The province treats habitat destruction, not only hunting and trade, as an offence against a Group IB species
+        status: unknown
+        note: The decree's operative provisions govern exploitation, trade and captive management; using the listing against habitat loss works through the land-conversion and EIA decisions that reference it, and no Ninh Binh case doing so was found.
+    limitations: >
+      The decree regulates exploitation and trade of specimens; it does not by
+      itself prohibit clearing habitat [1]. Its force here is in what the
+      listing obliges other decisions to weigh, so it strengthens a report or
+      a licence objection rather than standing alone.
+    sources:
+      - title: "Decree No. 06/2019/ND-CP on management of endangered, precious and rare species of forest fauna and flora, English translation (WTO-hosted PDF)"
+        url: https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf
+        locator: "Article 4(1)"
+        quote: "banned from exploitation or use for commercial purpose"
+        checked: passage
+      - title: "Petition regarding the establishment and protection of the Kim Bang SCHA (PanNature et al., 2025, English translation, PDF)"
+        url: https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf
+        locator: "legal status paragraph, page 1"
+        quote: "afforded the highest level of protection under Government Decrees No. 06/2019/ND-CP"
+        checked: passage
+      - title: "National Biodiversity Conservation Agency: Endangered, precious and rare forest plants and animals (Group I list under Decree 84/2021/ND-CP)"
+        url: https://en.nbca.gov.vn/doi-tuong-bao-ton/loai-nguy-cap-quy-hiem/loai-nguy-cap-quy-hiem/thuc-vat-rung-dong-vat-rung-nguy-cap-quy-hiem/
+        locator: "Group IB list, entry 68: White-rumped langur (Trachypithecus delacouri)"
+        quote: "issued in Appendix I attached to Decree No. 84/2021/ND-CP"
+        checked: full_text
+    reviewed_by_svw: false
+
+  - id: VN-PRIORITY-PROGRAMME-2030
+    kind: instrument
+    jurisdiction: Vietnam
+    name: National programme on prioritized endangered species to 2030 (Decision 49/QD-TTg, 2025)
+    plain_name: "the national programme for prioritized endangered species (Decision 49/QD-TTg)"
+    plain_use: "would tie the site's protection to a national programme the province is tasked to implement"
+    summary: >
+      A Prime Minister's decision of January 2025 approves the national
+      programme for conserving prioritized endangered, precious and rare
+      wildlife to 2030 [1], and the Delacour's langur is among the species it
+      covers [2].
+    evidence: >
+      Article 1 of Decision No. 49/QD-TTg of 8 January 2025 approves the
+      National Program on conservation of endangered, precious and rare
+      wildlife species prioritized for protection through 2030, with a vision
+      to 2050 [1]. The species the programme covers are those on the
+      priority-protection list of Appendix I to Decree 64/2019/ND-CP, which
+      includes the White-rumped langur, Trachypithecus delacouri [2]. The
+      programme's predecessor for primates, Decision 628 of 2017, was
+      reported in 2022 as slowly implemented [3].
+    outcome: in_force
+    applies_when: {}
+    fit_note: >
+      A hotspot in Delacour's langur range falls under a current national
+      programme, so the ask to the province is to fund and carry out the
+      programme's actions at this site rather than to create anything new.
+    preconditions:
+      - text: The programme's implementation plan allocates actions or funding to this province and site
+        status: unknown
+        note: The decision sets the national frame; which sites get surveys, patrols or budget is decided in implementation, and the 2017 primate plan was reported in 2022 as slowly implemented [3].
+    limitations: >
+      A programme decision directs ministries and provinces; it bans nothing
+      at a specific quarry. Its predecessor's reported implementation lag [3]
+      is the honest caution: the lever is accountability to a stated national
+      commitment, and it works only if someone keeps asking.
+    sources:
+      - title: "Decision No. 49/QD-TTg of 8 January 2025 approving the National Program on conservation of prioritized endangered, precious and rare wildlife species, English translation (LuatVietnam)"
+        url: https://english.luatvietnam.vn/tai-nguyen/decision-49-qd-ttg-2025-conservation-of-endangered-precious-and-rare-wildlife-species-385079-d1.html
+        locator: "Article 1"
+        quote: "To approve the National Program on conservation of endangered, precious and rare wildlife species"
+        checked: passage
+      - title: "National Biodiversity Conservation Agency: Endangered, precious and rare species given priority for protection (list under Decree 64/2019/ND-CP)"
+        url: https://en.nbca.gov.vn/doi-tuong-bao-ton/loai-nguy-cap-quy-hiem/loai-nguy-cap-quy-hiem-duoc-uu-tien-bao-ve/
+        locator: "list entry 15: White-rumped langur (Trachypithecus delacouri)"
+        quote: "prioritized for protection is issued in Appendix I attached to Decree No. 64/2019/ND-CP"
+        checked: full_text
+      - title: "VietnamNet: Urgent action needed on primate protection (22 May 2022)"
+        url: https://vietnamnet.vn/en/urgent-action-needed-on-primate-protection-2022000.html
+        locator: "news item"
+        quote: "various plans for primates protection in 2025 had been slowly implemented"
+        checked: full_text
+    reviewed_by_svw: false
+
+  - id: VN-CATBA-GUARDING
+    kind: precedent
+    jurisdiction: Vietnam
+    name: Species-focused guarding and community programme for the Cat Ba langur (Hai Phong)
+    plain_name: "the Cat Ba langur guarding programme"
+    plain_use: "would fund dedicated langur guards and community agreements at the threatened site"
+    summary: >
+      Vietnam's other critically endangered karst langur was brought back from
+      the edge by a dedicated, zoo-funded guarding and community programme:
+      from 47 animals in 2000 to 82 in 2023, growing about 3% a year [1].
+    evidence: >
+      Hai Phong's review of the 2019-2023 project phase, sponsored by Leipzig
+      Zoo, reports the population increased from 47 individuals in 2000 to 82
+      in September 2023, an average of 3% a year, under a community-based
+      approach [1]. The project's first step from 2000 was to stop hunting,
+      and it helped establish a langur sanctuary within Cat Ba National Park
+      [2].
+    outcome: positive
+    applies_when:
+      v_occupancy: [confirmed]
+    fit_note: >
+      The same family of species on the same karst terrain, recovered through
+      exactly the kind of site-dedicated guarding and community agreement SVW
+      already runs at Van Long; the precedent supports extending that model to
+      this site.
+    fit_note_if_assumed:
+      v_occupancy: >
+        Whether langurs still use this site is not confirmed. If a survey
+        confirms them, the Cat Ba precedent supports funding dedicated guards
+        and community agreements here, the model that recovered Vietnam's
+        other karst langur.
+    preconditions:
+      - text: A confirmed population remains to protect
+        check: {field: v_occupancy, in: [confirmed]}
+      - text: A long-term funder and partner carries the programme across decades
+        status: partial
+        note: Cat Ba's recovery ran on continuous zoo sponsorship for over twenty years [1]; SVW and partners play this role at Van Long, but no equivalent standing programme covers the other sites.
+    limitations: >
+      Recovery is slow, about 3% a year at Cat Ba [1], and the threat it
+      answered was hunting, not quarrying [2]: guards do not stop a licensed
+      quarry face. It pairs with, rather than replaces, the land-side options.
+    sources:
+      - title: "Hai Phong city portal: Preservation of endangered Cat Ba langurs (2023 project review)"
+        url: https://en.haiphong.gov.vn/news/preservation-of-endangered-cat-ba-langurs-578274
+        locator: "news item, conference summary"
+        quote: "increased from 47 individuals in 2000 to 82 individuals in September 2023"
+        checked: full_text
+      - title: "Mongabay: The Cat Ba langur - a primate walks the razor's edge of extinction (2015)"
+        url: https://news.mongabay.com/2015/08/the-cat-ba-langur-a-primate-walks-the-razors-edge-of-extinction/
+        locator: "main text"
+        quote: "The first step was to put a stop to hunting"
+        checked: full_text
+    reviewed_by_svw: false
+
+  - id: ID-KENDENG-PERMIT
+    kind: precedent
+    jurisdiction: Indonesia
+    name: Court revocation of a cement plant's environmental permit on karst (Kendeng, Central Java)
+    plain_name: "the Indonesian court win against a cement plant on karst"
+    plain_use: "would challenge the quarry's environmental permit through legal review"
+    summary: >
+      Residents and an environmental NGO won a judicial review against the
+      environmental permit of a state-owned cement plant on the Kendeng karst:
+      Indonesia's Supreme Court ruled for them in October 2016, and the
+      provincial governor revoked the permit [1][2].
+    evidence: >
+      On 5 October 2016 the Supreme Court ruled in favour of the judicial
+      review filed by the people of Rembang and WALHI against the plant's
+      environmental permit, the challenge resting on the plant's flawed
+      assessment of karst groundwater [1]. In January 2017 the Central Java
+      governor revoked the permit, citing the ruling and the procedurally
+      flawed environmental impact analysis [2]. A new environmental permit was
+      later issued and the dispute continued [1].
+    outcome: mixed
+    applies_when:
+      driver: [mining]
+      licence: ["0"]
+    fit_note: >
+      The patch sits in a known concession, so its permits exist to be
+      examined: the precedent is a community challenge to a quarry permit on
+      karst hydrology and procedural grounds, brought with an environmental
+      NGO.
+    fit_note_if_assumed:
+      licence: >
+        Whether this quarry holds a licence is not yet known. If it does, the
+        Kendeng precedent supports examining that permit's environmental
+        assessment for procedural flaws; if it does not, the stronger route is
+        reporting an unlicensed operation.
+    preconditions:
+      - text: The quarry holds a permit whose environmental assessment can be examined
+        check: {field: g_unlicensed, in: ["0"]}
+      - text: A route exists in Vietnamese law for affected residents or an NGO to seek review of an environmental permit
+        status: unknown
+        note: Kendeng ran through Indonesia's administrative courts; whether and how an equivalent challenge is brought in Vietnam needs a legal partner's reading before this is raised.
+    limitations: >
+      The win was partial on the ground: a new permit was issued after the
+      ruling and the governor's compliance was contested [1]. The precedent
+      shows a permit on karst can be beaten on its paperwork, not that the
+      quarry stops.
+    sources:
+      - title: "WALHI (Indonesian Forum for Environment): Fight of Kendeng farmers strengthens the movement rescuing Indonesia's karst areas (press release, 31 March 2017)"
+        url: https://walhi.or.id/fight-farmers-kendeng-strengthen-rescuing-movement-karst-area-indonesia
+        locator: "press release"
+        quote: "the Supreme Court has ruled in favor of Judicial Review of citizen lawsuit"
+        checked: full_text
+      - title: "The Jakarta Post: Permit of Semen Indonesia's Rembang factory revoked (17 January 2017)"
+        url: https://www.thejakartapost.com/news/2017/01/17/permit-of-semen-indonesias-rembang-factory-revoked
+        locator: "news item"
+        quote: "the revocation followed up a Supreme Court (MA) ruling"
+        checked: passage
+    reviewed_by_svw: false
+
+  - id: MY-KANTHAN-SETASIDE
+    kind: precedent
+    jurisdiction: Malaysia
+    name: Negotiated conservation set-aside inside an operating limestone quarry (Gunung Kanthan, Perak)
+    plain_name: "the negotiated set-aside at Malaysia's Gunung Kanthan quarry"
+    plain_use: "would press the quarry operator to set aside and manage the sensitive zones"
+    summary: >
+      At a working limestone quarry on a karst hill in Perak, sustained
+      pressure from conservation groups and IUCN led the cement operator to
+      protect part of the hill and manage cave biodiversity, while quarrying
+      continued elsewhere on the hill [1][2].
+    evidence: >
+      After a new species found on the hill drew attention, the operator
+      stated the area around the find was protected with no mining activity
+      [1]. In 2020 a local conservation group cited the operator as conducting
+      conservation works on Gunung Kanthan to preserve cave biodiversity [2].
+      The Malaysian Nature Society noted at the time that the operator still
+      planned to mine one contested zone while leaving another untouched [1].
+    outcome: mixed
+    applies_when:
+      driver: [mining]
+      licence: ["0"]
+    fit_note: >
+      The patch sits in a known concession, so there is an operator to engage:
+      the precedent is conservation groups getting a cement company to set
+      aside and manage the most sensitive zones of a karst hill it was
+      quarrying.
+    fit_note_if_assumed:
+      licence: >
+        Whether this quarry holds a licence is not yet known. If it does,
+        there is an identifiable operator to engage, and the Kanthan precedent
+        supports pressing for a managed set-aside of the sensitive zones; if
+        not, engagement has no counterpart and enforcement comes first.
+    preconditions:
+      - text: The quarry has an identifiable licensed operator to engage
+        check: {field: g_unlicensed, in: ["0"]}
+      - text: The operator is exposed to reputational or buyer pressure that makes engagement worthwhile
+        status: unknown
+        note: Kanthan's operator was a multinational answerable to IUCN and international campaigns; whether the quarry operators in langur range carry comparable exposure is not established.
+    limitations: >
+      The set-aside was voluntary and partial: quarrying continued and the
+      operator still intended to mine a contested zone [1]. Without statutory
+      protection behind it, what is conceded can be revisited; this option
+      buys specific ground, not the hill.
+    sources:
+      - title: "Malay Mail: In Ipoh, rare snail named after cement giant is safe, says French quarry company (2 September 2014)"
+        url: https://www.malaymail.com/news/malaysia/2014/09/02/in-ipoh-rare-snail-named-after-cement-giant-is-safe-says-french-quarry-comp/738231
+        locator: "news item"
+        quote: "This area has been protected by Lafarge and there is no mining activity"
+        checked: full_text
+      - title: "New Straits Times: Conservationists call for greater protection of Kinta Valley limestone (November 2020)"
+        url: https://nst.com.my/amp/news/nation/2020/11/640632/conservationists-call-greater-protection-kinta-valley-limestone
+        locator: "news item"
+        quote: "conducting conservation works on Gunung Kanthan to preserve cave biodiversity"
+        checked: full_text
+    reviewed_by_svw: false
+
+  - id: VN-TRANGAN-REINTRO
+    kind: precedent
+    jurisdiction: Vietnam
+    name: Trial reintroduction of Delacour's langur into the Trang An World Heritage Site
+    plain_name: "the Trang An trial reintroduction of Delacour's langur"
+    plain_use: "would keep this habitat intact as a future reintroduction site for the species"
+    summary: >
+      Where the langurs themselves are gone but karst forest remains, the
+      species has been brought back before: in August 2020 three captive-born
+      Delacour's langurs were released into the Trang An World Heritage Site,
+      where a small population had survived until the late 1990s [1][2].
+    evidence: >
+      A small population is known to have existed in the Trang An limestone
+      massif until the late 1990s, and a collaborative reintroduction
+      programme initiated in 2017 transferred a group of three captive-born
+      langurs to an island in the World Heritage Site in August 2020, as a
+      first step towards re-establishing a sub-population [1]. The release of
+      three captive-born Delacour's langurs was prepared with vegetation
+      surveys of the island site, working with the Trang An Management Board
+      and the Endangered Primate Rescue Center's founder [2].
+    outcome: unmeasured
+    applies_when:
+      v_occupancy: [historical_unsurveyed, no_record]
+    fit_note: >
+      No recent langur record exists here, so the clearing cannot be opposed
+      on a confirmed population; it can be opposed on the site's value as
+      reintroduction habitat, which Trang An shows is a real, used pathway for
+      this species.
+    fit_note_if_assumed:
+      v_occupancy: >
+        The site's occupancy status is not yet known. If surveys find no
+        remaining langurs, the Trang An precedent still argues for keeping the
+        karst forest intact: habitat without langurs is the raw material of a
+        reintroduction, and the species has been returned to such habitat
+        before.
+    home_sites: [hoa-lu-trang-an, Hoa Lu]
+    at_home_site: >
+      The trial release is the arrangement already running here, so the
+      question is how it is faring: ask the Trang An Management Board and the
+      programme partners how the released group is doing and whether
+      reinforcement is planned, and treat any habitat loss nearby as a direct
+      threat to the programme.
+    plain_home_name: "Trang An's own langur reintroduction programme"
+    plain_home_check: "ask the Trang An Management Board how the released group is faring and whether reinforcement releases are planned"
+    preconditions:
+      - text: The karst forest at the site remains largely intact
+        status: unknown
+        note: Reintroduction habitat has to carry a langur group; the site's remaining-forest and canopy reads say how much is left, and a field assessment decides whether it is enough.
+      - text: Captive-born animals are available for release when a site is ready
+        status: partial
+        note: The Trang An group came from the captive programme associated with the Endangered Primate Rescue Center [2]; availability for further releases depends on that programme's capacity.
+    limitations: >
+      The trial is recent and small, three animals, with no outcome reported
+      yet [1]; reintroduction is slow, expensive and can fail. This option
+      protects a possibility, and it only matters if the habitat is still
+      there when the species is ready.
+    sources:
+      - title: "Rabett, O'Donnell, Nguyen & Nadler (2020): Delacour's langur reintroduction program - preliminary report on the trial release into the Trang An UNESCO World Heritage Site. Vietnamese Journal of Primatology 3(2): 39-48 (abstract via Northumbria research portal)"
+        url: https://researchportal.northumbria.ac.uk/en/publications/delacours-langur-trachypithecus-delacouri-reintroduction-program-/
+        locator: "abstract"
+        quote: "a small population is known to have existed in the Trang An limestone massif"
+        checked: passage
+      - title: "QUADRAT DTP (Queen's University Belfast): Trial re-introduction of a critically endangered monkey at a World Heritage Site"
+        url: https://www.quadrat.ac.uk/news/queens-in-conservation-partnership-to-protect-critically-endangered-monkeys/
+        locator: "news item"
+        quote: "the release of three captive-born Delacour’s langurs"
         checked: full_text
     reviewed_by_svw: false
