@@ -1,13 +1,13 @@
 {
   "provenance": {
     "bank_version": "0.7",
-    "bank_hash": "sha256:c9a96d66",
-    "config_version": "0.5-provisional",
-    "config_hash": "sha256:c676c0cb"
+    "bank_hash": "sha256:4f288a3f",
+    "config_version": "0.6-provisional",
+    "config_hash": "sha256:5bf7af8a"
   },
-  "caveat": "Screening output. Each flagged patch is a suspected land-cover change from satellite classification, and the options are matched from a curated case bank by fixed rules. Save Vietnam's Wildlife reviews every brief before it is used.",
+  "caveat": "Screening output. Each flagged patch is a suspected land-cover change from satellite classification, and the options are matched from a curated case bank by fixed rules. Verify a brief on the ground before acting on it.",
   "overview": {
-    "run": "This run (2025) scored 183 suspected forest-loss patches across 7 sites: 2 in the top priority tier, 31 in the middle and 150 in the lowest. The seven sites with the highest-ranked patches are briefed: Tam Diep (42 patches, top priority 64.7); Kim Bang (27 patches, top priority 60.3); Van Long - Dong Tam (33 patches, top priority 57.0); Huong Son - Lac Thuy (41 patches, top priority 52.4); Cuc Phuong (9 patches, top priority 39.4); Hoa Lu / Trang An (29 patches, top priority 39.3); and Pu Luong (2 patches, top priority 30.1). No option is ready to raise outright yet: each one still has a condition to confirm or is already in place and needs checking. None of the cases has been reviewed by Save Vietnam's Wildlife yet.",
+    "run": "This run (2025) scored 183 suspected forest-loss patches across 7 sites: 2 in the top priority tier, 31 in the middle and 150 in the lowest. The seven sites with the highest-ranked patches are briefed: Tam Diep (42 patches, top priority 64.7); Kim Bang (27 patches, top priority 60.3); Van Long - Dong Tam (33 patches, top priority 57.0); Huong Son - Lac Thuy (41 patches, top priority 52.4); Cuc Phuong (9 patches, top priority 39.4); Hoa Lu / Trang An (29 patches, top priority 39.3); and Pu Luong (2 patches, top priority 30.1). No option is ready to raise outright yet: each one still has a condition to confirm or is already in place and needs checking.",
     "sites": {
       "tam-diep-forest-nb": "**Tam Diep** has 42 suspected quarry patches, 154.9 ha in total; one of them is in the top priority tier. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. [The langur's own Group IB strict-protection status (Decree 06/2019)](https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf) would put the species' strictest legal status behind the report, not just the land's; before raising it, confirm that the province treats habitat destruction, not only hunting and trade, as an offence against a Group IB species. [A conservation-area designation like Kim Bang's](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest) would put the forest under a conservation management board; before raising it, confirm that the provincial People's Committee is willing to designate and that conservation organisations sustain the case over several years.",
       "kim-bang": "**Kim Bang** has 27 suspected quarry patches, 372.7 ha in total; one of them is in the top priority tier. [Kim Bang's conservation-area designation (November 2026)](https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest) is already in place here, so the first step is to check whether the flagged patches fall inside the new boundary, which the data behind this run predates. [The restoration deposit for quarries (Decree 08/2022)](https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf) would make the operator pay to restore the cleared site; before raising it, confirm that the quarry holds a licence, so a deposit and a remediation plan exist; and that the deposit is large enough to pay for restoring karst forest. [The langur's own Group IB strict-protection status (Decree 06/2019)](https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf) would put the species' strictest legal status behind the report, not just the land's; before raising it, confirm that the province treats habitat destruction, not only hunting and trade, as an offence against a Group IB species.",
@@ -196,7 +196,6 @@
                   "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the restoration deposit for quarries (Decree 08/2022)",
               "plain_use": "would make the operator pay to restore the cleared site",
               "plain_home_name": "",
@@ -257,7 +256,6 @@
                   "deep_url": "https://en.nbca.gov.vn/doi-tuong-bao-ton/loai-nguy-cap-quy-hiem/loai-nguy-cap-quy-hiem/thuc-vat-rung-dong-vat-rung-nguy-cap-quy-hiem/#:~:text=issued%20in%20Appendix%20I%20attached%20to%20Decree%20No.%2084%2F2021%2FND%2DCP"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the langur's own Group IB strict-protection status (Decree 06/2019)",
               "plain_use": "would put the species' strictest legal status behind the report, not just the land's",
               "plain_home_name": "",
@@ -332,7 +330,6 @@
                   "deep_url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh#:~:text=Since%202016%2C%20conservation%20organisations%20and%20Government%20agencies%20have%20proposed%20establishing"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "a conservation-area designation like Kim Bang's",
               "plain_use": "would put the forest under a conservation management board",
               "plain_home_name": "Kim Bang's conservation-area designation (November 2026)",
@@ -385,7 +382,6 @@
                   "deep_url": "https://news.mongabay.com/2015/08/the-cat-ba-langur-a-primate-walks-the-razors-edge-of-extinction/#:~:text=The%20first%20step%20was%20to%20put%20a%20stop%20to%20hunting"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Cat Ba langur guarding programme",
               "plain_use": "would fund dedicated langur guards and community agreements at the threatened site",
               "plain_home_name": "",
@@ -616,7 +612,6 @@
                   "deep_url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh#:~:text=Since%202016%2C%20conservation%20organisations%20and%20Government%20agencies%20have%20proposed%20establishing"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "a conservation-area designation like Kim Bang's",
               "plain_use": "would put the forest under a conservation management board",
               "plain_home_name": "Kim Bang's conservation-area designation (November 2026)",
@@ -671,7 +666,6 @@
                   "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the restoration deposit for quarries (Decree 08/2022)",
               "plain_use": "would make the operator pay to restore the cleared site",
               "plain_home_name": "",
@@ -732,7 +726,6 @@
                   "deep_url": "https://en.nbca.gov.vn/doi-tuong-bao-ton/loai-nguy-cap-quy-hiem/loai-nguy-cap-quy-hiem/thuc-vat-rung-dong-vat-rung-nguy-cap-quy-hiem/#:~:text=issued%20in%20Appendix%20I%20attached%20to%20Decree%20No.%2084%2F2021%2FND%2DCP"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the langur's own Group IB strict-protection status (Decree 06/2019)",
               "plain_use": "would put the species' strictest legal status behind the report, not just the land's",
               "plain_home_name": "",
@@ -785,7 +778,6 @@
                   "deep_url": "https://news.mongabay.com/2015/08/the-cat-ba-langur-a-primate-walks-the-razors-edge-of-extinction/#:~:text=The%20first%20step%20was%20to%20put%20a%20stop%20to%20hunting"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Cat Ba langur guarding programme",
               "plain_use": "would fund dedicated langur guards and community agreements at the threatened site",
               "plain_home_name": "",
@@ -968,7 +960,6 @@
                   "deep_url": "https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam#:~:text=Recent%20counts%20confirmed%20c.%20150%2D160%20individuals%20of%20this%20langur"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the community-backed reserve management model from Van Long",
               "plain_use": "would bring the surrounding communities into protecting the forest",
               "plain_home_name": "Van Long's community-backed reserve management",
@@ -1022,7 +1013,6 @@
                   "deep_url": "https://moit.gov.vn/en/news/completing-the-legal-framework-for-mineral-extraction-activities.html#:~:text=54%2F2024%2FQH15%2C%20which%20took%20effect%20on%20July%201%2C%202025"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Minerals Law's ban on mining in special-use and protective forest",
               "plain_use": "would make quarrying here a breach of an existing prohibition",
               "plain_home_name": "",
@@ -1075,7 +1065,6 @@
                   "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Forestry Law's limits on clearing natural forest",
               "plain_use": "would require the province to produce the approval for the clearing, or treat it as illegal",
               "plain_home_name": "",
@@ -1128,7 +1117,6 @@
                   "deep_url": "https://news.mongabay.com/2015/08/the-cat-ba-langur-a-primate-walks-the-razors-edge-of-extinction/#:~:text=The%20first%20step%20was%20to%20put%20a%20stop%20to%20hunting"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Cat Ba langur guarding programme",
               "plain_use": "would fund dedicated langur guards and community agreements at the threatened site",
               "plain_home_name": "",
@@ -1247,7 +1235,6 @@
                   "deep_url": "https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam#:~:text=Recent%20counts%20confirmed%20c.%20150%2D160%20individuals%20of%20this%20langur"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the community-backed reserve management model from Van Long",
               "plain_use": "would bring the surrounding communities into protecting the forest",
               "plain_home_name": "Van Long's community-backed reserve management",
@@ -1302,7 +1289,6 @@
                   "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the restoration deposit for quarries (Decree 08/2022)",
               "plain_use": "would make the operator pay to restore the cleared site",
               "plain_home_name": "",
@@ -1363,7 +1349,6 @@
                   "deep_url": "https://en.nbca.gov.vn/doi-tuong-bao-ton/loai-nguy-cap-quy-hiem/loai-nguy-cap-quy-hiem/thuc-vat-rung-dong-vat-rung-nguy-cap-quy-hiem/#:~:text=issued%20in%20Appendix%20I%20attached%20to%20Decree%20No.%2084%2F2021%2FND%2DCP"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the langur's own Group IB strict-protection status (Decree 06/2019)",
               "plain_use": "would put the species' strictest legal status behind the report, not just the land's",
               "plain_home_name": "",
@@ -1438,7 +1423,6 @@
                   "deep_url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh#:~:text=Since%202016%2C%20conservation%20organisations%20and%20Government%20agencies%20have%20proposed%20establishing"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "a conservation-area designation like Kim Bang's",
               "plain_use": "would put the forest under a conservation management board",
               "plain_home_name": "Kim Bang's conservation-area designation (November 2026)",
@@ -1588,7 +1572,6 @@
                   "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the restoration deposit for quarries (Decree 08/2022)",
               "plain_use": "would make the operator pay to restore the cleared site",
               "plain_home_name": "",
@@ -1649,7 +1632,6 @@
                   "deep_url": "https://en.nbca.gov.vn/doi-tuong-bao-ton/loai-nguy-cap-quy-hiem/loai-nguy-cap-quy-hiem/thuc-vat-rung-dong-vat-rung-nguy-cap-quy-hiem/#:~:text=issued%20in%20Appendix%20I%20attached%20to%20Decree%20No.%2084%2F2021%2FND%2DCP"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the langur's own Group IB strict-protection status (Decree 06/2019)",
               "plain_use": "would put the species' strictest legal status behind the report, not just the land's",
               "plain_home_name": "",
@@ -1724,7 +1706,6 @@
                   "deep_url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh#:~:text=Since%202016%2C%20conservation%20organisations%20and%20Government%20agencies%20have%20proposed%20establishing"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "a conservation-area designation like Kim Bang's",
               "plain_use": "would put the forest under a conservation management board",
               "plain_home_name": "Kim Bang's conservation-area designation (November 2026)",
@@ -1777,7 +1758,6 @@
                   "deep_url": "https://news.mongabay.com/2015/08/the-cat-ba-langur-a-primate-walks-the-razors-edge-of-extinction/#:~:text=The%20first%20step%20was%20to%20put%20a%20stop%20to%20hunting"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Cat Ba langur guarding programme",
               "plain_use": "would fund dedicated langur guards and community agreements at the threatened site",
               "plain_home_name": "",
@@ -2011,7 +1991,6 @@
                   "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the restoration deposit for quarries (Decree 08/2022)",
               "plain_use": "would make the operator pay to restore the cleared site",
               "plain_home_name": "",
@@ -2072,7 +2051,6 @@
                   "deep_url": "https://en.nbca.gov.vn/doi-tuong-bao-ton/loai-nguy-cap-quy-hiem/loai-nguy-cap-quy-hiem/thuc-vat-rung-dong-vat-rung-nguy-cap-quy-hiem/#:~:text=issued%20in%20Appendix%20I%20attached%20to%20Decree%20No.%2084%2F2021%2FND%2DCP"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the langur's own Group IB strict-protection status (Decree 06/2019)",
               "plain_use": "would put the species' strictest legal status behind the report, not just the land's",
               "plain_home_name": "",
@@ -2147,7 +2125,6 @@
                   "deep_url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh#:~:text=Since%202016%2C%20conservation%20organisations%20and%20Government%20agencies%20have%20proposed%20establishing"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "a conservation-area designation like Kim Bang's",
               "plain_use": "would put the forest under a conservation management board",
               "plain_home_name": "Kim Bang's conservation-area designation (November 2026)",
@@ -2200,7 +2177,6 @@
                   "deep_url": "https://news.mongabay.com/2015/08/the-cat-ba-langur-a-primate-walks-the-razors-edge-of-extinction/#:~:text=The%20first%20step%20was%20to%20put%20a%20stop%20to%20hunting"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Cat Ba langur guarding programme",
               "plain_use": "would fund dedicated langur guards and community agreements at the threatened site",
               "plain_home_name": "",
@@ -2338,7 +2314,6 @@
                   "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the restoration deposit for quarries (Decree 08/2022)",
               "plain_use": "would make the operator pay to restore the cleared site",
               "plain_home_name": "",
@@ -2399,7 +2374,6 @@
                   "deep_url": "https://en.nbca.gov.vn/doi-tuong-bao-ton/loai-nguy-cap-quy-hiem/loai-nguy-cap-quy-hiem/thuc-vat-rung-dong-vat-rung-nguy-cap-quy-hiem/#:~:text=issued%20in%20Appendix%20I%20attached%20to%20Decree%20No.%2084%2F2021%2FND%2DCP"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the langur's own Group IB strict-protection status (Decree 06/2019)",
               "plain_use": "would put the species' strictest legal status behind the report, not just the land's",
               "plain_home_name": "",
@@ -2474,7 +2448,6 @@
                   "deep_url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2025/08/02/petition-submitted-to-set-up-conservation-area-for-rare-langur-species-in-ninh-bnh#:~:text=Since%202016%2C%20conservation%20organisations%20and%20Government%20agencies%20have%20proposed%20establishing"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "a conservation-area designation like Kim Bang's",
               "plain_use": "would put the forest under a conservation management board",
               "plain_home_name": "Kim Bang's conservation-area designation (November 2026)",
@@ -2527,7 +2500,6 @@
                   "deep_url": "https://news.mongabay.com/2015/08/the-cat-ba-langur-a-primate-walks-the-razors-edge-of-extinction/#:~:text=The%20first%20step%20was%20to%20put%20a%20stop%20to%20hunting"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Cat Ba langur guarding programme",
               "plain_use": "would fund dedicated langur guards and community agreements at the threatened site",
               "plain_home_name": "",
@@ -2733,7 +2705,6 @@
                   "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the restoration deposit for quarries (Decree 08/2022)",
               "plain_use": "would make the operator pay to restore the cleared site",
               "plain_home_name": "",
@@ -2787,7 +2758,6 @@
                   "deep_url": "https://vietnamnet.vn/en/urgent-action-needed-on-primate-protection-2022000.html#:~:text=various%20plans%20for%20primates%20protection%20in%202025%20had%20been%20slowly%20implemented"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the national programme for prioritized endangered species (Decision 49/QD-TTg)",
               "plain_use": "would tie the site's protection to a national programme the province is tasked to implement",
               "plain_home_name": "",
@@ -2840,7 +2810,6 @@
                   "deep_url": "https://www.quadrat.ac.uk/news/queens-in-conservation-partnership-to-protect-critically-endangered-monkeys/#:~:text=the%20release%20of%20three%20captive%2Dborn%20Delacour%E2%80%99s%20langurs"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Trang An trial reintroduction of Delacour's langur",
               "plain_use": "would keep this habitat intact as a future reintroduction site for the species",
               "plain_home_name": "Trang An's own langur reintroduction programme",
@@ -2894,7 +2863,6 @@
                   "deep_url": "https://www.downtoearth.org.in/forests/supreme-court-modifies-order-on-construction-ban-within-one-kilometre-of-protected-areas-88982#:~:text=There%20are%20104%20national%20parks%20and%20558%20wildlife%20sanctuaries%20in%20India"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "India's fixed no-mining buffer around protected areas",
               "plain_use": "would ban mining within a set distance of the protected area",
               "plain_home_name": "",
@@ -3103,7 +3071,6 @@
                   "deep_url": "https://www.quadrat.ac.uk/news/queens-in-conservation-partnership-to-protect-critically-endangered-monkeys/#:~:text=the%20release%20of%20three%20captive%2Dborn%20Delacour%E2%80%99s%20langurs"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Trang An trial reintroduction of Delacour's langur",
               "plain_use": "would keep this habitat intact as a future reintroduction site for the species",
               "plain_home_name": "Trang An's own langur reintroduction programme",
@@ -3157,7 +3124,6 @@
                   "deep_url": "https://moit.gov.vn/en/news/completing-the-legal-framework-for-mineral-extraction-activities.html#:~:text=54%2F2024%2FQH15%2C%20which%20took%20effect%20on%20July%201%2C%202025"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Minerals Law's ban on mining in special-use and protective forest",
               "plain_use": "would make quarrying here a breach of an existing prohibition",
               "plain_home_name": "",
@@ -3210,7 +3176,6 @@
                   "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Forestry Law's limits on clearing natural forest",
               "plain_use": "would require the province to produce the approval for the clearing, or treat it as illegal",
               "plain_home_name": "",
@@ -3260,7 +3225,6 @@
                   "deep_url": "https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam#:~:text=Recent%20counts%20confirmed%20c.%20150%2D160%20individuals%20of%20this%20langur"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the community-backed reserve management model from Van Long",
               "plain_use": "would bring the surrounding communities into protecting the forest",
               "plain_home_name": "Van Long's community-backed reserve management",
@@ -3385,7 +3349,6 @@
                   "deep_url": "https://www.quadrat.ac.uk/news/queens-in-conservation-partnership-to-protect-critically-endangered-monkeys/#:~:text=the%20release%20of%20three%20captive%2Dborn%20Delacour%E2%80%99s%20langurs"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Trang An trial reintroduction of Delacour's langur",
               "plain_use": "would keep this habitat intact as a future reintroduction site for the species",
               "plain_home_name": "Trang An's own langur reintroduction programme",
@@ -3440,7 +3403,6 @@
                   "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the restoration deposit for quarries (Decree 08/2022)",
               "plain_use": "would make the operator pay to restore the cleared site",
               "plain_home_name": "",
@@ -3494,7 +3456,6 @@
                   "deep_url": "https://vietnamnet.vn/en/urgent-action-needed-on-primate-protection-2022000.html#:~:text=various%20plans%20for%20primates%20protection%20in%202025%20had%20been%20slowly%20implemented"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the national programme for prioritized endangered species (Decision 49/QD-TTg)",
               "plain_use": "would tie the site's protection to a national programme the province is tasked to implement",
               "plain_home_name": "",
@@ -3548,7 +3509,6 @@
                   "deep_url": "https://www.downtoearth.org.in/forests/supreme-court-modifies-order-on-construction-ban-within-one-kilometre-of-protected-areas-88982#:~:text=There%20are%20104%20national%20parks%20and%20558%20wildlife%20sanctuaries%20in%20India"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "India's fixed no-mining buffer around protected areas",
               "plain_use": "would ban mining within a set distance of the protected area",
               "plain_home_name": "",
@@ -3725,7 +3685,6 @@
                   "deep_url": "https://en.baoninhbinh.org.vn/ninh-binh-set-to-establish-conservation-area-for-endangered-delacours-langurs-251008143543602.html#:~:text=Those%20projects%20will%20also%20carry%20out%20soil%20rehabilitation%20and%20environmental%20restoration"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the restoration deposit for quarries (Decree 08/2022)",
               "plain_use": "would make the operator pay to restore the cleared site",
               "plain_home_name": "",
@@ -3779,7 +3738,6 @@
                   "deep_url": "https://vietnamnet.vn/en/urgent-action-needed-on-primate-protection-2022000.html#:~:text=various%20plans%20for%20primates%20protection%20in%202025%20had%20been%20slowly%20implemented"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the national programme for prioritized endangered species (Decision 49/QD-TTg)",
               "plain_use": "would tie the site's protection to a national programme the province is tasked to implement",
               "plain_home_name": "",
@@ -3832,7 +3790,6 @@
                   "deep_url": "https://www.quadrat.ac.uk/news/queens-in-conservation-partnership-to-protect-critically-endangered-monkeys/#:~:text=the%20release%20of%20three%20captive%2Dborn%20Delacour%E2%80%99s%20langurs"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Trang An trial reintroduction of Delacour's langur",
               "plain_use": "would keep this habitat intact as a future reintroduction site for the species",
               "plain_home_name": "Trang An's own langur reintroduction programme",
@@ -3886,7 +3843,6 @@
                   "deep_url": "https://www.downtoearth.org.in/forests/supreme-court-modifies-order-on-construction-ban-within-one-kilometre-of-protected-areas-88982#:~:text=There%20are%20104%20national%20parks%20and%20558%20wildlife%20sanctuaries%20in%20India"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "India's fixed no-mining buffer around protected areas",
               "plain_use": "would ban mining within a set distance of the protected area",
               "plain_home_name": "",
@@ -4016,7 +3972,6 @@
                   "deep_url": "https://moit.gov.vn/en/news/completing-the-legal-framework-for-mineral-extraction-activities.html#:~:text=54%2F2024%2FQH15%2C%20which%20took%20effect%20on%20July%201%2C%202025"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Minerals Law's ban on mining in special-use and protective forest",
               "plain_use": "would make quarrying here a breach of an existing prohibition",
               "plain_home_name": "",
@@ -4069,7 +4024,6 @@
                   "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Forestry Law's limits on clearing natural forest",
               "plain_use": "would require the province to produce the approval for the clearing, or treat it as illegal",
               "plain_home_name": "",
@@ -4122,7 +4076,6 @@
                   "deep_url": "https://www.quadrat.ac.uk/news/queens-in-conservation-partnership-to-protect-critically-endangered-monkeys/#:~:text=the%20release%20of%20three%20captive%2Dborn%20Delacour%E2%80%99s%20langurs"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the Trang An trial reintroduction of Delacour's langur",
               "plain_use": "would keep this habitat intact as a future reintroduction site for the species",
               "plain_home_name": "Trang An's own langur reintroduction programme",
@@ -4172,7 +4125,6 @@
                   "deep_url": "https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam#:~:text=Recent%20counts%20confirmed%20c.%20150%2D160%20individuals%20of%20this%20langur"
                 }
               ],
-              "reviewed_by_svw": false,
               "plain_name": "the community-backed reserve management model from Van Long",
               "plain_use": "would bring the surrounding communities into protecting the forest",
               "plain_home_name": "Van Long's community-backed reserve management",

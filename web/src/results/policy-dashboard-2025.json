@@ -2,7 +2,7 @@
   "schema": "policy-dashboard/v1",
   "run_year": "2025",
   "earliest_change_year": "2017",
-  "caveat": "Screening output. Each flagged patch is a suspected land-cover change from satellite classification, and the options are matched from a curated case bank by fixed rules. Save Vietnam's Wildlife reviews every brief before it is used.",
+  "caveat": "Screening output. Each flagged patch is a suspected land-cover change from satellite classification, and the options are matched from a curated case bank by fixed rules. Verify a brief on the ground before acting on it.",
   "bank_version": "0.7",
   "run": {
     "patches": 183,
@@ -57,8 +57,7 @@
             "quote": "provides adequate funding for environmental remediation and improvement",
             "checked": "passage",
             "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "tam-diep-forest-nb:VN-SPECIES-GROUP-IB",
@@ -83,8 +82,7 @@
             "quote": "banned from exploitation or use for commercial purpose",
             "checked": "passage",
             "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "tam-diep-forest-nb:VN-KIMBANG-DESIGNATION",
@@ -109,8 +107,7 @@
             "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
             "checked": "full_text",
             "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
-          },
-          "reviewed_by_svw": false
+          }
         }
       ],
       "brief": "briefs/tam-diep-forest-nb.md"
@@ -158,8 +155,7 @@
             "quote": "Covering a total area of 3,182ha, the conservation area comprises 3,016.81ha of natural forest",
             "checked": "full_text",
             "deep_url": "https://en.vietnamplus.vn/ninh-binh-establishes-worlds-largest-delacours-langur-sanctuary-post354875.vnp#:~:text=Covering%20a%20total%20area%20of%203%2C182ha%2C%20the%20conservation%20area%20comprises%203%2C016.81ha%20of%20natural%20forest"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "kim-bang:VN-REMEDIATION-DEPOSIT",
@@ -184,8 +180,7 @@
             "quote": "provides adequate funding for environmental remediation and improvement",
             "checked": "passage",
             "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "kim-bang:VN-SPECIES-GROUP-IB",
@@ -210,8 +205,7 @@
             "quote": "banned from exploitation or use for commercial purpose",
             "checked": "passage",
             "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         }
       ],
       "brief": "briefs/kim-bang.md"
@@ -258,8 +252,7 @@
             "quote": "Recent counts confirmed c. 150-160 individuals of this langur",
             "checked": "full_text",
             "deep_url": "https://panorama.solutions/en/solution/conservation-delacours-langur-van-long-wetland-nature-reserve-vietnam#:~:text=Recent%20counts%20confirmed%20c.%20150%2D160%20individuals%20of%20this%20langur"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "van-long-dong-tam:VN-MINERALS-2024",
@@ -284,8 +277,7 @@
             "quote": "Special-use forest, protective forest; geological sanctuaries, marine sanctuaries as per the law",
             "checked": "passage",
             "deep_url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "van-long-dong-tam:VN-REMEDIATION-DEPOSIT",
@@ -310,8 +302,7 @@
             "quote": "provides adequate funding for environmental remediation and improvement",
             "checked": "passage",
             "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "van-long-dong-tam:VN-SPECIES-GROUP-IB",
@@ -336,8 +327,7 @@
             "quote": "banned from exploitation or use for commercial purpose",
             "checked": "passage",
             "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         }
       ],
       "brief": "briefs/van-long-dong-tam.md"
@@ -384,8 +374,7 @@
             "quote": "provides adequate funding for environmental remediation and improvement",
             "checked": "passage",
             "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "huong-son-lac-thuy:VN-SPECIES-GROUP-IB",
@@ -410,8 +399,7 @@
             "quote": "banned from exploitation or use for commercial purpose",
             "checked": "passage",
             "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         }
       ],
       "brief": "briefs/huong-son-lac-thuy.md"
@@ -457,8 +445,7 @@
             "quote": "provides adequate funding for environmental remediation and improvement",
             "checked": "passage",
             "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "cuc-phuong:VN-PRIORITY-PROGRAMME-2030",
@@ -483,8 +470,7 @@
             "quote": "To approve the National Program on conservation of endangered, precious and rare wildlife species",
             "checked": "passage",
             "deep_url": "https://english.luatvietnam.vn/tai-nguyen/decision-49-qd-ttg-2025-conservation-of-endangered-precious-and-rare-wildlife-species-385079-d1.html#:~:text=To%20approve%20the%20National%20Program%20on%20conservation%20of%20endangered%2C%20precious%20and%20rare%20wildlife%20species"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "cuc-phuong:VN-TRANGAN-REINTRO",
@@ -509,8 +495,7 @@
             "quote": "a small population is known to have existed in the Trang An limestone massif",
             "checked": "passage",
             "deep_url": "https://researchportal.northumbria.ac.uk/en/publications/delacours-langur-trachypithecus-delacouri-reintroduction-program-/#:~:text=a%20small%20population%20is%20known%20to%20have%20existed%20in%20the%20Trang%20An%20limestone%20massif"
-          },
-          "reviewed_by_svw": false
+          }
         }
       ],
       "brief": "briefs/cuc-phuong.md"
@@ -556,8 +541,7 @@
             "quote": "a small population is known to have existed in the Trang An limestone massif",
             "checked": "passage",
             "deep_url": "https://researchportal.northumbria.ac.uk/en/publications/delacours-langur-trachypithecus-delacouri-reintroduction-program-/#:~:text=a%20small%20population%20is%20known%20to%20have%20existed%20in%20the%20Trang%20An%20limestone%20massif"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "hoa-lu-trang-an:VN-MINERALS-2024",
@@ -582,8 +566,7 @@
             "quote": "Special-use forest, protective forest; geological sanctuaries, marine sanctuaries as per the law",
             "checked": "passage",
             "deep_url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "hoa-lu-trang-an:VN-REMEDIATION-DEPOSIT",
@@ -608,8 +591,7 @@
             "quote": "provides adequate funding for environmental remediation and improvement",
             "checked": "passage",
             "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         }
       ],
       "brief": "briefs/hoa-lu-trang-an.md"
@@ -655,8 +637,7 @@
             "quote": "provides adequate funding for environmental remediation and improvement",
             "checked": "passage",
             "deep_url": "https://winrock.org/wp-content/uploads/2023/02/LuatBVMT-Eng_20230203.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "pu-luong-karst:VN-PRIORITY-PROGRAMME-2030",
@@ -681,8 +662,7 @@
             "quote": "To approve the National Program on conservation of endangered, precious and rare wildlife species",
             "checked": "passage",
             "deep_url": "https://english.luatvietnam.vn/tai-nguyen/decision-49-qd-ttg-2025-conservation-of-endangered-precious-and-rare-wildlife-species-385079-d1.html#:~:text=To%20approve%20the%20National%20Program%20on%20conservation%20of%20endangered%2C%20precious%20and%20rare%20wildlife%20species"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "pu-luong-karst:VN-MINERALS-2024",
@@ -707,8 +687,7 @@
             "quote": "Special-use forest, protective forest; geological sanctuaries, marine sanctuaries as per the law",
             "checked": "passage",
             "deep_url": "https://apolatlegal.com/wp-content/uploads/2025/07/LAW-GEOLOGY-AND-MINERALS.pdf"
-          },
-          "reviewed_by_svw": false
+          }
         },
         {
           "id": "pu-luong-karst:VN-FORESTRY-2017",
@@ -733,8 +712,7 @@
             "quote": "Natural forests shall not be repurposed, except projects of national importance",
             "checked": "passage",
             "deep_url": "https://luatminhkhue.vn/van-ban/tai-d33857.aspx#:~:text=Natural%20forests%20shall%20not%20be%20repurposed%2C%20except%20projects%20of%20national%20importance"
-          },
-          "reviewed_by_svw": false
+          }
         }
       ],
       "brief": "briefs/pu-luong-karst.md"
