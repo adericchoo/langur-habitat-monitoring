@@ -15,8 +15,6 @@ import numpy as np
 import rasterio
 from rasterio.mask import mask
 from rasterio.warp import transform_geom
-from shapely import wkt
-from shapely.geometry import mapping
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "pipeline" / "policy-bank" / "outputs"
@@ -34,17 +32,16 @@ UI_IDS = {"pu-luong-karst": "pu-luong", "tam-diep-forest-nb": "tam-diep"}
 DIMS = ("D_T", "D_V", "D_E", "D_G")
 
 
-def classifier_confidence(geometry_wkt: str, rasters) -> tuple[float | None, int]:
-    """Mean assigned-class confidence over one hotspot, in percent.
+def classifier_confidence(geometry: dict, rasters) -> tuple[float | None, int]:
+    """Mean assigned-class confidence over an entire study region, in percent.
 
     Conf is from the current year's source raster, separate from priority.
     Values just above 100 from raster interpolation are capped at 100.
     """
-    geom = mapping(wkt.loads(geometry_wkt))
     total = 0.0
     count = 0
     for ds in rasters:
-        projected = transform_geom("EPSG:4326", ds.crs.to_string(), geom)
+        projected = transform_geom("EPSG:4326", ds.crs.to_string(), geometry)
         try:
             pixels, _ = mask(ds, [projected], crop=True, indexes=2, filled=False)
         except ValueError:
@@ -60,6 +57,15 @@ def classifier_confidence(geometry_wkt: str, rasters) -> tuple[float | None, int
 def main() -> int:
     target_count = 0
     missing = []
+    study_areas = json.loads((TARGET / "study_areas.geojson").read_text(encoding="utf-8"))
+    region_geometry = {
+        feature["properties"]["name"].replace("–", "-").replace("—", "-"): feature["geometry"]
+        for feature in study_areas["features"]
+    }
+    for site_name in NAMES.values():
+        if site_name not in region_geometry:
+            raise ValueError(f"Missing study-area boundary for {site_name}")
+    confidence_by_year = {}
     TARGET.mkdir(parents=True, exist_ok=True)
     for early, late in combinations(range(2017, 2026), 2):
         path = SOURCE / f"{early}-{late}" / "hotspots-scored.csv"
@@ -68,17 +74,19 @@ def main() -> int:
             continue
         with path.open(newline="", encoding="utf-8") as file:
             rows = list(csv.DictReader(file))
-        with (SOURCE / f"{early}-{late}" / "hotspots-scoring-input.csv").open(
-                newline="", encoding="utf-8") as file:
-            source_rows = {row["hotspot_id"]: row for row in csv.DictReader(file)}
-        raster_paths = sorted((ROOT / "data" / "allbands").glob(
-            f"langur_v2_{late}_allbands*.tif"))
-        if not raster_paths:
-            raise FileNotFoundError(f"No current-year confidence raster for {late}")
+        if late not in confidence_by_year:
+            raster_paths = sorted((ROOT / "data" / "allbands").glob(
+                f"langur_v2_{late}_allbands*.tif"))
+            if not raster_paths:
+                raise FileNotFoundError(f"No current-year confidence raster for {late}")
+            with ExitStack() as stack:
+                rasters = [stack.enter_context(rasterio.open(p)) for p in raster_paths]
+                confidence_by_year[late] = {
+                    site_id: classifier_confidence(region_geometry[name], rasters)
+                    for site_id, name in NAMES.items()
+                }
         sites = []
-        with ExitStack() as stack:
-          rasters = [stack.enter_context(rasterio.open(p)) for p in raster_paths]
-          for site_id in sorted(set(row["site_id"] for row in rows)):
+        for site_id in sorted(set(row["site_id"] for row in rows)):
             if site_id not in NAMES:
                 raise ValueError(f"Unknown site identifier: {site_id}")
             site_rows = [row for row in rows if row["site_id"] == site_id]
@@ -89,8 +97,7 @@ def main() -> int:
             score = float(top["priority"])
             if not 0 <= score <= 100 or any(not 0 <= float(top[d]) <= 1 for d in DIMS):
                 raise ValueError(f"Out-of-range priority read for {early}-{late}, {site_id}")
-            source = source_rows[top["hotspot_id"]]
-            conf, conf_pixels = classifier_confidence(source["geometry_wkt"], rasters)
+            conf, conf_pixels = confidence_by_year[late][site_id]
             sites.append({
                 "id": UI_IDS.get(site_id, site_id),
                 "name": NAMES[site_id],
@@ -100,6 +107,8 @@ def main() -> int:
                 "scored_count": len(scored),
                 "classifier_confidence": conf,
                 "confidence_pixels": conf_pixels,
+                "confidence_scope": "whole_region",
+                "confidence_year": late,
                 "dimensions": {"threat": float(top["D_T"]), "value": float(top["D_V"]),
                                "exposure": float(top["D_E"]), "governance": float(top["D_G"])},
             })
