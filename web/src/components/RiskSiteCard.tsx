@@ -69,12 +69,13 @@ function ConfidenceBand({ confidence, calculated }: { confidence: NonNullable<Ri
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
         <span className="text-xs font-semibold uppercase tracking-wide text-navy">Confidence</span>
         <span className="text-sm font-semibold text-teal">
-          {calculated ? `${(confidence.score * 100).toFixed(1)}% whole-region model confidence` : `${confidence.label} · ${confidence.score.toFixed(2)}`}
+          {calculated ? `${(confidence.score * 100).toFixed(1)}% non-karst regional model confidence` : `${confidence.label} · ${confidence.score.toFixed(2)}`}
         </span>
         {confidence.verifyFirst ? (
           <span className="text-xs text-secondary">— flagged to verify first, never demoted</span>
         ) : null}
       </div>
+      {calculated ? <p className="mt-1 text-xs text-secondary">Karst not included due to lack of accurate ground truth.</p> : null}
     </div>
   )
 }

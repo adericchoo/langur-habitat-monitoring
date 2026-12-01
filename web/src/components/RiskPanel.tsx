@@ -138,6 +138,6 @@ export default function RiskPanel() {
     })}</div> : <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
       No scored suspected-change patch for this site and period. This does not mean low risk.
     </p>}
-    <p className="mt-4 text-xs text-secondary">Pinned sites carry into Step 05 · Report. Highest hotspot priority for {baselineYear}–{currentYear}; weights provisional. Confidence averages the classifier's assigned-class score across the whole region in {currentYear}; it is not independent accuracy.</p>
+    <p className="mt-4 text-xs text-secondary">Pinned sites carry into Step 05 · Report. Highest hotspot priority for {baselineYear}–{currentYear}; weights provisional. Confidence averages the classifier's assigned-class score across non-karst pixels in the whole region in {currentYear}; it is not independent accuracy. Karst not included due to lack of accurate ground truth.</p>
   </Sidebar>
 }

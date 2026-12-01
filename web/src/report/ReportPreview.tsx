@@ -152,7 +152,7 @@ export default function ReportPreview({ report, onClose }: {
                 <li>Governance leverage (G): 15%</li>
               </ul>
               <p className="report-formula">Priority = 100 × max(T, 0.05)<sup>0.30</sup> × max(V, 0.05)<sup>0.30</sup> × max(E, 0.05)<sup>0.25</sup> × max(G, 0.05)<sup>0.15</sup></p>
-              <p><b>Priority bands:</b> P1 ≥ 60 · P2 40–59.9 · P3 &lt; 40. Historical unsurveyed occupancy sets a 0.45 floor on the habitat-value dimension. Weights and value-function anchors are provisional. The card's confidence is the mean assigned-class `conf` band across all valid pixels in the selected region from the current-year raster; it is separate from priority and is not independently validated accuracy. Source: build_hotspots.py, score_priority.py, build_site_summaries.py, priority_config.yaml v0.6 and the pinned item’s configuration hash.</p>
+              <p><b>Priority bands:</b> P1 ≥ 60 · P2 40–59.9 · P3 &lt; 40. Historical unsurveyed occupancy sets a 0.45 floor on the habitat-value dimension. Weights and value-function anchors are provisional. The card's confidence is the mean assigned-class `conf` band across valid non-karst pixels in the selected region from the current-year raster; class 2 (karst forest) pixels are excluded. Karst not included due to lack of accurate ground truth. The confidence value is separate from priority and is not independently validated accuracy. Source: build_hotspots.py, score_priority.py, build_site_summaries.py, priority_config.yaml v0.6 and the pinned item’s configuration hash.</p>
               </>}
               {report.sections.some((section) => section.step === 'policy') && <>
                 <h4>Policy option matching</h4>

@@ -33,7 +33,7 @@ DIMS = ("D_T", "D_V", "D_E", "D_G")
 
 
 def classifier_confidence(geometry: dict, rasters) -> tuple[float | None, int]:
-    """Mean assigned-class confidence over an entire study region, in percent.
+    """Mean assigned-class confidence for non-karst pixels in a study region.
 
     Conf is from the current year's source raster, separate from priority.
     Values just above 100 from raster interpolation are capped at 100.
@@ -43,11 +43,14 @@ def classifier_confidence(geometry: dict, rasters) -> tuple[float | None, int]:
     for ds in rasters:
         projected = transform_geom("EPSG:4326", ds.crs.to_string(), geometry)
         try:
-            pixels, _ = mask(ds, [projected], crop=True, indexes=2, filled=False)
+            pixels, _ = mask(ds, [projected], crop=True, indexes=[1, 2], filled=False)
         except ValueError:
             continue  # polygon does not meet this tile
-        values = pixels.compressed()
-        values = values[np.isfinite(values) & (values >= 0) & (values <= 105)]
+        classes, scores = pixels[0], pixels[1]
+        valid = (~np.ma.getmaskarray(classes) & ~np.ma.getmaskarray(scores)
+                 & (classes.data != 2) & np.isfinite(scores.data)
+                 & (scores.data >= 0) & (scores.data <= 105))
+        values = scores.data[valid]
         if values.size:
             total += float(np.clip(values, 0, 100).sum())
             count += values.size
@@ -109,6 +112,7 @@ def main() -> int:
                 "confidence_pixels": conf_pixels,
                 "confidence_scope": "whole_region",
                 "confidence_year": late,
+                "confidence_excluded_class": 2,
                 "dimensions": {"threat": float(top["D_T"]), "value": float(top["D_V"]),
                                "exposure": float(top["D_E"]), "governance": float(top["D_G"])},
             })
