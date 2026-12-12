@@ -48,7 +48,7 @@
 # Sources were read between 2026-11-19 and 2026-11-23, and on 2026-11-30. Quotes are kept short
 # and the bank stores no full texts, so it can sit in a public repository.
 
-bank_version: "0.8"
+bank_version: "0.9"
 
 cases:
   - id: VN-MINERALS-2024
@@ -206,6 +206,7 @@ cases:
       - title: "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)"
         url: https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf
         locator: "page 1"
+        page: 1
         quote: "only four rangers currently work at the station"
         checked: full_text
 
@@ -386,7 +387,8 @@ cases:
         checked: full_text
       - title: "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)"
         url: https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf
-        locator: "recommendation (1)"
+        locator: "recommendation (1), page 2"
+        page: 2
         quote: "Urgently establish the Kim Bang Species and Habitat Conservation Area"
         checked: full_text
       - title: "The Star: Petition submitted to set up conservation area for rare langur species in Ninh Binh (2 Aug 2025)"
@@ -478,7 +480,8 @@ cases:
     sources:
       - title: "Supreme Court of India: In re T.N. Godavarman Thirumulpad v. Union of India, order of 28 April 2023 (PDF via LiveLaw; the Court's own site, main.sci.gov.in, is often unreachable from outside India)"
         url: https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf
-        locator: "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023"
+        locator: "page 2 of the order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023"
+        page: 2
         quote: "within an area of one kilometre from the boundary of such National Park"
         checked: passage
       - title: "Down To Earth: Supreme Court modifies order on construction ban within one kilometre of protected areas (26 Apr 2023)"
@@ -541,6 +544,7 @@ cases:
       - title: "Petition regarding the establishment and protection of the Kim Bang SCHA (PanNature et al., 2025, English translation, PDF)"
         url: https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf
         locator: "legal status paragraph, page 1"
+        page: 1
         quote: "afforded the highest level of protection under Government Decrees No. 06/2019/ND-CP"
         checked: passage
       - title: "National Biodiversity Conservation Agency: Endangered, precious and rare forest plants and animals (Group I list under Decree 84/2021/ND-CP)"
