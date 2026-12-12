@@ -48,7 +48,7 @@
 # Sources were read between 2026-11-19 and 2026-11-23, and on 2026-11-30. Quotes are kept short
 # and the bank stores no full texts, so it can sit in a public repository.
 
-bank_version: "0.9"
+bank_version: "0.10"
 
 cases:
   - id: VN-MINERALS-2024
@@ -538,7 +538,8 @@ cases:
     sources:
       - title: "Decree No. 06/2019/ND-CP on management of endangered, precious and rare species of forest fauna and flora, English translation (WTO-hosted PDF)"
         url: https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf
-        locator: "Article 4(1)"
+        locator: "Article 4(1), page 4"
+        page: 4
         quote: "banned from exploitation or use for commercial purpose"
         checked: passage
       - title: "Petition regarding the establishment and protection of the Kim Bang SCHA (PanNature et al., 2025, English translation, PDF)"
