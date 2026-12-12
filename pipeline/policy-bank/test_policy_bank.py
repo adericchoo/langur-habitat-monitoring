@@ -13,6 +13,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "priority-scoring"))
 
 import narrate
+import overview as ov
 import policy_bank as pb
 from score_priority import score
 
@@ -203,7 +204,10 @@ def test_a_case_matching_more_of_the_patch_is_listed_first(bank, cfg):
 
 
 def test_a_failed_check_grades_the_option_as_groundwork(bank, cfg):
-    options, _ = pb.match(facts(g_protected="outside", g_designation="none"), bank, cfg)
+    # Raise the per-brief caps so the graded option is visible regardless of
+    # how many better-graded cases the bank has grown.
+    wide = dict(cfg, max_instruments=99, max_precedents=99)
+    options, _ = pb.match(facts(g_protected="outside", g_designation="none"), bank, wide)
     india = next(o for o in options if o["case_id"] == "IN-MINING-BUFFER-2023")
     assert india["grade"] == "groundwork"
     assert any(c["status"] == "not_met" for c in india["conditions"])
@@ -306,7 +310,11 @@ def test_a_brief_carries_at_most_the_configured_number_of_each_kind(bank, cfg):
 def test_end_to_end_from_the_scorer(scored, tmp_path, cfg):
     payload = pb.run(scored, SAMPLE, tmp_path / "out")
     briefs = payload["briefs"]
-    assert len(briefs) == cfg["max_briefs"]
+    # Every site with at least one scored patch is briefed, capped at
+    # max_briefs; a site whose rows are all unscored gets no brief.
+    briefable = {r["site_id"] for r in csv.DictReader(open(scored))
+                 if r["priority"] not in ("", None)}
+    assert len(briefs) == min(cfg["max_briefs"], len(briefable))
     tops = [b["top_priority"] for b in briefs]
     assert tops == sorted(tops, reverse=True)
     total = len(list(csv.DictReader(open(SAMPLE))))
@@ -371,7 +379,7 @@ def test_the_overview_is_plain_english_with_links_and_no_ids(scored, tmp_path, b
     assert not any(c["id"] in text for c in bank["cases"])
     assert not re.search(r"\bHS-\d", text)                 # no hotspot ids either
     assert not re.search(r"\[\d+\]", text)                # citation markers stay in the briefs
-    main_sources = {c["sources"][0]["url"] for c in bank["cases"]}
+    main_sources = {ov.deep_url(c["sources"][0]) for c in bank["cases"]}
     linked = set(re.findall(r"\]\((https://[^)]+)\)", text))
     assert linked and linked <= main_sources                # each link is a case's main source
     for b in payload["briefs"]:
@@ -390,6 +398,52 @@ def test_the_overview_says_the_same_thing_twice(scored, tmp_path):
     pb.run(scored, SAMPLE, tmp_path / "a")
     pb.run(scored, SAMPLE, tmp_path / "b")
     assert (tmp_path / "a" / "overview.md").read_bytes() == (tmp_path / "b" / "overview.md").read_bytes()
+
+
+# --- the compact dashboard file ---------------------------------------------
+
+def test_the_dashboard_file_is_a_compact_copy_of_the_briefs(scored, tmp_path, bank, cfg):
+    payload = pb.run(scored, SAMPLE, tmp_path / "out")
+    dash = json.loads((tmp_path / "out" / "policy-dashboard.json").read_text(encoding="utf-8"))
+    assert dash["schema"] == "policy-dashboard/v1"
+    assert [s["site_id"] for s in dash["sites"]] == [b["site_id"] for b in payload["briefs"]]
+    sources = {c["id"]: c["sources"][0] for c in bank["cases"]}
+    for site, brief in zip(dash["sites"], payload["briefs"]):
+        assert site["patches"]["count"] == brief["patches"]["count"]
+        assert site["options"] and len({o["id"] for o in site["options"]}) == len(site["options"])
+        matched = {(o["case_id"], o["grade"]) for g in brief["groups"] for o in g["options"]}
+        for o in site["options"]:
+            assert (o["case_id"], o["grade"]) in matched       # nothing the briefs don't say
+            assert o["case_id"] not in o["name"] + o["does"] + o["next_step"]
+            assert o["next_step"]
+            assert o["source"]["url"] == sources[o["case_id"]]["url"]
+            assert o["source"]["quote"] == sources[o["case_id"]]["quote"]
+            assert 0 < o["patch_count"] <= site["patches"]["count"]
+        assert "**" not in site["summary"] and "](" not in site["summary"]
+        assert site["driver"] in set(cfg["drivers"].values())
+        for o in site["options"]:
+            for field in ("title", "description", "how_it_fits", "limitations"):
+                assert o[field] and not re.search(r"\[\d+\]", o[field]), (o["id"], field)
+                assert not re.search(r"\b[Aa] area\b", o[field]), (o["id"], field)
+
+
+def test_the_dashboard_lists_every_scored_site(scored, tmp_path):
+    payload = pb.run(scored, SAMPLE, tmp_path / "out")
+    dash = json.loads((tmp_path / "out" / "policy-dashboard.json").read_text(encoding="utf-8"))
+    rows = list(csv.DictReader(open(scored)))
+    assert {s["site_id"] for s in dash["all_sites"]} == {r["site_id"] for r in rows}
+    assert sum(s["patches"] for s in dash["all_sites"]) == len(rows)
+    assert {s["site_id"] for s in dash["all_sites"] if s["briefed"]} == {b["site_id"] for b in payload["briefs"]}
+
+
+def test_an_option_shared_by_two_groups_is_listed_once(scored, tmp_path):
+    payload = pb.run(scored, SAMPLE, tmp_path / "out")
+    dash = json.loads((tmp_path / "out" / "policy-dashboard.json").read_text(encoding="utf-8"))
+    kim = next(s for s in dash["sites"] if s["site_name"] == "Kim Bang")   # outside + buffer
+    brief = next(b for b in payload["briefs"] if b["site_name"] == "Kim Bang")
+    per = brief["groups"][0]["options"][0]
+    shared = [o for o in kim["options"] if o["case_id"] == per["case_id"] and o["grade"] == per["grade"]]
+    assert len(shared) == 1
 
 
 def _edit_first_row(scored, tmp_path, **changes):
@@ -448,3 +502,51 @@ def test_a_summary_with_an_unsourced_number_is_dropped(brief):
 def test_a_summary_with_no_citation_is_dropped(brief):
     narrate.add_narratives([brief], call=lambda prompt: "The board should act on this hotspot.")
     assert brief["narrative_rejected"] == ["cites no case"]
+
+
+# --- deep links: the source link jumps to the quoted passage ----------------
+
+def test_an_html_source_links_with_a_highlighted_text_fragment():
+    src = {"url": "https://ex.org/law", "quote": "one kilometre from the boundary"}
+    assert ov.deep_url(src) == "https://ex.org/law#:~:text=one%20kilometre%20from%20the%20boundary"
+
+
+def test_a_dash_in_the_quote_is_encoded_as_a_text_directive_delimiter():
+    src = {"url": "https://ex.org/a", "quote": "buffer-zone rules"}
+    assert "%2D" in ov.deep_url(src) and "-" not in ov.deep_url(src).split("text=")[1]
+
+
+def test_a_pdf_source_links_to_its_page_when_one_is_recorded():
+    src = {"url": "https://ex.org/order.pdf", "quote": "q", "page": 7}
+    assert ov.deep_url(src) == "https://ex.org/order.pdf#page=7"
+
+
+def test_a_pdf_source_without_a_page_keeps_its_bare_url():
+    src = {"url": "https://ex.org/order.PDF", "quote": "q"}
+    assert ov.deep_url(src) == "https://ex.org/order.PDF"
+
+
+def test_a_url_with_a_fragment_or_a_source_without_a_quote_is_left_alone():
+    assert ov.deep_url({"url": "https://ex.org/a#s3", "quote": "q"}) == "https://ex.org/a#s3"
+    assert ov.deep_url({"url": "https://ex.org/a"}) == "https://ex.org/a"
+
+
+def test_every_emitted_source_carries_a_deep_url(scored, tmp_path):
+    briefs = pb.run(scored, SAMPLE, tmp_path)
+    doc = json.loads((tmp_path / "policy-briefs.json").read_text(encoding="utf-8"))
+    for brief in doc["briefs"]:
+        for group in brief["groups"]:
+            for option in group["options"]:
+                for src in option["sources"]:
+                    assert src["deep_url"]
+                    if src["url"].split("?")[0].lower().endswith(".pdf"):
+                        assert "#:~:text=" not in src["deep_url"]
+                    elif src.get("quote"):
+                        assert src["deep_url"].startswith(src["url"] + "#:~:text=")
+
+
+def test_a_non_integer_page_on_a_source_is_refused(bank):
+    case = copy.deepcopy(bank["cases"][0])
+    case["sources"][0]["page"] = "seven"
+    with pytest.raises(ValueError, match="page"):
+        pb.check_sources(case)

@@ -19,7 +19,9 @@ Three steps, all rule-based:
             already in place at this site (its home site) is graded "in place"
             and worded as a check on whether it is working.
   brief     a Markdown brief per site, a plain-English overview built from
-            templates (overview.py), and one JSON file for the dashboard
+            templates (overview.py), the full JSON (policy-briefs.json) and a
+            compact one for the dashboard's Policy step (dashboard.py,
+            policy-dashboard.json)
 
 The scorer's audit file carries the ranking; the hotspot attributes the
 matching reads (protection status, licence status, occupancy) come from the
@@ -39,6 +41,7 @@ from pathlib import Path
 
 import yaml
 
+import dashboard
 import overview as ov
 
 HERE = Path(__file__).resolve().parent
@@ -79,6 +82,9 @@ def check_sources(case):
                 raise ValueError(f"case {cid} source {n} has no {key}")
         if len(src["quote"].split()) > QUOTE_MAX_WORDS:
             raise ValueError(f"case {cid} source {n}: quote is over {QUOTE_MAX_WORDS} words")
+        if "page" in src and (not isinstance(src["page"], int) or src["page"] < 1):
+            raise ValueError(f"case {cid} source {n}: page must be a positive integer "
+                             "(the page of the PDF the quote sits on)")
     if not CITATION.search(case["evidence"]):
         raise ValueError(f"case {cid}: evidence cites no source")
     cited = {int(m) for m in CITATION.findall(cited_text(case))}
@@ -284,8 +290,9 @@ def match(facts, bank, cfg):
             "grade": grade, "grade_label": cfg["grades"][grade],
             "conditions": conditions,
             "matched_on": matched, "assumed": [] if home else assumed,
-            "sources": case["sources"],
-            "reviewed_by_svw": case.get("reviewed_by_svw", False),
+            # Each source also carries deep_url: the url with a jump to the
+            # quoted passage (text fragment, or #page= for a PDF).
+            "sources": [dict(s, deep_url=ov.deep_url(s)) for s in case["sources"]],
             "plain_name": case["plain_name"], "plain_use": case["plain_use"],
             "plain_home_name": case.get("plain_home_name", ""),
             "plain_home_check": case.get("plain_home_check", ""),
@@ -330,8 +337,9 @@ def group_heading(facts, cfg):
 
 
 def source_line(src):
-    """One numbered source: link, where the quote sits, and the quote itself."""
-    link = f"[{src['title']}]({src['url']})"
+    """One numbered source: link, where the quote sits, and the quote itself.
+    The link jumps to the quoted passage where the format allows (ov.deep_url)."""
+    link = f"[{src['title']}]({ov.deep_url(src)})"
     if src["checked"] == "search_excerpt":
         return f"{link} (search excerpt only; source text to be checked)"
     return f"{link}. {src['locator'][0].upper() + src['locator'][1:]}: \u201c{src['quote']}\u201d"
@@ -390,8 +398,7 @@ def render_markdown(brief, not_briefed, provenance, cfg):
                     "fill, not a finding that nothing can be done.", ""]
         for i, o in enumerate(g["options"], 1):
             out += [f"### {i}. {o['name']} [{o['case_id']}]", "",
-                    f"*{o['origin']} | {o['grade_label']}*"
-                    + ("" if o["reviewed_by_svw"] else " | *not yet reviewed by SVW*"), "",
+                    f"*{o['origin']} | {o['grade_label']}*", "",
                     f"**What it is.** {o['description']}", ""]
             if o["grade"] == "in_place":
                 out += [f"**Already in place here.** {o['howItFits']}", "",
@@ -519,6 +526,10 @@ def run(path_scored, path_inputs, path_out, path_bank=HERE / "policy_cases.yaml"
     (out_dir / "overview.md").write_text("\n".join(md), encoding="utf-8")
     (out_dir / "policy-briefs.json").write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    summary = dashboard.dashboard_summary(briefs, not_briefed, scored, provenance,
+                                          payload["caveat"], cfg, site_names, inputs_by_id)
+    (out_dir / "policy-dashboard.json").write_text(
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return payload
 
 

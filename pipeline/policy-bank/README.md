@@ -5,8 +5,8 @@ for each site, lists the policy options a manager could raise at a board meeting
 from a hand-curated bank of cases, each with its sources.
 
 **Screening, not advice.** Each hotspot is a *suspected* land-cover change from
-satellite classification, and the options are matched by fixed rules. Save
-Vietnam's Wildlife reviews every brief before it is used.
+satellite classification, and the options are matched by fixed rules. Verify a
+brief on the ground before acting on it.
 
 ```
 priority-scoring                     policy-bank
@@ -37,10 +37,15 @@ the display names under `site_labels`.
 
 ## Method
 
-**1. Select.** One brief per site, for the `max_briefs` (3) sites whose
-highest-priority patch ranks highest. Everything else is counted by tier and
-action, and every brief states that count, so three briefs are never read as
-the whole picture.
+**1. Select.** One brief per site, for the `max_briefs` (7) sites whose
+highest-priority patch ranks highest — with 7 current DL areas, that is every
+site with at least one scored patch, so the dashboard can show each site its
+own options. A site whose rows are all unscored still gets no brief, and
+whatever falls outside the briefed sites is counted by tier and action, with
+every brief stating that count, so the briefs are never read as more complete
+than they are. The site's triage action (step 4) keeps the framing honest:
+only an `act` site gets an escalation brief, the rest get watch, survey-first
+or for-the-record briefs.
 
 Briefs are per site because the options act on a site or a province (a
 designation, a licence check, a provincial decision), and the real data has
@@ -159,12 +164,25 @@ reviewed):
   source. The terminal prints the same text without links; `--ids` prints the
   hotspot and case id table instead.
 - `briefs/<site_id>.md`: one brief per selected site.
+- `policy-dashboard.json`: a compact copy for the dashboard's Policy step
+  (`dashboard.py`, schema `policy-dashboard/v1`). Per briefed site it holds the
+  headline numbers and the same few options the overview names, each with its
+  grade, one next step, the patches it covers, its main source (whose
+  `locator` and `quote` the Policy step prints as the card's "Where to
+  read" line, and whose `deep_url` the source link opens), and the card
+  fields the Policy step shows (`title`, `description`, `how_it_fits`,
+  `limitations`, with citation markers removed), plus `all_sites` with every scored site's patch count and best tier,
+  so the dashboard can say something for a site that was not briefed. It
+  writes no new text: every string is copied from the briefs. The
+  dashboard reads a committed copy at `web/src/results/policy-dashboard-2025.json`;
+  to update it, copy a new run's file over that one.
 - `policy-briefs.json`: the same content for the dashboard. Each option carries
   `name`, `country`, `description`, `howItFits`, `limitations` and `sources`,
   the fields the policy step's sample bank (`web/src/samples/policyBank.ts`)
   already uses, plus the grade and preconditions. Each source carries
-  `locator`, `quote` and `checked`. The run's overview text is under
-  `overview`, keyed by site.
+  `locator`, `quote`, `checked` and `deep_url` (the url with a jump to the
+  quoted passage — a text fragment, or `#page=` for a PDF). The run's
+  overview text is under `overview`, keyed by site.
 
 `sample/hotspots-scoring-input.csv` is **synthetic**: eight invented hotspots
 on publicly-known site names, shaped like the scorer's input, with no
@@ -173,9 +191,15 @@ coordinates. Its numbers are not findings. To brief the real run instead, point
 
 ## The case bank
 
-`policy_cases.yaml` holds 8 cases: four Vietnamese laws or programmes in force,
-two Vietnamese precedents (Van Long, Kim Bang) and two from elsewhere (Guangxi,
-India). The design target is 30 to 50.
+`policy_cases.yaml` holds 14 cases (the current count and `bank_version`
+live in its header): six Vietnamese laws or
+programmes in force (the Minerals Law ban, the remediation deposit, the
+Forestry Law, PFES, the species' own Group IB listing, and the 2025 national
+programme for prioritized species), four Vietnamese precedents (Van Long,
+Kim Bang, the Cat Ba langur guarding programme, the Trang An trial
+reintroduction) and four from elsewhere (Guangxi, India, the Kendeng permit
+case in Indonesia, the Gunung Kanthan set-aside in Malaysia). The design
+target is 30 to 50.
 
 To add a case, copy an entry and fill every field. The tests check that each
 case has a source, that its switches use known values, that each precondition
@@ -201,15 +225,21 @@ case that is missing it. Rules for curating:
   section otherwise) and a verbatim English `quote` under 15 words. Quotes are
   kept short and the bank holds no full texts, which is why it can sit in a
   public repository; follow the link for the full text.
+- Source links **jump to the quoted passage** where the format allows: for an
+  HTML page the quote becomes a text fragment (`#:~:text=…`), so the browser
+  opens the page with the quoted sentence highlighted; for a PDF the link
+  opens at `page:` when the source carries one, so give every PDF source its
+  `page`. Both fail soft — an unmatched fragment opens the page at the top,
+  and the printed locator still says where to look. After adding or editing
+  a source, click its link in the generated brief once to check the jump
+  lands.
 - List the policy text itself first where an English version exists. The
   overview links the case's name to the first source.
 - Write the limits as carefully as the evidence. A case with mixed or
   unmeasured results belongs in the bank and is labelled as such.
-- Set `reviewed_by_svw: true` only after SVW has signed the entry off.
 
 ## Caveats
 
-- **No case is SVW-reviewed yet.** Every brief says so per option.
 - **Laws are quoted from unofficial English translations.** The Vietnamese
   text is authoritative. The Decree 08/2022 translation predates later
   amendments, so the current wording of Article 37 needs checking; the case's
@@ -217,7 +247,7 @@ case that is missing it. Rules for curating:
 - **No option currently grades as "ready to raise"**: each case has at least
   one precondition still marked unknown. That is the honest state of the bank.
 - **The curator's precondition statuses are provisional** readings from desk
-  research, to be replaced by SVW's and legal partners' judgment.
+  research, to be replaced by legal partners' judgment.
 - **The protected-area layer predates the Kim Bang designation** (November
   2026), so Kim Bang's patches score and match as outside any protected area.
   The Kim Bang brief says so and asks for a check against the new boundary;
@@ -232,6 +262,42 @@ case that is missing it. Rules for curating:
   appears as conditional.
 - **The summary step has not been run against a live endpoint yet**; its
   checks are covered by tests with a stubbed model.
+
+## Maintaining this step
+
+Where each kind of change lives:
+
+| You want to | Touch | Notes |
+| --- | --- | --- |
+| add or edit a policy option | `policy_cases.yaml` | follow the curation rules above; the loader refuses malformed cases |
+| change how many sites are briefed, options per brief, patches listed | `policy_config.yaml` (`max_briefs`, `max_instruments`, `max_precedents`, `top_patches_shown`) | every tunable is in this file, with a comment |
+| map a new `change_class` from the scorer | `policy_config.yaml` → `drivers` | the run stops and names any unmapped class |
+| change a site's display name | `policy_config.yaml` → `site_labels` | |
+| change the wording a triage action leads with | `policy_config.yaml` → action templates | |
+| change selection, grouping, matching or grading logic | `policy_bank.py` | docstrings follow the Method section above, step for step |
+| change the plain-English overview wording | `overview.py` | templates only — never add a clause the run's fields can't fill |
+| change the optional model summary or its checks | `narrate.py` | keep the checks; an unchecked summary must not ship |
+| change the dashboard's compact copy | `dashboard.py` | copies strings from the briefs, writes no new text; the frontend reads the committed copy at `web/src/results/policy-dashboard-2025.json` |
+
+After any change, run the tests — they cover case-bank validity (sources,
+switches, preconditions, citation markers), grading, grouping and the output
+contract on the sample data:
+
+```bash
+python -m pytest pipeline/policy-bank
+```
+
+`policy-briefs.json` is this step's contract with the dashboard: the field
+list in **Run → Output** above is what `web` consumes, so renaming or
+removing a field there needs a matching frontend change. Committed snapshots
+of real runs live in [`results/`](results/README.md) with their code and
+config versions, so a future run can be compared against what was handed
+over.
+
+The upstream fields this step reads (`priority`, `tier`, `action`,
+`g_protected`, `g_unlicensed`, `v_occupancy`, …) are defined in the
+priority-scoring step; their calculation is documented in
+[`../priority-scoring/CALCULATIONS.md`](../priority-scoring/CALCULATIONS.md).
 
 ## Security
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import Sidebar from '../components/Sidebar'
 import PolicyBox from '../components/PolicyBox'
 import { usePins } from '../report/pins'
+import { deepLink } from '../lib/deepLink'
 import type policyResult from '../../../pipeline/policy-bank/results/policy-briefs-2025.json'
 import { useCompare } from '../compare/CompareContext'
 
@@ -82,13 +83,21 @@ export default function PolicyStep() {
             {group.options.map((option) => {
               const id = `policy:${baselineYear}-${currentYear}:${brief.site_id}:${groupIndex}:${option.case_id}`
               const source = option.sources.map((item) => `${item.title} (${item.locator})`).join('; ')
+              // The card links the main source straight to the quoted passage
+              // (deepLink: text fragment on a web page, #page= on a PDF) and
+              // prints its locator + quote as the "Where to read" line.
+              const mainSource = option.sources[0]
               const conditions = option.conditions.map((item) => `${item.text}: ${item.status}`).join('; ')
               const limitations = `${option.grade_label}. ${conditions ? `Check: ${conditions}. ` : ''}${option.limitations}`
               return <div key={id}>
-                <p className="mb-1 text-xs font-semibold text-teal">{option.grade_label} · SVW review pending</p>
+                <p className="mb-1 text-xs font-semibold text-teal">{option.grade_label}</p>
                 <PolicyBox
                   name={option.name} country={option.country} description={option.description}
-                  source={source} howItFits={option.howItFits} limitations={limitations}
+                  source={mainSource ? mainSource.title : source}
+                  sourceUrl={mainSource?.url ? deepLink(mainSource) : undefined}
+                  sourceLocator={mainSource?.locator}
+                  sourceQuote={mainSource?.quote}
+                  howItFits={option.howItFits} limitations={limitations}
                   pinned={isPinned(id)}
                   onTogglePin={() => toggle({
                     id, step: 'policy', label: option.name, detail: option.grade_label,
