@@ -16,8 +16,10 @@ describe('risk dashboard data', () => {
       expect(site.score).toBeGreaterThanOrEqual(0)
       expect(site.score).toBeLessThanOrEqual(1)
       expect(['high', 'med', 'low']).toContain(site.band)
-      expect(site.confidence.score).toBeGreaterThanOrEqual(0)
-      expect(site.confidence.score).toBeLessThanOrEqual(1)
+      // confidence is optional on main's RiskSite type; this dataset always carries it
+      expect(site.confidence).toBeDefined()
+      expect(site.confidence!.score).toBeGreaterThanOrEqual(0)
+      expect(site.confidence!.score).toBeLessThanOrEqual(1)
       expect(site.dimensions.map((d) => d.key)).toEqual([
         'threat',
         'value',

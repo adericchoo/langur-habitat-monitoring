@@ -1,6 +1,5 @@
 import { useId, useState } from 'react'
 import RiskBadge from './RiskBadge'
-import { ACTION_LABEL } from '../results/riskDashboard'
 import type { RiskDimension, RiskSite } from '../types/risk'
 
 interface RiskSiteCardProps {
@@ -10,12 +9,10 @@ interface RiskSiteCardProps {
   onTogglePin: () => void
 }
 
-/** A single habitat-risk site, read through its most urgent area. Collapsed:
- *  name + risk badge + the scorer's 0–100 priority and triage action + pin.
- *  Expanded: a SEPARATE confidence band, the scorer's top contributors ("why it
- *  ranks here"), and one row per TVEG dimension. Confidence is never folded
- *  into the score — a low-confidence, high-score site is flagged "verify
- *  first" and keeps its band. */
+/** A single habitat-risk site. Collapsed: name + risk badge + score + pin.
+ *  Expanded: adds a SEPARATE confidence band and one row per TVEG dimension.
+ *  Confidence is never folded into the score — a low-confidence, high-score site
+ *  is flagged "verify first" and keeps its band. */
 export default function RiskSiteCard({ site, pinned, onTogglePin }: RiskSiteCardProps) {
   const [expanded, setExpanded] = useState(false)
   const panelId = useId()
@@ -41,13 +38,8 @@ export default function RiskSiteCard({ site, pinned, onTogglePin }: RiskSiteCard
             <span className="truncate">{site.name}</span>
           </p>
           <div className="mt-1.5 flex items-center gap-2">
-            <RiskBadge level={site.band} />
-            <span className="text-xs text-secondary">
-              {site.action ? `${ACTION_LABEL[site.action]} · ` : ''}
-              {site.patches !== undefined
-                ? `${site.patches} suspected quarry area${site.patches === 1 ? '' : 's'} found`
-                : `score ${site.score.toFixed(2)}`}
-            </span>
+            <RiskBadge level={site.band} label={site.sample ? undefined : site.band === 'high' ? 'P1 priority' : site.band === 'med' ? 'P2 priority' : 'P3 priority'} />
+            <span className="text-xs text-secondary">score {site.sample ? site.score.toFixed(2) : `${(site.score * 100).toFixed(1)}/100`}</span>
           </div>
         </button>
 
@@ -56,35 +48,33 @@ export default function RiskSiteCard({ site, pinned, onTogglePin }: RiskSiteCard
 
       {expanded ? (
         <div id={panelId} className="mt-4">
-          {site.confidence.verifyFirst ? (
-            <div className="mt-3 rounded-card bg-teal-tint px-3 py-2.5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-navy">
-                Verify first
-              </p>
-              <p className="mt-0.5 text-sm text-secondary">
-                No langur records here since 2015, so the habitat-value read is an assumption.
-                Survey before acting on this score.
-              </p>
-            </div>
-          ) : null}
-          {site.why ? (
-            <div className="mt-4">
-              <p className="text-xs font-semibold uppercase tracking-wide text-teal">
-                Why it ranks here
-              </p>
-              <p className="mt-1 text-sm text-secondary">
-                The strongest signals behind this rank: {site.why}.
-              </p>
-            </div>
-          ) : null}
+          {site.confidence ? <ConfidenceBand confidence={site.confidence} calculated={!site.sample} /> :
+            <div className="rounded-card bg-teal-tint px-3 py-2.5 text-xs text-secondary"><span className="font-semibold uppercase tracking-wide text-navy">Confidence</span><p>Not available from this output · {site.patchCount} suspected patches</p></div>}
           <ul className="mt-4 space-y-4">
             {site.dimensions.map((dim, i) => (
               <DimensionRow key={dim.key} index={i + 1} dim={dim} />
             ))}
           </ul>
-
         </div>
       ) : null}
+    </div>
+  )
+}
+
+/** Separate confidence block (teal-tint). Shows the confidence label + score and,
+ *  when flagged, a "verify first" note — it never changes the risk score/band. */
+function ConfidenceBand({ confidence, calculated }: { confidence: NonNullable<RiskSite['confidence']>; calculated: boolean }) {
+  return (
+    <div className="rounded-card bg-teal-tint px-3 py-2.5">
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span className="text-xs font-semibold uppercase tracking-wide text-navy">Confidence</span>
+        <span className="text-sm font-semibold text-teal">
+          {calculated ? `${(confidence.score * 100).toFixed(1)}% assigned-class model confidence` : `${confidence.label} · ${confidence.score.toFixed(2)}`}
+        </span>
+        {confidence.verifyFirst ? (
+          <span className="text-xs text-secondary">— flagged to verify first, never demoted</span>
+        ) : null}
+      </div>
     </div>
   )
 }
@@ -98,7 +88,8 @@ function signal(score: number): { label: string; cls: string } {
   return { label: 'weak signal', cls: 'bg-map-loss' }
 }
 
-/** One TVEG dimension: a teal numbered label, the signal strength, the sentence. */
+/** One TVEG dimension: a teal numbered label, a coloured signal pill, the
+ *  numeric read and weight, then the sentence. */
 function DimensionRow({ index, dim }: { index: number; dim: RiskDimension }) {
   return (
     <li>
@@ -106,10 +97,15 @@ function DimensionRow({ index, dim }: { index: number; dim: RiskDimension }) {
         <span className="text-xs font-semibold uppercase tracking-wide text-teal">
           {String(index).padStart(2, '0')}&nbsp;&nbsp;{dim.label}
         </span>
-        <span
-          className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-pill px-2 py-0.5 text-[11px] font-semibold text-card ${signal(dim.score).cls}`}
-        >
-          {signal(dim.score).label}
+        <span className="flex shrink-0 items-center gap-2">
+          <span
+            className={`inline-flex items-center whitespace-nowrap rounded-pill px-2 py-0.5 text-[11px] font-semibold text-card ${signal(dim.score).cls}`}
+          >
+            {signal(dim.score).label}
+          </span>
+          <span className="text-xs text-secondary">
+            score {dim.score.toFixed(2)} · w {dim.weight.toFixed(2)}
+          </span>
         </span>
       </div>
       <p className="mt-1 text-sm text-secondary">{dim.sentence}</p>

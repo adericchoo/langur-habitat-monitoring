@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FeatureCollection } from 'geojson'
+import { usePrivateDataAccess } from '../auth/PrivateDataAccess'
 
 /**
  * DEV-ONLY habitat-patch overlay data (Part A output; see corridor-method.md).
@@ -12,13 +13,15 @@ import type { FeatureCollection } from 'geojson'
  * Returns null until loaded (or always, in production / if the file is absent —
  * regenerate it with scratchpad make_patch_geojson.py into web/public/dev/).
  */
-export function useDevPatches(): FeatureCollection | null {
+export function useDevPatches(year: number): FeatureCollection | null {
+  const enabled = usePrivateDataAccess()
   const [data, setData] = useState<FeatureCollection | null>(null)
 
   useEffect(() => {
-    if (!import.meta.env.DEV) return
+    setData(null)
+    if (!enabled) return
     let alive = true
-    fetch('/dev/habitat_patches_2025.geojson')
+    fetch(`/dev/habitat_patches_${year}.geojson`)
       .then((r) => (r.ok ? (r.json() as Promise<FeatureCollection>) : null))
       .then((json) => {
         if (alive && json) setData(json)
@@ -29,7 +32,7 @@ export function useDevPatches(): FeatureCollection | null {
     return () => {
       alive = false
     }
-  }, [])
+  }, [enabled, year])
 
   return data
 }

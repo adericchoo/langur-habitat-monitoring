@@ -1,160 +1,120 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Sidebar from '../components/Sidebar'
 import PolicyBox from '../components/PolicyBox'
 import { usePins } from '../report/pins'
 import { deepLink } from '../lib/deepLink'
-import { GRADE_LABEL, policyDashboard } from '../results/policyDashboard'
-import type { PolicyOption } from '../types/policy'
+import type policyResult from '../../../pipeline/policy-bank/results/policy-briefs-2025.json'
+import { useCompare } from '../compare/CompareContext'
 
-// The policy bank's loss drivers, in the step's original order.
-const DRIVERS = ['mining', 'farming', 'other'] as const
-const DRIVER_LABEL: Record<string, string> = {
-  mining: 'Mining',
-  farming: 'Farming',
-  other: 'Other',
-}
-
-const { sites } = policyDashboard
-
-// Sites arrive ranked by their most urgent area, so position 0 is the site to
-// address first.
-const RANK = ['Most urgent site', '2nd most urgent site', '3rd most urgent site',
-  '4th most urgent site', '5th most urgent site', '6th most urgent site', '7th most urgent site']
-
-/** Priority tiers in plain words: "1 needs action now · 10 to check on the next field visit". */
-const URGENCY: Record<string, [string, string]> = {
-  P1: ['area needs action now', 'areas need action now'],
-  P2: ['to check on the next field visit', 'to check on the next field visit'],
-  P3: ['lower priority', 'lower priority'],
-  unscored: ['not enough data to rank', 'not enough data to rank'],
-}
-
-function urgencyLine(byTier: Record<string, number>): string {
-  return ['P1', 'P2', 'P3', 'unscored']
-    .filter((tier) => byTier[tier])
-    .map((tier) => `${byTier[tier]} ${URGENCY[tier][byTier[tier] === 1 ? 0 : 1]}`)
-    .join(' · ')
-}
-
-/** "Applies to …" leads the fit text when an option covers only some of the
- *  site's areas (e.g. only those inside the reserve). */
-function howItFits(option: PolicyOption, total: number): string {
-  return option.patch_count < total
-    ? `Applies to ${option.applies_to}. ${option.how_it_fits}`
-    : option.how_it_fits
-}
-
-/** The condition(s) to settle before raising it. For a "needs groundwork"
- *  option the listed condition is the one that does NOT hold here, and the
- *  body says so, since the heading alone can't carry that. */
-function nextStep(option: PolicyOption): string {
-  const step = /[.?!]$/.test(option.next_step) ? option.next_step : `${option.next_step}.`
-  const more =
-    option.more_conditions > 0 ? ` (+${option.more_conditions} more in the full brief)` : ''
-  const notMet = option.grade === 'groundwork' ? " That isn't the case here yet." : ''
-  return `${step}${notMet}${more}`
-}
-
-/** Step 04 — Policy matcher. Reads the policy bank's results for the real run
- *  (pipeline/policy-bank → policy-dashboard.json): for each of the sites with
- *  the most urgent suspected areas, the interventions matched to the site's
- *  loss driver, each with what to check before raising it. The classifier
- *  only maps quarrying so far, which the note under the Site menu says; the
- *  farming and other sections appear once a run detects them. */
+/** Pair-specific screening briefs. Only the three briefed sites have option details. */
 export default function PolicyStep() {
-  const [siteId, setSiteId] = useState(sites[0].site_id)
+  const [siteId, setSiteId] = useState('')
   const { isPinned, toggle, count } = usePins()
-
-  const site = sites.find((s) => s.site_id === siteId) ?? sites[0]
-  const areas = site.patch_noun.replace(/patches$/, 'areas')
+  const { baselineYear, currentYear, setBaselineYear, setCurrentYear, availableYears } = useCompare()
+  const [loaded, setLoaded] = useState<typeof policyResult | null>(null)
+  const [pending, setPending] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoaded(null)
+    setPending(true)
+    fetch(`/dev/policy-briefs-${baselineYear}-${currentYear}.json`, { signal: controller.signal })
+      .then((response) => {
+        if (!response.ok) throw new Error('Policy result unavailable')
+        return response.json()
+      })
+      .then((value: typeof policyResult) => {
+        if (!Array.isArray(value.briefs) || !value.provenance || !value.caveat) throw new Error('Invalid policy result')
+        setLoaded(value)
+      })
+      .catch(() => { if (!controller.signal.aborted) setLoaded(null) })
+      .finally(() => { if (!controller.signal.aborted) setPending(false) })
+    return () => controller.abort()
+  }, [baselineYear, currentYear])
+  const brief = loaded?.briefs.find((item) => item.site_id === siteId) ?? loaded?.briefs[0]
 
   return (
     <Sidebar
-      eyebrow={`Northern Vietnam · ${site.site_name}`}
       title="Policy"
-      subtitle={
-        policyDashboard.earliest_change_year
-          ? `Policy options for quarrying detected between ${policyDashboard.earliest_change_year} and ${policyDashboard.run_year}`
-          : `Policy options for quarrying detected up to ${policyDashboard.run_year}`
-      }
+      subtitle={`${baselineYear}–${currentYear} suspected change · policy screening`}
       headerAction={
         <span className="rounded-pill bg-teal-tint px-2.5 py-0.5 text-xs font-semibold text-teal">
           Report · {count} pinned
         </span>
       }
     >
+      <div className="mb-3 flex gap-2">
+        <label className="flex-1 text-xs text-secondary">Baseline
+          <select value={baselineYear} onChange={(event) => setBaselineYear(Number(event.target.value))}
+            className="mt-1 w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink">
+            {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
+          </select>
+        </label>
+        <label className="flex-1 text-xs text-secondary">Current
+          <select value={currentYear} onChange={(event) => setCurrentYear(Number(event.target.value))}
+            className="mt-1 w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink">
+            {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
+          </select>
+        </label>
+      </div>
+      {!loaded || !brief ? (
+        <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
+          {pending ? `Loading policy calculations for ${baselineYear}→${currentYear}…` :
+            `Policy calculations for ${baselineYear}→${currentYear} are unavailable. A hotspot, priority, and policy run is needed for this pair before its options can be added to a report.`}
+        </p>
+      ) : <>
+      <p className="mb-3 text-sm text-secondary">{loaded.caveat}</p>
       <label className="mb-3 block">
-        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">
-          Site
-        </span>
-        <select
-          value={siteId}
-          onChange={(e) => setSiteId(e.target.value)}
-          className="w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink"
-        >
-          {sites.map((s, i) => (
-            <option key={s.site_id} value={s.site_id}>
-              {s.site_name} - {RANK[i]}
-            </option>
-          ))}
+        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">Briefed site</span>
+        <select value={brief.site_id} onChange={(event) => setSiteId(event.target.value)}
+          className="w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink">
+          {loaded.briefs.map((item) => <option key={item.site_id} value={item.site_id}>{item.site_name}</option>)}
         </select>
       </label>
-
-      <p className="mb-4 rounded-card bg-teal-tint px-3 py-2 text-xs text-navy">
-        The policies here address mining only. The satellite analysis behind this page
-        detects quarrying: places where forest or bare rock was dug out for quarries.
-        Farming and other drivers of habitat loss fall outside what it can see.
+      <p className="mb-4 text-sm text-secondary">
+        {brief.patches.count} suspected patches · {brief.patches.area_ha} ha · highest priority {brief.top_priority} ({brief.top_tier}).
+        These are results from the saved {baselineYear}→{currentYear} run; only the highest ranked sites were briefed.
       </p>
-
       <div className="space-y-5">
-        {DRIVERS.map((driver) =>
-          driver === site.driver ? (
-            <section key={driver} className="space-y-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-secondary">
-                {DRIVER_LABEL[driver]} · {site.patches.count} {areas}
-              </h2>
-              <p className="text-xs text-secondary">{urgencyLine(site.patches.by_tier)}</p>
-              {site.options.map((option) => {
-                const id = `policy:${option.id}`
-                return (
-                  <PolicyBox
-                    key={option.id}
-                    name={option.title}
-                    country={option.country}
-                    description={option.description}
-                    source={option.source.title}
-                    sourceUrl={deepLink(option.source)}
-                    sourceLocator={option.source.locator}
-                    sourceQuote={option.source.quote}
-                    howItFits={howItFits(option, site.patches.count)}
-                    status={
-                      // In place: the fit text already says what to check there.
-                      option.grade === 'in_place'
-                        ? undefined
-                        : { label: GRADE_LABEL[option.grade], body: nextStep(option) }
-                    }
-                    limitations={option.limitations}
-                    pinned={isPinned(id)}
-                    onTogglePin={() =>
-                      toggle({
-                        id,
-                        step: 'policy',
-                        label: option.title,
-                        detail: `${site.site_name} · ${option.country}`,
-                      })
-                    }
-                  />
-                )
-              })}
-            </section>
-          ) : null,
-        )}
+        {brief.groups.map((group, groupIndex) => (
+          <section key={groupIndex} className="space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-secondary">
+              {group.patch_count} suspected patches · {group.context.join(' · ')}
+            </h2>
+            {group.options.map((option) => {
+              const id = `policy:${baselineYear}-${currentYear}:${brief.site_id}:${groupIndex}:${option.case_id}`
+              const source = option.sources.map((item) => `${item.title} (${item.locator})`).join('; ')
+              // The card links the main source straight to the quoted passage
+              // (deepLink: text fragment on a web page, #page= on a PDF) and
+              // prints its locator + quote as the "Where to read" line.
+              const mainSource = option.sources[0]
+              const conditions = option.conditions.map((item) => `${item.text}: ${item.status}`).join('; ')
+              const limitations = `${option.grade_label}. ${conditions ? `Check: ${conditions}. ` : ''}${option.limitations}`
+              return <div key={id}>
+                <p className="mb-1 text-xs font-semibold text-teal">{option.grade_label}</p>
+                <PolicyBox
+                  name={option.name} country={option.country} description={option.description}
+                  source={mainSource ? mainSource.title : source}
+                  sourceUrl={mainSource?.url ? deepLink(mainSource) : undefined}
+                  sourceLocator={mainSource?.locator}
+                  sourceQuote={mainSource?.quote}
+                  howItFits={option.howItFits} limitations={limitations}
+                  pinned={isPinned(id)}
+                  onTogglePin={() => toggle({
+                    id, step: 'policy', label: option.name, detail: option.grade_label,
+                    period: { start: baselineYear, end: currentYear }, area: brief.site_name,
+                    source, validation: 'screening', limitations,
+                  })}
+                />
+              </div>
+            })}
+          </section>
+        ))}
       </div>
-
       <p className="mt-4 text-xs text-secondary">
-        Pinned interventions carry into Step 05 · Report. Options are shown for the{' '}
-        {sites.length} sites with the most urgent suspected areas.
+        Source: policy bank {loaded.provenance.bank_version}, config {loaded.provenance.config_version}.
+        Options require partner and legal review before client use.
       </p>
+      </>}
     </Sidebar>
   )
 }
