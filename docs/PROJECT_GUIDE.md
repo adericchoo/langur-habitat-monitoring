@@ -72,8 +72,10 @@ public repository.
   the current run's known limits (two-date recency, placeholder weights) are
   stated in that folder's README and in the outputs themselves.
 - The policy bank (step 5) briefs every site with scored patches from a
-  curated case bank (14 cases as of bank 0.7; design target 30–50). Source
-  links open at the quoted passage.
+  curated case bank (14 cases and growing toward the 30–50 target; the
+  current count and version live in `policy_cases.yaml`). Source links open
+  web pages at the quoted passage, highlighted, and PDFs at a verified page;
+  each card prints where to read (article, page, passage).
 - The dashboard (`web/`) is live against committed results: habitat loss,
   fragmentation, priority areas, policy and report steps read the files in
   `web/src/results/`.

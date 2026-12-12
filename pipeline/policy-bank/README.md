@@ -167,9 +167,11 @@ reviewed):
 - `policy-dashboard.json`: a compact copy for the dashboard's Policy step
   (`dashboard.py`, schema `policy-dashboard/v1`). Per briefed site it holds the
   headline numbers and the same few options the overview names, each with its
-  grade, one next step, the patches it covers, its main source with the
-  quote, and the card fields the Policy step shows (`title`, `description`,
-  `how_it_fits`, `limitations`, with citation markers removed), plus `all_sites` with every scored site's patch count and best tier,
+  grade, one next step, the patches it covers, its main source (whose
+  `locator` and `quote` the Policy step prints as the card's "Where to
+  read" line, and whose `deep_url` the source link opens), and the card
+  fields the Policy step shows (`title`, `description`, `how_it_fits`,
+  `limitations`, with citation markers removed), plus `all_sites` with every scored site's patch count and best tier,
   so the dashboard can say something for a site that was not briefed. It
   writes no new text: every string is copied from the briefs. The
   dashboard reads a committed copy at `web/src/results/policy-dashboard-2025.json`;
@@ -189,7 +191,8 @@ coordinates. Its numbers are not findings. To brief the real run instead, point
 
 ## The case bank
 
-`policy_cases.yaml` holds 14 cases (bank 0.7): six Vietnamese laws or
+`policy_cases.yaml` holds 14 cases (the current count and `bank_version`
+live in its header): six Vietnamese laws or
 programmes in force (the Minerals Law ban, the remediation deposit, the
 Forestry Law, PFES, the species' own Group IB listing, and the 2025 national
 programme for prioritized species), four Vietnamese precedents (Van Long,
