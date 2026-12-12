@@ -3,7 +3,7 @@
   "run_year": "2025",
   "earliest_change_year": "2017",
   "caveat": "Screening output. Each flagged patch is a suspected land-cover change from satellite classification, and the options are matched from a curated case bank by fixed rules. Verify a brief on the ground before acting on it.",
-  "bank_version": "0.9",
+  "bank_version": "0.10",
   "run": {
     "patches": 183,
     "sites": 7,
@@ -78,10 +78,10 @@
           "source": {
             "title": "Decree No. 06/2019/ND-CP on management of endangered, precious and rare species of forest fauna and flora, English translation (WTO-hosted PDF)",
             "url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf",
-            "locator": "Article 4(1)",
+            "locator": "Article 4(1), page 4",
             "quote": "banned from exploitation or use for commercial purpose",
             "checked": "passage",
-            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
+            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf#page=4"
           }
         },
         {
@@ -201,10 +201,10 @@
           "source": {
             "title": "Decree No. 06/2019/ND-CP on management of endangered, precious and rare species of forest fauna and flora, English translation (WTO-hosted PDF)",
             "url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf",
-            "locator": "Article 4(1)",
+            "locator": "Article 4(1), page 4",
             "quote": "banned from exploitation or use for commercial purpose",
             "checked": "passage",
-            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
+            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf#page=4"
           }
         }
       ],
@@ -323,10 +323,10 @@
           "source": {
             "title": "Decree No. 06/2019/ND-CP on management of endangered, precious and rare species of forest fauna and flora, English translation (WTO-hosted PDF)",
             "url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf",
-            "locator": "Article 4(1)",
+            "locator": "Article 4(1), page 4",
             "quote": "banned from exploitation or use for commercial purpose",
             "checked": "passage",
-            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
+            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf#page=4"
           }
         }
       ],
@@ -395,10 +395,10 @@
           "source": {
             "title": "Decree No. 06/2019/ND-CP on management of endangered, precious and rare species of forest fauna and flora, English translation (WTO-hosted PDF)",
             "url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf",
-            "locator": "Article 4(1)",
+            "locator": "Article 4(1), page 4",
             "quote": "banned from exploitation or use for commercial purpose",
             "checked": "passage",
-            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf"
+            "deep_url": "https://www.importlicensing.wto.org/sites/default/files/members/134/Decree%20No.06_2019_ND-CP%20-%20Management%20of%20CITES%20%28ENG%29_22.01.2019.pdf#page=4"
           }
         }
       ],
