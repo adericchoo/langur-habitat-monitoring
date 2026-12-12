@@ -83,43 +83,60 @@ export default function PolicyBox({
         >
           {pinned ? 'Pinned' : <><span className="mr-1 text-teal" aria-hidden="true">●</span>Add</>}
         </button>
-        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-snug text-secondary">
-          {gradeLabel && <span className="shrink-0 rounded-pill border border-brd px-2 py-0.5 text-navy">{gradeLabel}</span>}
+        <div className="col-span-2 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 text-sm leading-snug text-secondary">
+          {gradeLabel && <>
+            <span className="text-[0.68rem] font-semibold uppercase tracking-wide">Precondition status</span>
+            <span className="font-semibold text-navy">{gradeLabel}</span>
+          </>}
+          <span aria-hidden="true">·</span>
           <span>{country}</span>
         </div>
       </header>
 
-      <div className="mt-3 flex min-w-0 items-center gap-1 text-xs leading-snug">
-        <span className="shrink-0 text-secondary">Source:</span>
+      <section className="mt-3 rounded-card bg-offwhite p-2.5" aria-label="Primary source">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1 text-xs leading-snug">
+          <span className="shrink-0 font-semibold text-secondary">Source:</span>
         {firstSource ? <>
           <a href={firstSource.url} target="_blank" rel="noopener noreferrer" title={firstSource.title}
-            className="min-w-0 truncate font-semibold text-navy underline decoration-teal underline-offset-2 hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">
+            className="min-w-0 break-words font-semibold text-navy underline decoration-teal underline-offset-2 hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">
             {firstSource.title}
           </a>
           {sourceList.length > 1 && <span className="shrink-0 text-secondary">+{sourceList.length - 1} more</span>}
         </> : <span className="min-w-0 truncate text-secondary" title={source}>{source}</span>}
-      </div>
+        </div>
+        {sourceList.length > 0 && <details className="mt-2 border-t border-brd pt-2 text-xs text-secondary">
+          <summary className="cursor-pointer font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">Sources</summary>
+          <ul className="mt-2 space-y-2">
+            {sourceList.map((item, index) => <li key={`${item.url}-${index}`} className="break-words leading-relaxed">
+              <a href={item.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline decoration-teal underline-offset-2 hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">
+                {item.title}
+              </a>
+              <span> — {item.locator}</span>
+            </li>)}
+          </ul>
+        </details>}
+      </section>
 
       <section className="mt-3">
         <h4 className="text-sm font-semibold text-navy">Option context</h4>
         <p className="mt-1 text-sm leading-relaxed text-ink">{description}</p>
       </section>
 
-      <section className="mt-3">
+      <section className="mt-4">
         <h4 className="text-sm font-semibold text-navy">How it fits</h4>
         <p className="mt-1 text-sm leading-relaxed text-ink">{howItFits}</p>
       </section>
 
-      <section className="mt-3">
+      <section className="mt-4 border-t border-brd pt-3">
         <h4 className="text-sm font-semibold text-navy">Limitations</h4>
         {assumed.length > 0 && <ul className="mt-1">
-          {assumed.map((item) => <li key={item} className="grid grid-cols-[5.25rem_minmax(0,1fr)] gap-2 border-b border-brd py-2 text-sm leading-snug">
+          {assumed.map((item) => <li key={item} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 border-b border-brd py-2 text-sm leading-snug">
             <span className="text-xs font-semibold text-secondary">Assumed</span>
             <span>{assumptionLabel(item)}</span>
           </li>)}
         </ul>}
         {orderedConditions.length > 0 && <ul className="mt-1">
-          {orderedConditions.map((condition, index) => <li key={`${condition.text}-${index}`} className="grid grid-cols-[5.25rem_minmax(0,1fr)] gap-2 border-b border-brd py-2 text-sm leading-snug">
+          {orderedConditions.map((condition, index) => <li key={`${condition.text}-${index}`} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 border-b border-brd py-2 text-sm leading-snug">
             <span className="text-xs font-semibold text-secondary">{conditionLabel(condition.status)}</span>
             <span>{condition.text}</span>
             {condition.note && <span className="col-start-2 text-secondary">{condition.note}</span>}
@@ -129,17 +146,6 @@ export default function PolicyBox({
         <p className="mt-1 text-sm leading-relaxed text-ink">{limitations}</p>
       </section>
 
-      {sourceList.length > 0 && <details className="mt-3 text-sm text-secondary">
-        <summary className="cursor-pointer font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">Sources</summary>
-        <ul className="mt-2 space-y-2">
-          {sourceList.map((item, index) => <li key={`${item.url}-${index}`} className="break-words leading-relaxed">
-            <a href={item.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline decoration-teal underline-offset-2 hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">
-              {item.title}
-            </a>
-            <span> — {item.locator}</span>
-          </li>)}
-        </ul>
-      </details>}
     </article>
   )
 }
@@ -152,10 +158,11 @@ function conditionOrder(status: string) {
 }
 
 function conditionLabel(status: string) {
-  if (status === 'not_met') return 'Not met'
+  if (status === 'not_met' || status === 'unmet') return 'Unmet'
   if (status === 'unknown') return 'Unknown'
-  if (status === 'partial') return 'Partly met'
+  if (status === 'partial') return 'Partial'
   if (status === 'met') return 'Met'
+  if (status === 'assumed') return 'Assumed'
   return 'Unknown'
 }
 

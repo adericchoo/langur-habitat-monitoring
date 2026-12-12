@@ -2,8 +2,11 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   loadPolicyPair,
   missingRegionBriefMessage,
+  POLICY_GRADE_NOTE,
+  POLICY_SHORT_CAVEAT,
   policyBriefForRegion,
   policySiteIdForRegion,
+  suspectedPatchCountLabel,
 } from './PolicyStep'
 
 const regionMappings = [
@@ -33,6 +36,17 @@ describe('PolicyStep region and pair handling', () => {
     expect(missingRegionBriefMessage('Pu Luong Karst', 2017, 2025)).toBe(
       'No scored hotspot was available for Pu Luong Karst in this comparison (2017→2025); this does not mean zero risk.',
     )
+  })
+
+  it('keeps suspected in patch totals and summary labels', () => {
+    expect(suspectedPatchCountLabel(1)).toBe('1 suspected patch')
+    expect(suspectedPatchCountLabel(4)).toBe('4 suspected patches')
+  })
+
+  it('keeps the short SVW caveat visible and explains what grades mean', () => {
+    expect(POLICY_SHORT_CAVEAT).toContain('SVW reviews every brief before use.')
+    expect(POLICY_GRADE_NOTE).toContain('status of prerequisites')
+    expect(POLICY_GRADE_NOTE).toContain('not probabilities')
   })
 
   it('returns the unavailable result when the pair request fails', async () => {

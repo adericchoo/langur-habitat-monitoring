@@ -30,12 +30,26 @@ describe('PolicyBox citations and review caveat', () => {
       gradeLabel: 'Conditions to confirm first',
       howItFits: 'Conditional fit',
       limitations: 'Limitations',
+      conditions: [
+        { text: 'First requirement', status: 'met' },
+        { text: 'Second requirement', status: 'partial' },
+        { text: 'Third requirement', status: 'unknown' },
+        { text: 'Fourth requirement', status: 'not_met' },
+      ],
     }))
 
     expect(markup).toContain('Primary policy source')
     expect(markup).toContain('href="https://example.test/primary"')
     expect(markup).toContain('+1 more')
     expect(markup).toContain('href="https://example.test/additional"')
+    expect(markup).toContain('Precondition status')
+    expect(markup).toContain('Conditions to confirm first')
+    expect(markup).toContain('>Met</span>')
+    expect(markup).toContain('>Partial</span>')
+    expect(markup).toContain('>Unknown</span>')
+    expect(markup).toContain('>Unmet</span>')
+    expect(markup).not.toContain('bg-map-loss')
+    expect(markup).not.toContain('bg-map-habitat')
     expect(markup).not.toContain('SVW review pending')
   })
 

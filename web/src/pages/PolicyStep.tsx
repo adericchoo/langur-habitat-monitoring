@@ -19,6 +19,13 @@ export const policySiteIds: Record<string, string> = {
 type PolicyPair = typeof policyResult
 type PolicyRegion = { id: string; name: string; kind: string } | null
 
+export const POLICY_SHORT_CAVEAT = 'Screening output: suspected land-cover changes matched to a curated case bank by fixed rules. SVW reviews every brief before use.'
+export const POLICY_GRADE_NOTE = 'Grades describe the status of prerequisites in the saved screening run; they are not probabilities, effectiveness ratings, or approvals.'
+
+export function suspectedPatchCountLabel(count: number) {
+  return `${count} suspected ${count === 1 ? 'patch' : 'patches'}`
+}
+
 export function policySiteIdForRegion(region: PolicyRegion): string | undefined {
   return region?.kind === 'predefined' ? policySiteIds[region.id] : undefined
 }
@@ -169,20 +176,28 @@ export default function PolicyStep() {
                 : missingRegionBriefMessage(activeRegion?.name ?? 'the selected region', baselineYear, currentYear)}
         </p>
       ) : <>
-      <div className="mb-3">
-        <h2 className="min-w-0 break-words text-lg font-bold leading-tight text-navy">{brief.site_name}</h2>
-      </div>
-      <div className="mb-3 grid grid-cols-3 items-stretch gap-2" role="group" aria-label="Saved site summary">
-        <SummaryTile label="Suspected patches" value={String(brief.patches.count)} />
-        <SummaryTile label="Area" value={`${brief.patches.area_ha} ha`} />
-        <SummaryTile label="Highest priority" value={`${brief.top_priority} · ${brief.top_tier}`} />
-      </div>
-      <section className="mb-4 rounded-card border border-brd bg-card p-3 text-sm text-secondary">
-        <p className="leading-snug">Screening output: suspected land-cover changes matched to a curated case bank by fixed rules. SVW reviews every brief before use.</p>
+      <section className="mb-4 rounded-card border border-brd bg-card p-3" aria-label="Selected region summary">
+        <p className="text-[0.68rem] font-semibold uppercase tracking-wide text-teal">Selected region</p>
+        <h2 className="mt-1 break-words text-lg font-bold leading-tight text-navy">{brief.site_name}</h2>
+        <div
+          className="mt-3 grid items-stretch gap-2"
+          style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr))' }}
+          role="group"
+          aria-label="Saved site summary"
+        >
+          <SummaryTile label="Suspected patches" value={String(brief.patches.count)} />
+          <SummaryTile label="Suspected area" value={`${brief.patches.area_ha} ha`} />
+          <SummaryTile label="Highest priority" value={`${brief.top_priority} · ${brief.top_tier}`} />
+        </div>
+      </section>
+      <section className="mb-4 rounded-card border border-brd bg-teal-tint p-3 text-sm text-secondary" aria-label="Screening caveat">
+        <p className="font-semibold text-navy">Screening note</p>
+        <p className="mt-1 leading-snug">{POLICY_SHORT_CAVEAT}</p>
         <details className="mt-2 border-t border-brd pt-2">
           <summary className="cursor-pointer font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">How to read this</summary>
           <p className="mt-2 leading-relaxed">Suspected changes between land-cover maps, not policy dates.</p>
           <p className="mt-2 leading-relaxed">{loaded.caveat}</p>
+          <p className="mt-2 leading-relaxed">{POLICY_GRADE_NOTE}</p>
           <p className="mt-2 font-semibold text-navy">Transferability grades</p>
           <ul className="mt-1 list-disc space-y-1 pl-5">
             <li>Ready to raise: all of it is met.</li>
@@ -192,21 +207,18 @@ export default function PolicyStep() {
           </ul>
         </details>
       </section>
-      <div className="space-y-5">
+      <div className="space-y-4">
         {brief.groups.map((group, groupIndex) => (
-          <section key={groupIndex} className="space-y-3">
-            <div>
-              <h2 className="text-xs font-semibold text-secondary">Matched context · {group.patch_count} patches</h2>
-              <div className="mt-2 divide-y divide-brd">
-                <div className="grid grid-cols-2 gap-x-3 py-2">
-                  <ContextValue label="Loss driver" value={contextValue(group.context, 'Loss driver')} />
-                  <ContextValue label="Protection status" value={contextValue(group.context, 'Protection status')} />
-                </div>
-                <div className="grid grid-cols-2 gap-x-3 py-2">
-                  <ContextValue label="Langur evidence" value={contextValue(group.context, 'Langur evidence')} />
-                  <ContextValue label="Quarry licence status" value={contextValue(group.context, 'Licence status')} />
-                </div>
-              </div>
+          <section key={groupIndex} className="space-y-3 rounded-card border border-brd bg-card p-3">
+            <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <h2 className="text-sm font-bold text-navy">Matched context</h2>
+              <span className="text-xs font-medium text-secondary">{suspectedPatchCountLabel(group.patch_count)}</span>
+            </header>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-brd py-3">
+              <ContextValue label="Loss driver" value={contextValue(group.context, 'Loss driver')} />
+              <ContextValue label="Protection status" value={contextValue(group.context, 'Protection status')} />
+              <ContextValue label="Langur evidence" value={contextValue(group.context, 'Langur evidence')} />
+              <ContextValue label="Quarry licence status" value={contextValue(group.context, 'Licence status')} />
             </div>
             {group.options.map((option) => {
               const id = `policy:${baselineYear}-${currentYear}:${brief.site_id}:${groupIndex}:${option.case_id}`
