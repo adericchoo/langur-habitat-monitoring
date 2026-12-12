@@ -3,7 +3,7 @@
   "run_year": "2025",
   "earliest_change_year": "2017",
   "caveat": "Screening output. Each flagged patch is a suspected land-cover change from satellite classification, and the options are matched from a curated case bank by fixed rules. Verify a brief on the ground before acting on it.",
-  "bank_version": "0.8",
+  "bank_version": "0.9",
   "run": {
     "patches": 183,
     "sites": 7,

@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "bank_version": "0.8",
-    "bank_hash": "sha256:483075e9",
+    "bank_version": "0.9",
+    "bank_hash": "sha256:5d97608d",
     "config_version": "0.6-provisional",
     "config_hash": "sha256:5bf7af8a"
   },
@@ -243,9 +243,10 @@
                   "title": "Petition regarding the establishment and protection of the Kim Bang SCHA (PanNature et al., 2025, English translation, PDF)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "legal status paragraph, page 1",
+                  "page": 1,
                   "quote": "afforded the highest level of protection under Government Decrees No. 06/2019/ND-CP",
                   "checked": "passage",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=1"
                 },
                 {
                   "title": "National Biodiversity Conservation Agency: Endangered, precious and rare forest plants and animals (Group I list under Decree 84/2021/ND-CP)",
@@ -316,10 +317,11 @@
                 {
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
-                  "locator": "recommendation (1)",
+                  "locator": "recommendation (1), page 2",
+                  "page": 2,
                   "quote": "Urgently establish the Kim Bang Species and Habitat Conservation Area",
                   "checked": "full_text",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=2"
                 },
                 {
                   "title": "The Star: Petition submitted to set up conservation area for rare langur species in Ninh Binh (2 Aug 2025)",
@@ -598,10 +600,11 @@
                 {
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
-                  "locator": "recommendation (1)",
+                  "locator": "recommendation (1), page 2",
+                  "page": 2,
                   "quote": "Urgently establish the Kim Bang Species and Habitat Conservation Area",
                   "checked": "full_text",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=2"
                 },
                 {
                   "title": "The Star: Petition submitted to set up conservation area for rare langur species in Ninh Binh (2 Aug 2025)",
@@ -713,9 +716,10 @@
                   "title": "Petition regarding the establishment and protection of the Kim Bang SCHA (PanNature et al., 2025, English translation, PDF)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "legal status paragraph, page 1",
+                  "page": 1,
                   "quote": "afforded the highest level of protection under Government Decrees No. 06/2019/ND-CP",
                   "checked": "passage",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=1"
                 },
                 {
                   "title": "National Biodiversity Conservation Agency: Endangered, precious and rare forest plants and animals (Group I list under Decree 84/2021/ND-CP)",
@@ -1060,9 +1064,10 @@
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "page 1",
+                  "page": 1,
                   "quote": "only four rangers currently work at the station",
                   "checked": "full_text",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=1"
                 }
               ],
               "plain_name": "the Forestry Law's limits on clearing natural forest",
@@ -1336,9 +1341,10 @@
                   "title": "Petition regarding the establishment and protection of the Kim Bang SCHA (PanNature et al., 2025, English translation, PDF)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "legal status paragraph, page 1",
+                  "page": 1,
                   "quote": "afforded the highest level of protection under Government Decrees No. 06/2019/ND-CP",
                   "checked": "passage",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=1"
                 },
                 {
                   "title": "National Biodiversity Conservation Agency: Endangered, precious and rare forest plants and animals (Group I list under Decree 84/2021/ND-CP)",
@@ -1409,10 +1415,11 @@
                 {
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
-                  "locator": "recommendation (1)",
+                  "locator": "recommendation (1), page 2",
+                  "page": 2,
                   "quote": "Urgently establish the Kim Bang Species and Habitat Conservation Area",
                   "checked": "full_text",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=2"
                 },
                 {
                   "title": "The Star: Petition submitted to set up conservation area for rare langur species in Ninh Binh (2 Aug 2025)",
@@ -1619,9 +1626,10 @@
                   "title": "Petition regarding the establishment and protection of the Kim Bang SCHA (PanNature et al., 2025, English translation, PDF)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "legal status paragraph, page 1",
+                  "page": 1,
                   "quote": "afforded the highest level of protection under Government Decrees No. 06/2019/ND-CP",
                   "checked": "passage",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=1"
                 },
                 {
                   "title": "National Biodiversity Conservation Agency: Endangered, precious and rare forest plants and animals (Group I list under Decree 84/2021/ND-CP)",
@@ -1692,10 +1700,11 @@
                 {
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
-                  "locator": "recommendation (1)",
+                  "locator": "recommendation (1), page 2",
+                  "page": 2,
                   "quote": "Urgently establish the Kim Bang Species and Habitat Conservation Area",
                   "checked": "full_text",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=2"
                 },
                 {
                   "title": "The Star: Petition submitted to set up conservation area for rare langur species in Ninh Binh (2 Aug 2025)",
@@ -2038,9 +2047,10 @@
                   "title": "Petition regarding the establishment and protection of the Kim Bang SCHA (PanNature et al., 2025, English translation, PDF)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "legal status paragraph, page 1",
+                  "page": 1,
                   "quote": "afforded the highest level of protection under Government Decrees No. 06/2019/ND-CP",
                   "checked": "passage",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=1"
                 },
                 {
                   "title": "National Biodiversity Conservation Agency: Endangered, precious and rare forest plants and animals (Group I list under Decree 84/2021/ND-CP)",
@@ -2111,10 +2121,11 @@
                 {
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
-                  "locator": "recommendation (1)",
+                  "locator": "recommendation (1), page 2",
+                  "page": 2,
                   "quote": "Urgently establish the Kim Bang Species and Habitat Conservation Area",
                   "checked": "full_text",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=2"
                 },
                 {
                   "title": "The Star: Petition submitted to set up conservation area for rare langur species in Ninh Binh (2 Aug 2025)",
@@ -2361,9 +2372,10 @@
                   "title": "Petition regarding the establishment and protection of the Kim Bang SCHA (PanNature et al., 2025, English translation, PDF)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "legal status paragraph, page 1",
+                  "page": 1,
                   "quote": "afforded the highest level of protection under Government Decrees No. 06/2019/ND-CP",
                   "checked": "passage",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=1"
                 },
                 {
                   "title": "National Biodiversity Conservation Agency: Endangered, precious and rare forest plants and animals (Group I list under Decree 84/2021/ND-CP)",
@@ -2434,10 +2446,11 @@
                 {
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
-                  "locator": "recommendation (1)",
+                  "locator": "recommendation (1), page 2",
+                  "page": 2,
                   "quote": "Urgently establish the Kim Bang Species and Habitat Conservation Area",
                   "checked": "full_text",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=2"
                 },
                 {
                   "title": "The Star: Petition submitted to set up conservation area for rare langur species in Ninh Binh (2 Aug 2025)",
@@ -2849,10 +2862,11 @@
                 {
                   "title": "Supreme Court of India: In re T.N. Godavarman Thirumulpad v. Union of India, order of 28 April 2023 (PDF via LiveLaw; the Court's own site, main.sci.gov.in, is often unreachable from outside India)",
                   "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
-                  "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
+                  "locator": "page 2 of the order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
+                  "page": 2,
                   "quote": "within an area of one kilometre from the boundary of such National Park",
                   "checked": "passage",
-                  "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
+                  "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf#page=2"
                 },
                 {
                   "title": "Down To Earth: Supreme Court modifies order on construction ban within one kilometre of protected areas (26 Apr 2023)",
@@ -3171,9 +3185,10 @@
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "page 1",
+                  "page": 1,
                   "quote": "only four rangers currently work at the station",
                   "checked": "full_text",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=1"
                 }
               ],
               "plain_name": "the Forestry Law's limits on clearing natural forest",
@@ -3495,10 +3510,11 @@
                 {
                   "title": "Supreme Court of India: In re T.N. Godavarman Thirumulpad v. Union of India, order of 28 April 2023 (PDF via LiveLaw; the Court's own site, main.sci.gov.in, is often unreachable from outside India)",
                   "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
-                  "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
+                  "locator": "page 2 of the order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
+                  "page": 2,
                   "quote": "within an area of one kilometre from the boundary of such National Park",
                   "checked": "passage",
-                  "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
+                  "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf#page=2"
                 },
                 {
                   "title": "Down To Earth: Supreme Court modifies order on construction ban within one kilometre of protected areas (26 Apr 2023)",
@@ -3829,10 +3845,11 @@
                 {
                   "title": "Supreme Court of India: In re T.N. Godavarman Thirumulpad v. Union of India, order of 28 April 2023 (PDF via LiveLaw; the Court's own site, main.sci.gov.in, is often unreachable from outside India)",
                   "url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf",
-                  "locator": "order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
+                  "locator": "page 2 of the order of 28 April 2023, quoting paragraph 65 of the judgment of 26 April 2023",
+                  "page": 2,
                   "quote": "within an area of one kilometre from the boundary of such National Park",
                   "checked": "passage",
-                  "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf"
+                  "deep_url": "https://www.livelaw.in/pdf_upload/392-in-re-t-n-godavarman-thirumulpad-v-union-of-india-28-apr-2023-471708.pdf#page=2"
                 },
                 {
                   "title": "Down To Earth: Supreme Court modifies order on construction ban within one kilometre of protected areas (26 Apr 2023)",
@@ -4019,9 +4036,10 @@
                   "title": "CCD, CEGORN, PanNature, GreenViet and WildAct: Petition on the Kim Bang Species and Habitat Conservation Area for the Delacour's Langur, English translation (1 Aug 2025)",
                   "url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf",
                   "locator": "page 1",
+                  "page": 1,
                   "quote": "only four rangers currently work at the station",
                   "checked": "full_text",
-                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf"
+                  "deep_url": "https://www.nature.org.vn/en/wp-content/uploads/2025/08/Petition-Letter-RE-Kim-Bang-SCHA-2025-EN-Translation.pdf#page=1"
                 }
               ],
               "plain_name": "the Forestry Law's limits on clearing natural forest",
