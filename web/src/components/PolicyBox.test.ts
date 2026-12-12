@@ -1,0 +1,45 @@
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import PolicyBox, { resolvePolicySources, type PolicyCitation } from './PolicyBox'
+
+const primary: PolicyCitation = {
+  title: 'Primary policy source',
+  url: 'https://example.test/primary',
+  locator: 'Article 1',
+  quote: 'Primary quote',
+  checked: '2026-12-01',
+}
+
+const additional: PolicyCitation = {
+  title: 'Additional source',
+  url: 'https://example.test/additional',
+  locator: 'Section 2',
+  quote: 'Additional quote',
+  checked: '2026-12-01',
+}
+
+describe('PolicyBox citations and review caveat', () => {
+  it('uses the first source as the main citation and links the remaining sources', () => {
+    const markup = renderToStaticMarkup(createElement(PolicyBox, {
+      name: 'Example option',
+      country: 'Vietnam',
+      description: 'Description',
+      source: 'Primary policy source (Article 1); Additional source (Section 2)',
+      sources: [primary, additional],
+      gradeLabel: 'Conditions to confirm first',
+      howItFits: 'Conditional fit',
+      limitations: 'Limitations',
+    }))
+
+    expect(markup).toContain('Primary policy source')
+    expect(markup).toContain('href="https://example.test/primary"')
+    expect(markup).toContain('+1 more')
+    expect(markup).toContain('href="https://example.test/additional"')
+    expect(markup).not.toContain('SVW review pending')
+  })
+
+  it('falls back to the legacy single-source record when sources[] is absent', () => {
+    expect(resolvePolicySources(undefined, primary)).toEqual([primary])
+  })
+})

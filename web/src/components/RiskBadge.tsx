@@ -10,13 +10,13 @@ const RISK: Record<RiskLevel, { label: string; cls: string }> = {
 }
 
 /** Small pill showing a screening risk class (High/Med/Low). */
-export default function RiskBadge({ level }: { level: RiskLevel }) {
+export default function RiskBadge({ level, label: override }: { level: RiskLevel; label?: string }) {
   const { label, cls } = RISK[level]
   return (
     <span
       className={`inline-flex items-center rounded-pill px-2.5 py-0.5 text-xs font-semibold text-card ${cls}`}
     >
-      {label} risk
+      {override ?? `${label} risk`}
     </span>
   )
 }

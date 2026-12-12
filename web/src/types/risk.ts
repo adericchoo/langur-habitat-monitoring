@@ -1,11 +1,7 @@
 // Step 03 — Habitat risk VIEW types.
 //
-// These are richer than the CSV summary contract (SummaryMetric/MetricSite in
-// contract.ts): composite habitat risk does NOT exist upstream yet (see pipeline
-// HANDOFF), so the whole Step-03 model is sample/mock, shaped for the UI the
-// Figma risk card describes. When the pipeline emits real per-region risk, the
-// B4 loader maps it into these types. Screening-grade — a 0–1 likelihood, never
-// a confirmed threat (SECURITY.md).
+// The panel now receives calculated hotspot priority by site and year pair.
+// This is a triage proxy, not a site-wide risk probability.
 
 import type { RiskLevel } from './contract'
 
@@ -31,7 +27,7 @@ export interface RiskDimension {
 export interface ConfidenceInfo {
   /** 0–1 confidence score. */
   score: number
-  label: 'High' | 'Moderate' | 'Low'
+  label?: 'High' | 'Moderate' | 'Low'
   /** When true, show a "verify first" tag; does NOT lower the risk score. */
   verifyFirst: boolean
 }
@@ -40,12 +36,16 @@ export interface ConfidenceInfo {
 export interface RiskSite {
   id: string
   name: string
-  /** Sample/mock, not a real measurement — drives the "(sample)" affordances. */
+  /** True only for legacy sample cards; calculated site summaries set false. */
   sample: boolean
-  /** 0–1 composite (geometric mean of the four dimension reads). */
+  /** 0–1 display scale; calculated priority is divided by 100. */
   score: number
   band: RiskBand
-  confidence: ConfidenceInfo
+  confidence?: ConfidenceInfo
+  period?: { start: number; end: number }
+  patchCount?: number
+  source?: string
+  limitations?: string
   /** Initial pinned flag; the live pinned state comes from the shared pin store. */
   pinned: boolean
   /** The four TVEG dimensions, in display order (threat → value → exposure → governance). */

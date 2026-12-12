@@ -60,6 +60,14 @@
 .report-finding p { margin: 4px 0 0; color: var(--color-secondary); font-size: 11px; }
 .report-section ul { margin: 8px 0; padding-left: 19px; }
 .report-section li { margin: 3px 0; }
+.report-method-intro { max-width: 850px; color: var(--color-secondary); }
+.report-subheading { margin: 16px 0 7px; color: var(--color-navy); font-size: 12px; }
+.report-source-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 22px; padding: 0 !important; list-style: none; }
+.report-source-list li { padding: 7px 9px; border-left: 2px solid var(--color-teal); background: var(--color-bg-offwhite); overflow-wrap: anywhere; }
+.report-limit-list { display: grid; gap: 7px; }
+.report-limit-card { display: grid; grid-template-columns: 29px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; background: var(--color-bg-offwhite); break-inside: avoid; }
+.report-limit-number { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--color-teal-tint); color: var(--color-teal); font-size: 9px; font-weight: 700; }
+.report-limit-card p { margin: 1px 0 0; color: var(--color-secondary); font-size: 10px; line-height: 1.55; overflow-wrap: anywhere; }
 .report-screening-note { margin-top: 26px; padding: 13px 15px; border: 1px solid var(--color-teal); background: var(--color-teal-tint); break-inside: avoid; }
 .report-screening-note strong { font-size: 11px; }
 .report-screening-note p { margin: 5px 0 0; font-size: 11px; }
@@ -68,6 +76,7 @@
   .report-paper { padding: 24px 18px; }
   .report-glance-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .report-finding-head { flex-direction: column; gap: 2px; }
+  .report-source-list { grid-template-columns: 1fr; }
 }
 @page { size: A4; margin: 14mm; }
 @media print {

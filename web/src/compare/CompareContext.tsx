@@ -18,7 +18,7 @@ interface CompareStore {
    *  collapses to the same year. */
   setBaselineYear: (year: number) => void
   setCurrentYear: (year: number) => void
-  /** Years present in the data (ascending) — the only selectable options. */
+  /** Years with imagery and classification (ascending). Metrics may still be pending. */
   availableYears: number[]
 }
 

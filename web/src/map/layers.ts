@@ -114,10 +114,10 @@ export const corridorLineFor = (
   }
 }
 
-// ===== Driver layers — hatched fills; OPACITY/HATCH = confidence =============
-// `auto` (unverified) → hatched (fill-pattern) + translucent. `verified` → solid +
-// opaque. Verify state ships later, so callers pass 'auto' today; the branch is
-// structured now so wiring verification is a one-line change at the call site.
+// ===== Driver layers — agriculture solid, quarry hatched =====================
+// Agriculture is a translucent solid zone so the mapped footprint reads
+// continuously. Quarries remain hatched while unverified; verified features use
+// a stronger solid fill for either class.
 export const driverFill = (
   kind: DriverKind,
   {
@@ -125,9 +125,8 @@ export const driverFill = (
     opacity,
   }: {
     confidence?: DriverConfidence
-    /** Overrides the hatched fill-opacity — a constant or a MapLibre expression, so
-     *  callers can drive opacity per feature from auto-confidence. Ignored once a
-     *  feature is `verified` (then the fill is solid + opaque). */
+    /** Overrides fill opacity — a constant or MapLibre expression, so callers can
+     *  drive opacity per feature from auto-confidence. */
     opacity?: number | unknown[]
   } = {},
 ): LayerProps => {
@@ -135,9 +134,10 @@ export const driverFill = (
   return {
     id: `driver-${kind}-fill`,
     type: 'fill',
-    paint:
-      confidence === 'verified'
-        ? { 'fill-color': DRIVER_COLOR[kind], 'fill-opacity': Math.min(1, base + 0.3) }
+    paint: confidence === 'verified'
+      ? { 'fill-color': DRIVER_COLOR[kind], 'fill-opacity': Math.min(1, base + 0.3) }
+      : kind === 'agriculture'
+        ? { 'fill-color': DRIVER_COLOR[kind], 'fill-opacity': (opacity ?? base) as number }
         : { 'fill-pattern': DRIVER_HATCH_ID[kind], 'fill-opacity': (opacity ?? base) as number },
   }
 }

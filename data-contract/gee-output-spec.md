@@ -76,7 +76,11 @@ legend key on a single property; emit that property with exactly these values:
 A `label` string property on each feature is used for captions; keep it
 public-safe (no precise place names that imply exact locations).
 
-### Driver blobs — `/data/drivers.json` (Step 01 · Habitat loss)
+### Driver blobs — per-year GeoJSON (`/data/drivers/drivers_YYYY.geojson`, Step 01 · Habitat loss)
+
+The older single-file `web/public/data/drivers.json` export is not used by the
+current UI; it is retained under `not in use/` for reference. The current UI
+loads one year-specific FeatureCollection per selected year.
 
 The spatial version of the "loss by driver" sidebar. The pipeline groups driver
 pixels into blobs, attributes each to a region, and scores an auto-confidence

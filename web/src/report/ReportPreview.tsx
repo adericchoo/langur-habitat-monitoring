@@ -120,18 +120,31 @@ export default function ReportPreview({ report, onClose }: {
           <section className="report-section" aria-labelledby="report-sources">
             <p className="report-kicker">DOCUMENTATION</p>
             <h3 id="report-sources">Methods and data sources</h3>
-            <p>This preview records the sources supplied with the selected findings. A full method description and dataset acknowledgements must be added before publication.</p>
-            <ul>{report.sources.map((source) => <li key={source}>{source}</li>)}</ul>
-            <h4>Known limitations</h4>
-            <ul>{report.limitations.map((limit) => <li key={limit}>{limit}</li>)}</ul>
+            <p className="report-method-intro">This preview records the sources supplied with the selected findings. A full method description and dataset acknowledgements must be added before publication.</p>
+            <h4 className="report-subheading">Data sources</h4>
+            <ul className="report-source-list">{report.sources.map((source) => <li key={source}>{source}</li>)}</ul>
+            <h4 className="report-subheading">Known limitations</h4>
+            <div className="report-limit-list">{report.limitations.map((limit, index) => (
+              <div className="report-limit-card" key={`${index}-${limit}`}>
+                <span className="report-limit-number">{String(index + 1).padStart(2, '0')}</span>
+                <p>{limit}</p>
+              </div>
+            ))}</div>
           </section>
 
-          {report.sections.some((section) => section.step === 'habitat-risk') && (
+          {report.sections.some((section) => ['habitat-risk', 'fragmentation', 'policy'].includes(section.step)) && (
             <section className="report-section" aria-labelledby="report-risk-method">
               <p className="report-kicker">APPENDIX A · CALCULATION METHOD</p>
-              <h3 id="report-risk-method">Risk calculation</h3>
-              <p><b>Current report scores are samples.</b> They are not calculated by the formula below. Risk bands and confidence are samples too.</p>
-              <p><b>Planned hotspot priority method:</b> Convert each indicator to 0–1, then average available indicators within each group:</p>
+              <h3 id="report-risk-method">How these figures were calculated</h3>
+              {report.sections.some((section) => section.step === 'fragmentation') && <>
+                <h4>Fragmentation</h4>
+                <p>Each metric is a single-year snapshot from that year’s 10 m classified raster. When two years are selected, the reported difference is the later snapshot minus the earlier one; it is not an independently validated trend. Habitat is class 2 (modelled karst forest). The script removes one-pixel noise, labels 8-connected patches, and keeps patches with at least one core pixel after 100 m inward erosion. The landscape denominator excludes nodata.</p>
+                <p><b>Metrics:</b> patch count is the number of retained patches; effective mesh size is Σ(patch area²) / landscape area; largest patch index is 100 × largest patch area / landscape area; edge density is internal habitat/non-habitat border length / landscape area; core area is raw habitat after 100 m erosion. Source: fragmentation_metrics.py. These metrics are unverified screening estimates, not measured animal movement.</p>
+              </>}
+              {report.sections.some((section) => section.step === 'habitat-risk') && <>
+              <h4>Hotspot priority shown in Habitat risk</h4>
+              <p>The displayed site figure is the highest scored suspected-change patch for the chosen year pair. It is a triage priority (0–100), not a site-wide risk probability or model accuracy. Sites with no scored patch are omitted.</p>
+              <p>For each patch, raw indicators are transformed to 0–1 using the fixed functions and anchors in priority_config.yaml. Available indicators are averaged within each dimension. A dimension is unscored if fewer than half its indicators are present. The four dimensions and provisional weights are:</p>
               <ul>
                 <li>Threat activity (T): 30%</li>
                 <li>Habitat value at risk (V): 30%</li>
@@ -139,8 +152,13 @@ export default function ReportPreview({ report, onClose }: {
                 <li>Governance leverage (G): 15%</li>
               </ul>
               <p className="report-formula">Priority = 100 × max(T, 0.05)<sup>0.30</sup> × max(V, 0.05)<sup>0.30</sup> × max(E, 0.05)<sup>0.25</sup> × max(G, 0.05)<sup>0.15</sup></p>
-              <p><b>Priority bands:</b> P1 ≥ 60 · P2 40–59.9 · P3 &lt; 40. If less than half a group’s indicators are available, the patch is unscored.</p>
-              <p><b>Note:</b> Weights are provisional. Confidence is checked before scoring, not multiplied into the score. Source: priority_config.yaml v0.6 and score_priority.py.</p>
+              <p><b>Priority bands:</b> P1 ≥ 60 · P2 40–59.9 · P3 &lt; 40. Historical unsurveyed occupancy sets a 0.45 floor on the habitat-value dimension. Weights and value-function anchors are provisional. The card's confidence is the mean assigned-class `conf` band across valid non-karst pixels in the selected region from the current-year raster; class 2 (karst forest) pixels are excluded. Karst not included due to lack of accurate ground truth. The confidence value is separate from priority and is not independently validated accuracy. Source: build_hotspots.py, score_priority.py, build_site_summaries.py, priority_config.yaml v0.6 and the pinned item’s configuration hash.</p>
+              </>}
+              {report.sections.some((section) => section.step === 'policy') && <>
+                <h4>Policy option matching</h4>
+                <p>For each year pair, the 10 m class rasters identify suspected forest-to-quarry, agriculture or built-up transitions. The priority scorer ranks patches; policy_bank.py briefs up to three sites with the highest-ranked patches. Within a site, patches are grouped by driver, protection status, licence status and occupancy. Rules in policy_cases.yaml filter cases by those attributes; missing attributes are marked as assumptions.</p>
+                <p><b>Option grades:</b> already in place at the site; ready when all preconditions are met; confirm when a condition is partial or unknown; groundwork when any condition is unmet. The brief keeps at most two instruments and two precedents per group. Source: policy_bank.py, policy_cases.yaml and policy_config.yaml (0.4-provisional). The rules and case applicability require Save Vietnam’s Wildlife and legal review; no option is a legal conclusion.</p>
+              </>}
             </section>
           )}
 

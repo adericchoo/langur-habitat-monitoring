@@ -11,12 +11,14 @@ import Gallery from './pages/Gallery'
 import { RegionProvider } from './regions/RegionContext'
 import { STEPS } from './steps'
 import AuthGate from './auth/AuthGate'
+import AdminUsers from './auth/AdminUsers'
 
 // Steps with a real page; everything else still renders the placeholder.
 const BUILT = new Set(['habitat-loss', 'fragmentation', 'habitat-risk', 'policy', 'report'])
 
 export const router = createBrowserRouter([
   { element: <AuthGate />, children: [
+  { path: '/manage-users', element: <AdminUsers /> },
   {
     path: '/',
     // RegionProvider wraps BOTH Step Zero and the analysis shell, so the active

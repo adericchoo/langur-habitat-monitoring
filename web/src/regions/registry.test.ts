@@ -23,9 +23,13 @@ describe('region registry', () => {
     expect(new Set(REGIONS.map((r) => r.id)).size).toBe(REGIONS.length)
   })
 
-  it('orders selectable options overall → 7 predefined → outside', () => {
+  it('orders selectable options as overall followed by the 7 predefined regions', () => {
     expect(SELECTABLE_OPTIONS[0]).toBe(OVERALL_OPTION)
-    expect(SELECTABLE_OPTIONS[SELECTABLE_OPTIONS.length - 1]).toBe(OUTSIDE_OPTION)
+    expect(SELECTABLE_OPTIONS).toHaveLength(8)
+    expect(SELECTABLE_OPTIONS[SELECTABLE_OPTIONS.length - 1]?.id).toBe(
+      PREDEFINED_OPTIONS[PREDEFINED_OPTIONS.length - 1]?.id,
+    )
+    expect(SELECTABLE_OPTIONS).not.toContain(OUTSIDE_OPTION)
     expect(SELECTABLE_OPTIONS.filter((o) => o.kind === 'predefined')).toHaveLength(7)
     // custom is NOT selectable (rendered as a disabled stub)
     expect(SELECTABLE_OPTIONS).not.toContain(CUSTOM_OPTION)

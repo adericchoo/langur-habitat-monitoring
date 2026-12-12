@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "langur-habitat-worker",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-11-30",
+  "workers_dev": true,
+  "assets": {
+    "directory": "../deployment/staging-site",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "single-page-application"
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "REPLACE_WITH_D1_DATABASE_NAME",
+    "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+    "migrations_dir": "migrations"
+  }],
+  "r2_buckets": [{
+    "binding": "PRIVATE_FILES",
+    "bucket_name": "REPLACE_WITH_PRIVATE_R2_BUCKET"
+  }]
+}

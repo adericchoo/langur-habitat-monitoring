@@ -62,7 +62,12 @@ export default function CompareDashboard() {
     )
   }
   if (status === 'empty' || !baseline || !current) {
-    return <StateNote>No comparison data for {baselineYear} → {currentYear}.</StateNote>
+    return (
+      <StateNote>
+        The {baselineYear} and {currentYear} maps are available. Comparison figures for this
+        pair have not been calculated yet.
+      </StateNote>
+    )
   }
 
   const interval = computeInterval(baseline, current)

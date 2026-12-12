@@ -1,123 +1,264 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import Sidebar from '../components/Sidebar'
-import PolicyBox from '../components/PolicyBox'
+import PolicyBox, { resolvePolicySources } from '../components/PolicyBox'
 import { usePins } from '../report/pins'
-import { habitatLossSites } from '../samples/habitatLoss'
-import { policyBank, type PolicyDriver } from '../samples/policyBank'
+import type policyResult from '../../../pipeline/policy-bank/results/policy-briefs-2025.json'
+import { useCompare } from '../compare/CompareContext'
+import { useRegion } from '../regions/RegionContext'
 
-// Loss-driver metric (from the habitat-loss step) → policy-bank driver tag.
-const DRIVER_METRIC: Record<string, PolicyDriver> = {
-  driver_mining: 'mining',
-  driver_farming: 'farming',
-  driver_other: 'other',
+export const policySiteIds: Record<string, string> = {
+  'pu-luong': 'pu-luong-karst',
+  'cuc-phuong': 'cuc-phuong',
+  'hoa-lu-trang-an': 'hoa-lu-trang-an',
+  'tam-diep': 'tam-diep-forest-nb',
+  'huong-son-lac-thuy': 'huong-son-lac-thuy',
+  'kim-bang': 'kim-bang',
+  'van-long-dong-tam': 'van-long-dong-tam',
 }
-const DRIVER_LABEL: Record<PolicyDriver, string> = {
-  mining: 'Mining',
-  farming: 'Farming',
-  other: 'Other',
+
+type PolicyPair = typeof policyResult
+type PolicyRegion = { id: string; name: string; kind: string } | null
+
+export function policySiteIdForRegion(region: PolicyRegion): string | undefined {
+  return region?.kind === 'predefined' ? policySiteIds[region.id] : undefined
 }
 
-// A driver counts as "detected" if its share is above this. 0 = present-means-
-// detected; what really counts as a driver is a domain call (SVW), not a UI one,
-// so this stays 0 and is the single knob to change if a threshold is adopted.
-const MIN_SHARE = 0
+export function policyBriefForRegion(
+  briefs: PolicyPair['briefs'] | undefined,
+  region: PolicyRegion,
+) {
+  const siteId = policySiteIdForRegion(region)
+  return siteId ? briefs?.find((item) => item.site_id === siteId) : undefined
+}
 
-/** Step 04 — Policy matcher. Reads the selected site's loss drivers and maps each
- *  detected driver (share-ranked) to its interventions in the bank. G2 adds the
- *  matching on top of G1's catalogue. Pins local for now; H1 lifts them, and the
- *  per-step site selection becomes shared state then too. */
+export function missingRegionBriefMessage(regionName: string, baselineYear: number, currentYear: number) {
+  return `No scored hotspot was available for ${regionName} in this comparison (${baselineYear}→${currentYear}); this does not mean zero risk.`
+}
+
+/** Load one saved pair safely. Missing, malformed, and failed requests return
+ *  null so the page can show its unavailable state instead of throwing. */
+export async function loadPolicyPair(
+  url: string,
+  signal: AbortSignal,
+  request: typeof fetch = fetch,
+): Promise<PolicyPair | null> {
+  try {
+    const response = await request(url, { signal })
+    if (!response.ok) return null
+    const candidate: unknown = await response.json()
+    if (!candidate || typeof candidate !== 'object') return null
+    const value = candidate as Partial<PolicyPair>
+    if (!Array.isArray(value.briefs) || !value.provenance || !value.caveat) return null
+    return candidate as PolicyPair
+  } catch {
+    return null
+  }
+}
+
+/** Pair-specific screening brief for the region selected in Step 00. */
 export default function PolicyStep() {
-  const [siteId, setSiteId] = useState(habitatLossSites[0].id)
+  const [comparisonOpen, setComparisonOpen] = useState(false)
+  const comparisonTriggerRef = useRef<HTMLButtonElement>(null)
+  const comparisonControlsId = useId()
   const { isPinned, toggle, count } = usePins()
-
-  const site = habitatLossSites.find((s) => s.id === siteId) ?? habitatLossSites[0]
-
-  // Detected drivers for this site: present (> MIN_SHARE), strongest first.
-  const detected = useMemo(
-    () =>
-      Object.entries(DRIVER_METRIC)
-        .map(([metric, driver]) => ({
-          driver,
-          share: site.metrics.find((m) => m.metric === metric)?.value ?? 0,
-        }))
-        .filter((d) => d.share > MIN_SHARE)
-        .sort((a, b) => b.share - a.share),
-    [site],
-  )
+  const { baselineYear, currentYear, setBaselineYear, setCurrentYear, availableYears } = useCompare()
+  const { activeRegion } = useRegion()
+  const [loaded, setLoaded] = useState<typeof policyResult | null>(null)
+  const [pending, setPending] = useState(false)
+  useEffect(() => {
+    const controller = new AbortController()
+    setLoaded(null)
+    setPending(true)
+    loadPolicyPair(`/dev/policy-briefs-${baselineYear}-${currentYear}.json`, controller.signal)
+      .then((value) => { if (!controller.signal.aborted) setLoaded(value) })
+      .finally(() => { if (!controller.signal.aborted) setPending(false) })
+    return () => controller.abort()
+  }, [baselineYear, currentYear])
+  const selectedSiteId = policySiteIdForRegion(activeRegion)
+  const brief = policyBriefForRegion(loaded?.briefs, activeRegion)
 
   return (
     <Sidebar
       title="Policy"
-      subtitle="interventions matched to detected drivers · sample bank"
+      subtitle="Options for review"
       headerAction={
         <span className="rounded-pill bg-teal-tint px-2.5 py-0.5 text-xs font-semibold text-teal">
           Report · {count} pinned
         </span>
       }
     >
-      <label className="mb-3 block">
-        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">
-          Site
-        </span>
-        <select
-          value={siteId}
-          onChange={(e) => setSiteId(e.target.value)}
-          className="w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink"
+      <section className="mb-4 rounded-card border border-brd bg-card p-3">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="text-xs font-semibold uppercase tracking-wide text-secondary">Change being reviewed</h2>
+            <p className="mt-1 text-sm font-semibold text-navy">
+              Land-cover comparison: {baselineYear} → {currentYear}
+            </p>
+          </div>
+          <button
+            ref={comparisonTriggerRef}
+            type="button"
+            aria-expanded={comparisonOpen}
+            aria-controls={comparisonControlsId}
+            onClick={() => setComparisonOpen((open) => !open)}
+            className="shrink-0 rounded-pill border border-brd bg-card px-3 py-1.5 text-sm font-semibold text-navy hover:bg-teal-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+          >
+            {comparisonOpen ? 'Hide' : 'Change'}
+          </button>
+        </div>
+        <div
+          id={comparisonControlsId}
+          hidden={!comparisonOpen}
+          className="mt-3 border-t border-brd pt-3"
+          aria-labelledby={`${comparisonControlsId}-heading`}
         >
-          {habitatLossSites.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <div className="space-y-5">
-        {detected.map(({ driver, share }) => {
-          const items = policyBank.filter((p) => p.driver === driver)
-          if (items.length === 0) return null
-          return (
-            <section key={driver} className="space-y-3">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-secondary">
-                {DRIVER_LABEL[driver]} · {share}% of suspected loss
-              </h2>
-              {items.map((policy) => {
-                const id = `policy:${policy.id}`
-                return (
-                  <PolicyBox
-                    key={policy.id}
-                    name={policy.name}
-                    country={policy.country}
-                    description={policy.description}
-                    source={policy.source}
-                    howItFits={policy.howItFits}
-                    limitations={policy.limitations}
-                    pinned={isPinned(id)}
-                    onTogglePin={() =>
-                      toggle({
-                        id,
-                        step: 'policy',
-                        label: policy.name,
-                        detail: policy.country,
-                        period: null,
-                        area: site.name,
-                        source: policy.source,
-                        validation: 'sample',
-                        limitations: policy.limitations,
-                      })
-                    }
-                  />
-                )
-              })}
-            </section>
-          )
-        })}
+          <h3 id={`${comparisonControlsId}-heading`} className="text-sm font-semibold text-navy">
+            Choose land-cover maps to compare
+          </h3>
+          <div
+            className="mt-2 grid gap-2"
+            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))' }}
+          >
+            <label htmlFor={`${comparisonControlsId}-earlier`} className="text-xs text-secondary">
+              Earlier map
+              <select
+                id={`${comparisonControlsId}-earlier`}
+                value={baselineYear}
+                onChange={(event) => setBaselineYear(Number(event.target.value))}
+                className="mt-1 w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+              >
+                {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
+              </select>
+            </label>
+            <label htmlFor={`${comparisonControlsId}-later`} className="text-xs text-secondary">
+              Later map
+              <select
+                id={`${comparisonControlsId}-later`}
+                value={currentYear}
+                onChange={(event) => setCurrentYear(Number(event.target.value))}
+                className="mt-1 w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+              >
+                {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
+              </select>
+            </label>
+          </div>
+          <p className="mt-2 text-xs text-secondary">
+            Loads the saved screening brief for the selected comparison.
+          </p>
+          <div className="mt-3 flex justify-end">
+            <button
+              type="button"
+              onClick={() => {
+                setComparisonOpen(false)
+                comparisonTriggerRef.current?.focus()
+              }}
+              className="rounded-pill border border-brd bg-card px-3 py-1.5 text-sm font-semibold text-navy hover:bg-teal-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      </section>
+      {!loaded || !brief ? (
+        <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
+          {pending ? `Loading policy calculations for ${baselineYear}→${currentYear}…` :
+            !loaded
+              ? `Policy calculations for ${baselineYear}→${currentYear} are unavailable. A hotspot, priority, and policy run is needed for this pair before its options can be added to a report.`
+              : !selectedSiteId
+                ? 'Choose one of the seven protected-area regions in Step 00 to see its policy brief. The overall landscape does not have a single region-specific brief.'
+                : missingRegionBriefMessage(activeRegion?.name ?? 'the selected region', baselineYear, currentYear)}
+        </p>
+      ) : <>
+      <div className="mb-3">
+        <h2 className="min-w-0 break-words text-lg font-bold leading-tight text-navy">{brief.site_name}</h2>
       </div>
-
+      <div className="mb-3 grid grid-cols-3 items-stretch gap-2" role="group" aria-label="Saved site summary">
+        <SummaryTile label="Suspected patches" value={String(brief.patches.count)} />
+        <SummaryTile label="Area" value={`${brief.patches.area_ha} ha`} />
+        <SummaryTile label="Highest priority" value={`${brief.top_priority} · ${brief.top_tier}`} />
+      </div>
+      <section className="mb-4 rounded-card border border-brd bg-card p-3 text-sm text-secondary">
+        <p className="leading-snug">Screening output: suspected land-cover changes matched to a curated case bank by fixed rules. SVW reviews every brief before use.</p>
+        <details className="mt-2 border-t border-brd pt-2">
+          <summary className="cursor-pointer font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">How to read this</summary>
+          <p className="mt-2 leading-relaxed">Suspected changes between land-cover maps, not policy dates.</p>
+          <p className="mt-2 leading-relaxed">{loaded.caveat}</p>
+          <p className="mt-2 font-semibold text-navy">Transferability grades</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5">
+            <li>Ready to raise: all of it is met.</li>
+            <li>Conditions to confirm first: some of it is unknown or only partly met, and nothing fails.</li>
+            <li>Needs groundwork first: at least one condition is not met.</li>
+            <li>Already in place here: the measure exists at this site, so the question is whether it is working.</li>
+          </ul>
+        </details>
+      </section>
+      <div className="space-y-5">
+        {brief.groups.map((group, groupIndex) => (
+          <section key={groupIndex} className="space-y-3">
+            <div>
+              <h2 className="text-xs font-semibold text-secondary">Matched context · {group.patch_count} patches</h2>
+              <div className="mt-2 divide-y divide-brd">
+                <div className="grid grid-cols-2 gap-x-3 py-2">
+                  <ContextValue label="Loss driver" value={contextValue(group.context, 'Loss driver')} />
+                  <ContextValue label="Protection status" value={contextValue(group.context, 'Protection status')} />
+                </div>
+                <div className="grid grid-cols-2 gap-x-3 py-2">
+                  <ContextValue label="Langur evidence" value={contextValue(group.context, 'Langur evidence')} />
+                  <ContextValue label="Quarry licence status" value={contextValue(group.context, 'Licence status')} />
+                </div>
+              </div>
+            </div>
+            {group.options.map((option) => {
+              const id = `policy:${baselineYear}-${currentYear}:${brief.site_id}:${groupIndex}:${option.case_id}`
+              const legacySource = (option as typeof option & { source?: unknown }).source
+              const sources = resolvePolicySources(option.sources, legacySource)
+              const source = sources.length > 0
+                ? sources.map((item) => `${item.title} (${item.locator})`).join('; ')
+                : typeof legacySource === 'string' ? legacySource : ''
+              const conditions = option.conditions.map((item) => `${item.text}: ${item.status}`).join('; ')
+              const limitations = `${option.grade_label}. ${conditions ? `Check: ${conditions}. ` : ''}${option.limitations}`
+              return <div key={id}>
+                <PolicyBox
+                  name={option.name} country={option.country} description={option.description}
+                  gradeLabel={option.grade_label} source={source} sources={sources}
+                  howItFits={option.howItFits} limitations={option.limitations}
+                  conditions={option.conditions} assumed={option.assumed}
+                  pinned={isPinned(id)}
+                  onTogglePin={() => toggle({
+                    id, step: 'policy', label: option.name, detail: option.grade_label,
+                    period: { start: baselineYear, end: currentYear }, area: brief.site_name,
+                    source, validation: 'screening', limitations,
+                  })}
+                />
+              </div>
+            })}
+          </section>
+        ))}
+      </div>
       <p className="mt-4 text-xs text-secondary">
-        Pinned interventions carry into Step 05 · Report. Matched to screening
-        drivers; illustrative sample bank — to be curated with SVW / legal input.
+        Source: policy bank {loaded.provenance.bank_version}, config {loaded.provenance.config_version}.
+        Options require partner and legal review before client use.
       </p>
+      </>}
     </Sidebar>
   )
+}
+
+function SummaryTile({ label, value }: { label: string; value: string }) {
+  return <div className="flex min-h-[5.25rem] min-w-0 flex-col justify-between rounded-card border border-brd bg-card px-2.5 py-2">
+    <p className="text-[0.68rem] font-medium leading-tight text-secondary">{label}</p>
+    <p className="break-words text-lg font-bold leading-tight text-navy">{value}</p>
+  </div>
+}
+
+function contextValue(context: string[], label: string) {
+  const line = context.find((item) => item.startsWith(`${label}:`))
+  return line ? line.slice(label.length + 1).trim() || 'Unknown' : 'Unknown'
+}
+
+function ContextValue({ label, value }: { label: string; value: string }) {
+  return <div className="min-w-0">
+    <p className="text-[0.68rem] font-medium leading-tight text-secondary">{label}</p>
+    <p className="mt-0.5 break-words text-xs font-semibold leading-snug text-navy">{value}</p>
+  </div>
 }

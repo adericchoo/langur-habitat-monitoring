@@ -2,8 +2,6 @@ import { forwardRef, useRef } from 'react'
 import {
   OVERALL_OPTION,
   PREDEFINED_OPTIONS,
-  OUTSIDE_OPTION,
-  CUSTOM_OPTION,
   SELECTABLE_OPTIONS,
   type RegionOption,
 } from '../regions/registry'
@@ -24,8 +22,7 @@ export interface RegionPanelProps {
 /**
  * Step Zero region-selection panel. AIFG design tokens (not map tokens). The
  * selectable rows form one ARIA radiogroup (roving tabindex, arrow-key selection,
- * visible focus); the custom-draw row is a separate, disabled stub. The CTA is
- * enabled only once a region is set.
+ * and visible focus). The CTA is enabled only once a region is set.
  */
 export default function RegionPanel({ status, activeId, onSelect, onContinue }: RegionPanelProps) {
   return (
@@ -34,7 +31,7 @@ export default function RegionPanel({ status, activeId, onSelect, onContinue }: 
         <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-teal">Step 00 · Set region</p>
         <h1 className="text-xl font-bold text-navy">Choose your region</h1>
         <p className="mt-0.5 text-sm text-secondary">
-          Pick where to analyse — a protected-area region, the whole landscape, or draw your own.
+          Pick a protected-area region or the whole landscape.
           Scrub the years to eyeball the change first.
         </p>
       </header>
@@ -127,19 +124,6 @@ function RegionOptions({
       </p>
       <div className="space-y-2">{PREDEFINED_OPTIONS.map(renderRow)}</div>
 
-      {renderRow(OUTSIDE_OPTION)}
-
-      {/* Custom draw — stubbed; the terra-draw + Turf lasso is the next PR. */}
-      <button
-        type="button"
-        disabled
-        aria-disabled
-        title="Coming soon — draw a custom region"
-        /* TODO(S0-next): enable + launch the terra-draw lasso; emits a 'custom' Region. */
-        className="mt-1 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-card border border-dashed border-brd px-4 py-3 text-sm font-semibold text-secondary opacity-70"
-      >
-        + {CUSTOM_OPTION.name}
-      </button>
     </div>
   )
 }

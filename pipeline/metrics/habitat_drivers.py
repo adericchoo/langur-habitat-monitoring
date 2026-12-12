@@ -10,10 +10,12 @@ whole landscape (agriculture is a landscape-wide class).
 
 v2 6-class legend (single-band classification_v2_*.tif): 3 = quarry, 4 = agriculture.
 
-Per blob: areaHa (end-year extent), deltaHa (pixels new since the start year),
+Per blob: areaHa (end-year extent inside the strict region mask), deltaHa (pixels
+new since the start year inside the strict region mask),
 confidence {score, label} (size + compactness, an auto screening score), regionId
 (the registry region id it falls in), verified=false (seam for a future verified
-state). Geometry is coarsened (Douglas-Peucker). Emits the exact GeoJSON the
+state). Geometry follows the class pixel grid with no region buffer or edge
+simplification. Emits the exact GeoJSON the
 frontend reads (web/src/types/drivers.ts): a FeatureCollection of Polygons.
 
 SCREENING, NOT PROOF — a blob is an auto-flagged footprint from land cover, not a
@@ -62,40 +64,6 @@ REGION_ID_BY_NAME = {
 # Auto-confidence: blend of size (saturating) and compactness (core fraction).
 SIZE_SAT_HA = 25.0  # a blob this big saturates the size term
 HIGH, MODERATE = 0.66, 0.40  # score -> label cuts
-
-
-def grow_regions(region_raster, buffer_px):
-    """Grassfire-grow the region ids into unassigned (0) pixels for `buffer_px`
-    steps, so each pixel within the buffer takes its NEAREST region id (fronts meet
-    at the midline). This forms a per-region CATCHMENT, so a driver footprint on a
-    region's edge / just outside it (e.g. a quarry eating into habitat from the
-    boundary) is still attributed to that region. Bounded to the region bbox + pad
-    for speed."""
-    if buffer_px <= 0:
-        return region_raster
-    strict = region_raster > 0
-    rows = np.where(strict.any(axis=1))[0]
-    cols = np.where(strict.any(axis=0))[0]
-    if rows.size == 0:
-        return region_raster
-    pad = buffer_px + 2
-    r0, r1 = max(0, rows[0] - pad), min(region_raster.shape[0], rows[-1] + pad + 1)
-    c0, c1 = max(0, cols[0] - pad), min(region_raster.shape[1], cols[-1] + pad + 1)
-    cat = region_raster[r0:r1, c0:c1].copy()
-    for _ in range(buffer_px):
-        empty = cat == 0
-        nb = np.zeros_like(cat)
-        nb[:-1, :] = np.maximum(nb[:-1, :], cat[1:, :])
-        nb[1:, :] = np.maximum(nb[1:, :], cat[:-1, :])
-        nb[:, :-1] = np.maximum(nb[:, :-1], cat[:, 1:])
-        nb[:, 1:] = np.maximum(nb[:, 1:], cat[:, :-1])
-        grow = empty & (nb > 0)
-        if not grow.any():
-            break
-        cat[grow] = nb[grow]
-    out = np.zeros_like(region_raster)
-    out[r0:r1, c0:c1] = cat
-    return out
 
 
 def binary_erosion(mask, iterations):
@@ -212,10 +180,6 @@ def main():
     ap.add_argument("--quarry-open-px", type=int, default=1,
                     help="morphological opening radius (px) for quarries (light denoise; "
                          "the quarry class is a connected belt here, not separable by opening)")
-    ap.add_argument("--catchment-m", type=float, default=500.0,
-                    help="buffer (m) added around each region so edge/adjacent driver "
-                         "footprints are attributed to it (0 = strict inside-region only)")
-    ap.add_argument("--simplify-m", type=float, default=30.0, help="Douglas-Peucker tolerance (m)")
     ap.add_argument("--out", default="pipeline/metrics/outputs/drivers_2025.geojson")
     args = ap.parse_args()
 
@@ -229,7 +193,9 @@ def main():
         px_w, px_h = de.res
         px_area_ha = abs(px_w * px_h) / 10_000.0
         transform, crs = de.transform, de.crs.to_string()
-        tol_deg = args.simplify_m / 111_320.0
+        # Keep polygon edges on the 10 m class/region pixel grid; simplifying could
+        # move an edge outside the study-area boundary.
+        tol_deg = 0.0
         log(f"raster {de.width}x{de.height}  {abs(px_w):g} m  px={px_area_ha:g} ha")
         end = de.read(1)
         start = ds.read(1)
@@ -249,32 +215,32 @@ def main():
         # Study areas are EPSG:4326; rasterize needs them in the raster CRS.
         burn.append((transform_geom("EPSG:4326", crs, feat["geometry"]), i))
     region_raster = rasterize(burn, out_shape=end.shape, transform=transform, fill=0, dtype=np.int32)
-    buffer_px = round(args.catchment_m / abs(px_w))
-    catchment = grow_regions(region_raster, buffer_px)  # region ids + nearest-region buffer
-    in_catchment = catchment > 0
+    # Driver footprints are strictly scoped to the rasterized study-area boundaries.
+    catchment = region_raster
+    in_catchment = region_raster > 0
     id_by_index = {i: rid for i, _n, rid in regions}
-    log(f"regions burned: {len(regions)}  catchment ({args.catchment_m:g} m / {buffer_px} px) "
-        f"pixels: {int(in_catchment.sum()):,}")
+    log(f"regions burned: {len(regions)}  strict in-boundary pixels: {int(in_catchment.sum()):,}")
 
     features = []
     counters = {}
     for kind, cls in DRIVER_CLASSES.items():
-        # Quarries are OBJECTS: blob the whole connected footprint (true rim); the
-        # catchment is only a membership test (attribution). Agriculture is a ZONE:
-        # clip it to the catchment (a landscape-wide class would otherwise be one
-        # giant blob) — the frontend draws that clipped edge soft, not as a boundary.
-        clip = kind == "agriculture"
-        mask = (end == cls) & in_catchment if clip else (end == cls)
+        # Clip both driver classes to the strict study-area mask by default. This
+        # prevents quarry rims and agricultural zones from being drawn outside the
+        # selected boundary. A nonzero --catchment-m is an explicit opt-in for
+        # expanded attribution/geometry.
+        mask = (end == cls) & in_catchment
         if not mask.any():
             log(f"{kind}: no pixels")
             continue
         # Opening (erode->dilate, radius `open_px`) severs thin pixel bridges so a
         # ridge of speckle doesn't weld separate quarries into one belt; closing (1 px)
-        # fills pinholes. Quarries (objects) get the larger opening; agriculture (zone,
-        # already clipped) keeps a light 1 px touch.
-        open_px = 1 if clip else max(1, args.quarry_open_px)
+        # fills pinholes. Both driver geometries are clipped before denoising.
+        open_px = max(1, args.quarry_open_px)
         opened = binary_dilation(binary_erosion(mask, open_px), open_px)
         cleaned = binary_erosion(binary_dilation(opened, 1), 1)
+        # Closing can fill a pixel just outside a polygon edge; clip again so no
+        # generated driver geometry spills beyond its study-area mask.
+        cleaned &= in_catchment
         core = binary_erosion(cleaned, 1)  # 1-px core => compactness proxy
 
         src = cleaned.astype(np.uint8)

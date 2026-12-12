@@ -37,10 +37,11 @@ the display names under `site_labels`.
 
 ## Method
 
-**1. Select.** One brief per site, for the `max_briefs` (3) sites whose
-highest-priority patch ranks highest. Everything else is counted by tier and
-action, and every brief states that count, so three briefs are never read as
-the whole picture.
+**1. Select.** One brief per predefined region with at least one scored
+hotspot, up to `max_briefs` (7). A region with no scored hotspot in the
+selected year pair has no site-specific policy brief for that pair. The
+remaining unscored rows are counted by tier and action, and every brief states
+that count, so the briefs are not read as a complete record of all change.
 
 Briefs are per site because the options act on a site or a province (a
 designation, a licence check, a provincial decision), and the real data has
@@ -159,12 +160,15 @@ reviewed):
   source. The terminal prints the same text without links; `--ids` prints the
   hotspot and case id table instead.
 - `briefs/<site_id>.md`: one brief per selected site.
-- `policy-briefs.json`: the same content for the dashboard. Each option carries
-  `name`, `country`, `description`, `howItFits`, `limitations` and `sources`,
-  the fields the policy step's sample bank (`web/src/samples/policyBank.ts`)
-  already uses, plus the grade and preconditions. Each source carries
-  `locator`, `quote` and `checked`. The run's overview text is under
-  `overview`, keyed by site.
+- `policy-briefs.json`: the full dashboard contract. Each option carries `name`,
+  `country`, `description`, `howItFits`, `limitations`, and its complete
+  `sources` array, plus the grade and preconditions. Every source record keeps
+  its URL, locator, quote and checked status; sources are not reduced to a
+  single citation. Sources with passage quotes also carry `deep_url`. The run's
+  overview text is under `overview`, keyed by site.
+- `policy-dashboard.json`: compact site summary with headline numbers and
+  options. Each option keeps `source` as its primary citation and `sources` as
+  the complete source list, including URLs, locators, quotes and deep links.
 
 `sample/hotspots-scoring-input.csv` is **synthetic**: eight invented hotspots
 on publicly-known site names, shaped like the scorer's input, with no
@@ -173,9 +177,9 @@ coordinates. Its numbers are not findings. To brief the real run instead, point
 
 ## The case bank
 
-`policy_cases.yaml` holds 8 cases: four Vietnamese laws or programmes in force,
-two Vietnamese precedents (Van Long, Kim Bang) and two from elsewhere (Guangxi,
-India). The design target is 30 to 50.
+`policy_cases.yaml` holds 14 cases: six Vietnamese laws or programmes in force,
+four Vietnamese precedents, and four precedents from elsewhere (Guangxi, India,
+Indonesia and Malaysia). The design target is 30 to 50.
 
 To add a case, copy an entry and fill every field. The tests check that each
 case has a source, that its switches use known values, that each precondition
@@ -203,6 +207,10 @@ case that is missing it. Rules for curating:
   public repository; follow the link for the full text.
 - List the policy text itself first where an English version exists. The
   overview links the case's name to the first source.
+- Source links jump to the quoted passage where the format allows: HTML pages
+  use a text fragment, and PDFs use `#page=` when a page is recorded. These
+  links fail soft; keep the printed locator so readers can still find the text.
+  Click each generated link during source review to confirm the destination.
 - Write the limits as carefully as the evidence. A case with mixed or
   unmeasured results belongs in the bank and is labelled as such.
 - Set `reviewed_by_svw: true` only after SVW has signed the entry off.
@@ -237,3 +245,13 @@ case that is missing it. Rules for curating:
 
 The bank and the briefs hold site names, tiers and policy text. No geometry or
 coordinates enter this step. Review a brief before publishing it.
+
+## Dashboard output
+
+`dashboard.py` writes `policy-dashboard.json` as a compact representation of
+the same run. It copies strings from the full briefs and retains every source
+record for each option. The main `source` field is a compatibility convenience;
+`sources` is the complete list for the expandable source UI.
+
+The full `policy-briefs.json` remains the per-run output and keeps the full
+`sources` array on every option. Neither output invents new policy text.

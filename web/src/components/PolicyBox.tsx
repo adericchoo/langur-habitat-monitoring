@@ -1,64 +1,165 @@
+export interface PolicyCondition {
+  text: string
+  status: 'met' | 'partial' | 'not_met' | 'unknown' | string
+  note?: string
+}
+
+export interface PolicyCitation {
+  title: string
+  url: string
+  locator: string
+  quote?: string
+  checked?: string
+  deep_url?: string
+  page?: number
+}
+
+/** Prefer the ordered multi-source field; accept the older single-source field
+ *  when a saved pair predates `sources[]`. The source records are returned as-is. */
+export function resolvePolicySources(sources: unknown, legacySource?: unknown): PolicyCitation[] {
+  if (Array.isArray(sources)) {
+    const valid = sources.filter(isPolicyCitation)
+    if (valid.length > 0) return valid
+  }
+  return isPolicyCitation(legacySource) ? [legacySource] : []
+}
+
+function isPolicyCitation(value: unknown): value is PolicyCitation {
+  if (!value || typeof value !== 'object') return false
+  const record = value as Record<string, unknown>
+  return typeof record.title === 'string' && typeof record.url === 'string' &&
+    typeof record.locator === 'string'
+}
+
 export interface PolicyBoxProps {
   name: string
-  /** Short country label shown as a chip. */
+  /** Country of the cited policy or precedent. */
   country: string
   description: string
   source: string
+  sources?: PolicyCitation[]
+  gradeLabel?: string
   howItFits: string
   limitations: string
+  conditions?: PolicyCondition[]
+  assumed?: string[]
   pinned?: boolean
   onTogglePin?: () => void
 }
 
-/** A policy-brief card: name + country chip, description, source + pin, and the
- *  "How it fits" / "Limitations" sections. */
+/** A policy screening brief. The card presents saved content without scoring
+ *  or endorsing the option; pin behavior is supplied by the caller. */
 export default function PolicyBox({
   name,
   country,
   description,
   source,
+  sources,
+  gradeLabel,
   howItFits,
   limitations,
+  conditions = [],
+  assumed = [],
   pinned = false,
   onTogglePin,
 }: PolicyBoxProps) {
+  const orderedConditions = [...conditions].sort((a, b) => conditionOrder(a.status) - conditionOrder(b.status))
+
+  const sourceList = sources ?? []
+  const firstSource = sourceList[0]
+
   return (
-    <div className="rounded-card border border-brd bg-card p-5 font-sans text-ink">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-base font-bold text-navy">{name}</h3>
-        <span className="shrink-0 rounded-pill bg-teal-tint px-2.5 py-0.5 text-xs font-semibold text-teal">
-          {country}
-        </span>
-      </div>
-
-      <p className="mt-2 text-sm">{description}</p>
-
-      <div className="mt-3 flex items-center justify-between gap-3 border-t border-brd pt-3">
-        <p className="min-w-0 truncate text-xs text-secondary">Source: {source}</p>
+    <article className="rounded-card border border-brd bg-card p-3 font-sans text-ink sm:p-4">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2">
+        <h3 className="min-w-0 break-words text-base font-bold leading-snug text-navy">{name}</h3>
         <button
           type="button"
           onClick={onTogglePin}
           aria-pressed={pinned}
           className={[
-            'shrink-0 rounded-pill px-3 py-1 text-xs font-semibold',
-            pinned ? 'bg-teal-tint text-teal' : 'border border-brd text-secondary hover:text-navy',
+            'shrink-0 rounded-pill px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2',
+            pinned ? 'bg-teal-tint text-navy' : 'border border-brd text-navy hover:bg-teal-tint',
           ].join(' ')}
         >
-          {pinned ? 'Pinned' : <><span className="mr-1 text-teal">●</span>Add</>}
+          {pinned ? 'Pinned' : <><span className="mr-1 text-teal" aria-hidden="true">●</span>Add</>}
         </button>
+        <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-snug text-secondary">
+          {gradeLabel && <span className="shrink-0 rounded-pill border border-brd px-2 py-0.5 text-navy">{gradeLabel}</span>}
+          <span>{country}</span>
+        </div>
+      </header>
+
+      <div className="mt-3 flex min-w-0 items-center gap-1 text-xs leading-snug">
+        <span className="shrink-0 text-secondary">Source:</span>
+        {firstSource ? <>
+          <a href={firstSource.url} target="_blank" rel="noopener noreferrer" title={firstSource.title}
+            className="min-w-0 truncate font-semibold text-navy underline decoration-teal underline-offset-2 hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">
+            {firstSource.title}
+          </a>
+          {sourceList.length > 1 && <span className="shrink-0 text-secondary">+{sourceList.length - 1} more</span>}
+        </> : <span className="min-w-0 truncate text-secondary" title={source}>{source}</span>}
       </div>
 
-      <PolicySection label="How it fits" body={howItFits} />
-      <PolicySection label="Limitations" body={limitations} />
-    </div>
+      <section className="mt-3">
+        <h4 className="text-sm font-semibold text-navy">Option context</h4>
+        <p className="mt-1 text-sm leading-relaxed text-ink">{description}</p>
+      </section>
+
+      <section className="mt-3">
+        <h4 className="text-sm font-semibold text-navy">How it fits</h4>
+        <p className="mt-1 text-sm leading-relaxed text-ink">{howItFits}</p>
+      </section>
+
+      <section className="mt-3">
+        <h4 className="text-sm font-semibold text-navy">Limitations</h4>
+        {assumed.length > 0 && <ul className="mt-1">
+          {assumed.map((item) => <li key={item} className="grid grid-cols-[5.25rem_minmax(0,1fr)] gap-2 border-b border-brd py-2 text-sm leading-snug">
+            <span className="text-xs font-semibold text-secondary">Assumed</span>
+            <span>{assumptionLabel(item)}</span>
+          </li>)}
+        </ul>}
+        {orderedConditions.length > 0 && <ul className="mt-1">
+          {orderedConditions.map((condition, index) => <li key={`${condition.text}-${index}`} className="grid grid-cols-[5.25rem_minmax(0,1fr)] gap-2 border-b border-brd py-2 text-sm leading-snug">
+            <span className="text-xs font-semibold text-secondary">{conditionLabel(condition.status)}</span>
+            <span>{condition.text}</span>
+            {condition.note && <span className="col-start-2 text-secondary">{condition.note}</span>}
+          </li>)}
+        </ul>}
+        <p className="mt-2 text-xs font-semibold text-secondary">Note</p>
+        <p className="mt-1 text-sm leading-relaxed text-ink">{limitations}</p>
+      </section>
+
+      {sourceList.length > 0 && <details className="mt-3 text-sm text-secondary">
+        <summary className="cursor-pointer font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">Sources</summary>
+        <ul className="mt-2 space-y-2">
+          {sourceList.map((item, index) => <li key={`${item.url}-${index}`} className="break-words leading-relaxed">
+            <a href={item.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline decoration-teal underline-offset-2 hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">
+              {item.title}
+            </a>
+            <span> — {item.locator}</span>
+          </li>)}
+        </ul>
+      </details>}
+    </article>
   )
 }
 
-function PolicySection({ label, body }: { label: string; body: string }) {
-  return (
-    <div className="mt-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-teal">{label}</p>
-      <p className="mt-1 text-sm">{body}</p>
-    </div>
-  )
+function conditionOrder(status: string) {
+  if (status === 'not_met') return 0
+  if (status === 'unknown') return 1
+  if (status === 'partial') return 2
+  return 3
+}
+
+function conditionLabel(status: string) {
+  if (status === 'not_met') return 'Not met'
+  if (status === 'unknown') return 'Unknown'
+  if (status === 'partial') return 'Partly met'
+  if (status === 'met') return 'Met'
+  return 'Unknown'
+}
+
+function assumptionLabel(value: string) {
+  if (value === 'licence') return 'Quarry licence status'
+  return value.split('_').join(' ')
 }

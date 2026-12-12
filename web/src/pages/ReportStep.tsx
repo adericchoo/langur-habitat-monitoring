@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
+import type { MapYearContext } from '../App'
+import { availableCompareYears } from '../samples/compareYears'
 import Sidebar from '../components/Sidebar'
 import ReportGroup, { type ReportItem } from '../components/ReportGroup'
 import { usePins, type PinnedItem } from '../report/pins'
@@ -25,6 +28,7 @@ function toRow(item: PinnedItem): ReportItem {
 /** Step 05 — Report. Pure consumer of the shared pin store: groups pinned items
  *  by step and assembles a preview on demand. */
 export default function ReportStep() {
+  const { mapYear, setMapYear } = useOutletContext<MapYearContext>()
   const { items, count, setImage } = usePins()
   const [report, setReport] = useState<ReportDocument | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -44,6 +48,14 @@ export default function ReportStep() {
         </span>
       }
     >
+      <label className="mb-4 block text-sm text-secondary">
+        Map year ·{' '}
+        <select value={mapYear} onChange={(event) => setMapYear(Number(event.target.value))}
+          aria-label="Report map year"
+          className="rounded-pill border border-brd bg-card px-2 py-1 font-semibold text-ink">
+          {[...availableCompareYears].sort((a, b) => b - a).map((year) => <option key={year} value={year}>{year}</option>)}
+        </select>
+      </label>
       {items.length === 0 ? (
         <p className="text-sm text-secondary">
           No pinned items yet. Pin figures and interventions on the earlier steps — they

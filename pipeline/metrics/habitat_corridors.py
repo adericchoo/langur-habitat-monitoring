@@ -41,11 +41,15 @@ import os
 import time
 
 import numpy as np
-import rasterio
-from rasterio.features import rasterize, shapes
-from rasterio.warp import transform_geom
-from rasterio.windows import Window
-from rasterio.windows import transform as window_transform
+try:
+    import rasterio
+    from rasterio.features import rasterize, shapes
+    from rasterio.warp import transform_geom
+    from rasterio.windows import Window
+    from rasterio.windows import transform as window_transform
+except ImportError:
+    import gdal_raster_adapter as rasterio
+    from gdal_raster_adapter import rasterize, shapes, transform_geom, Window, window_transform
 
 # --- Patch formation (mirror habitat_patches.py Part A — keep in sync) --------
 HABITAT_CLASS = 2      # 2 = Karst forest = langur habitat (v2 legend, confirmed)

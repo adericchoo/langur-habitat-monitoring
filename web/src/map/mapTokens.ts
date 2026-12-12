@@ -90,8 +90,8 @@ export const DRIVER_COLOR: Record<DriverKind, string> = {
   agriculture: MAP_TOKENS.agriculture,
 }
 export const DRIVER_FILL_OPACITY: Record<DriverKind, number> = {
-  quarry: MAP_OPACITY.quarryFill,
-  agriculture: MAP_OPACITY.agricultureFill,
+  quarry: Math.min(1, MAP_OPACITY.quarryFill + 0.1),
+  agriculture: Math.min(1, MAP_OPACITY.agricultureFill + 0.1),
 }
 /** Hatch sprite ids, registered on the map by MapStage via ensureHatchImage(). */
 export const DRIVER_HATCH_ID: Record<DriverKind, string> = {
