@@ -201,7 +201,11 @@ export default function ReportPreview({ report, onClose }: {
 function LimitationsDisplay({ text, grade }: { text: string; grade?: string }) {
   const parsed = parsePolicyLimitations(text, grade)
   return <div className="report-limitation-content">
-    {parsed.checks.length > 0 && <ul aria-label="Policy preconditions to check">
+    {(parsed.assumptions.length > 0 || parsed.checks.length > 0) && <ul aria-label="Policy assumptions and preconditions">
+      {parsed.assumptions.map((assumption, index) => <li key={`assumed-${index}-${assumption}`}>
+        <span className="report-condition-status">Assumed</span>
+        <span>{assumption}</span>
+      </li>)}
       {parsed.checks.map((condition, index) => <li key={`${condition.text}-${index}`}>
         <span className="report-condition-status">{condition.status}</span>
         <span>{condition.text}</span>

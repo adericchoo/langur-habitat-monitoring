@@ -5,6 +5,7 @@ import { usePins } from '../report/pins'
 import type policyResult from '../../../pipeline/policy-bank/results/policy-briefs-2025.json'
 import { useCompare } from '../compare/CompareContext'
 import { useRegion } from '../regions/RegionContext'
+import { buildPolicyLimitationsText } from '../report/policyDisplay'
 
 export const policySiteIds: Record<string, string> = {
   'pu-luong': 'pu-luong-karst',
@@ -249,8 +250,12 @@ export default function PolicyStep() {
               const source = sources.length > 0
                 ? sources.map((item) => `${item.title} (${item.locator})`).join('; ')
                 : typeof legacySource === 'string' ? legacySource : ''
-              const conditions = option.conditions.map((item) => `${item.text}: ${item.status}`).join('; ')
-              const limitations = `${option.grade_label}. ${conditions ? `Check: ${conditions}. ` : ''}${option.limitations}`
+              const limitations = buildPolicyLimitationsText(
+                option.grade_label,
+                option.assumed,
+                option.conditions,
+                option.limitations,
+              )
               return <div key={id}>
                 <PolicyBox
                   name={option.name} country={option.country} description={option.description}

@@ -4,6 +4,7 @@ export interface DisplayCondition {
 }
 
 export interface DisplayLimitations {
+  assumptions: string[]
   checks: DisplayCondition[]
   note: string
 }
@@ -16,6 +17,26 @@ const POLICY_GRADES = [
 ]
 
 const CONDITION_STATUS = /:\s*(met|partial|unknown|not_met|unmet|assumed)\s*$/i
+
+/** Assemble the display-only text saved with a policy pin for report rendering. */
+export function buildPolicyLimitationsText(
+  grade: string,
+  assumed: string[],
+  conditions: DisplayCondition[],
+  limitations: string,
+) {
+  const assumptionLabels = assumed.map((value) =>
+    value === 'licence' ? 'Quarry licence status' : value.split('_').join(' '),
+  )
+  const lines = [
+    assumptionLabels.length > 0 ? `Assumed: ${assumptionLabels.join('; ')}.` : '',
+    conditions.length > 0
+      ? `Check: ${conditions.map((condition) => `${condition.text}: ${condition.status}`).join('; ')}.`
+      : '',
+    limitations.trim(),
+  ].filter(Boolean)
+  return `${grade}. ${lines.join(' ')}`
+}
 
 export function removeUnmappedCitationMarkers(text: string) {
   return text.replace(/\s*\[\d+\]/g, '').replace(/\s{2,}/g, ' ').trim()
@@ -43,8 +64,14 @@ function statusLabel(status: string) {
 
 /** Format the saved policy limitation string for display without changing the pinned value. */
 export function parsePolicyLimitations(text: string, grade?: string): DisplayLimitations {
-  const clean = removeUnmappedCitationMarkers(withoutGradePrefix(text, grade))
-  if (!clean.startsWith('Check:')) return { checks: [], note: clean }
+  let clean = removeUnmappedCitationMarkers(withoutGradePrefix(text, grade))
+  let assumptions: string[] = []
+  const assumedPrefix = /^Assumed:\s*(.*?)\.(?=\s|$)\s*/.exec(clean)
+  if (assumedPrefix) {
+    assumptions = assumedPrefix[1].split(/;\s*/).map((item) => item.trim()).filter(Boolean)
+    clean = clean.slice(assumedPrefix[0].length).trimStart()
+  }
+  if (!clean.startsWith('Check:')) return { assumptions, checks: [], note: clean }
 
   const body = clean.slice('Check:'.length).trimStart()
   const boundary = /:\s*(?:met|partial|unknown|not_met|unmet|assumed)\.(?=\s|$)/i.exec(body)
@@ -65,7 +92,7 @@ export function parsePolicyLimitations(text: string, grade?: string): DisplayLim
       conditionText = conditionSegments.join('; ')
       note = removeUnmappedCitationMarkers(segments.join('; '))
     } else {
-      return { checks: [], note: body }
+      return { assumptions, checks: [], note: body }
     }
   }
 
@@ -76,7 +103,7 @@ export function parsePolicyLimitations(text: string, grade?: string): DisplayLim
     return textPart ? [{ text: textPart, status: statusLabel(match[1]) }] : []
   })
 
-  return checks.length > 0 ? { checks, note } : { checks: [], note: clean }
+  return checks.length > 0 ? { assumptions, checks, note } : { assumptions, checks: [], note: clean }
 }
 
 export function safeSourceHref(url: string) {
