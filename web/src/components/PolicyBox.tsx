@@ -1,3 +1,5 @@
+import { deepLink } from '../lib/deepLink'
+
 export interface PolicyCondition {
   text: string
   status: 'met' | 'partial' | 'not_met' | 'unknown' | string
@@ -97,10 +99,11 @@ export default function PolicyBox({
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1 text-xs leading-snug">
           <span className="shrink-0 font-semibold text-secondary">Source:</span>
         {firstSource ? <>
-          <a href={firstSource.url} target="_blank" rel="noopener noreferrer" title={firstSource.title}
+          <a href={deepLink(firstSource)} target="_blank" rel="noopener noreferrer" title={firstSource.title}
             className="min-w-0 break-words font-semibold text-navy underline decoration-teal underline-offset-2 hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">
             {firstSource.title}
           </a>
+          <span className="text-secondary"> — {firstSource.locator}</span>
           {sourceList.length > 1 && <span className="shrink-0 text-secondary">+{sourceList.length - 1} more</span>}
         </> : <span className="min-w-0 truncate text-secondary" title={source}>{source}</span>}
         </div>
@@ -108,7 +111,7 @@ export default function PolicyBox({
           <summary className="cursor-pointer font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">Sources</summary>
           <ul className="mt-2 space-y-2">
             {sourceList.map((item, index) => <li key={`${item.url}-${index}`} className="break-words leading-relaxed">
-              <a href={item.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline decoration-teal underline-offset-2 hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">
+              <a href={deepLink(item)} target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline decoration-teal underline-offset-2 hover:text-teal focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">
                 {item.title}
               </a>
               <span> — {item.locator}</span>

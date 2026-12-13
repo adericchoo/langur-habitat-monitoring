@@ -14,6 +14,17 @@ describe('deepLink', () => {
     )
   })
 
+  it.each([
+    ['3,182ha', '3%2C182ha'],
+    ['special-use', 'special%2Duse'],
+    ['54/2024/QH15', '54%2F2024%2FQH15'],
+    ['81.4%', '81.4%25'],
+  ])('encodes special characters in the quote %s', (quote, encoded) => {
+    expect(deepLink({ url: 'https://ex.org/source', quote })).toBe(
+      `https://ex.org/source#:~:text=${encoded}`,
+    )
+  })
+
   it('uses a page anchor for a PDF with a known page', () => {
     expect(deepLink({ url: 'https://ex.org/order.pdf', quote: 'q', page: 7 })).toBe(
       'https://ex.org/order.pdf#page=7',
@@ -36,5 +47,23 @@ describe('deepLink', () => {
     expect(deepLink({ url: 'https://ex.org/a', quote: 'q', deep_url: 'https://ex.org/a#:~:text=q' })).toBe(
       'https://ex.org/a#:~:text=q',
     )
+  })
+
+  it('normalizes special characters in a saved text fragment', () => {
+    expect(deepLink({
+      url: 'https://ex.org/source',
+      deep_url: 'https://ex.org/source#:~:text=3,182ha-special-use%2681.4%25',
+    })).toBe('https://ex.org/source#:~:text=3%2C182ha%2Dspecial%2Duse%2681.4%25')
+  })
+
+  it('falls back to a generated quote link when the saved deep URL is malformed or points elsewhere', () => {
+    expect(deepLink({ url: 'https://ex.org/source', quote: '54/2024/QH15', deep_url: 'not a URL' })).toBe(
+      'https://ex.org/source#:~:text=54%2F2024%2FQH15',
+    )
+    expect(deepLink({
+      url: 'https://ex.org/source',
+      quote: '54/2024/QH15',
+      deep_url: 'https://other.example/source#:~:text=wrong',
+    })).toBe('https://ex.org/source#:~:text=54%2F2024%2FQH15')
   })
 })

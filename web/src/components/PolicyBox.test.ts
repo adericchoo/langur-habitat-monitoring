@@ -8,6 +8,7 @@ const primary: PolicyCitation = {
   url: 'https://example.test/primary',
   locator: 'Article 1',
   quote: 'Primary quote',
+  deep_url: 'https://example.test/primary#:~:text=Primary%20quote',
   checked: '2026-12-01',
 }
 
@@ -16,6 +17,7 @@ const additional: PolicyCitation = {
   url: 'https://example.test/additional',
   locator: 'Section 2',
   quote: 'Additional quote',
+  deep_url: 'https://example.test/additional#:~:text=Additional%20quote',
   checked: '2026-12-01',
 }
 
@@ -39,9 +41,12 @@ describe('PolicyBox citations and review caveat', () => {
     }))
 
     expect(markup).toContain('Primary policy source')
-    expect(markup).toContain('href="https://example.test/primary"')
+    expect(markup).toContain('href="https://example.test/primary#:~:text=Primary%20quote"')
+    expect(markup).toContain('href="https://example.test/additional#:~:text=Additional%20quote"')
+    expect(markup).toContain('target="_blank" rel="noopener noreferrer"')
+    expect(markup).toContain('Primary policy source</a><span class="text-secondary"> — Article 1</span>')
     expect(markup).toContain('+1 more')
-    expect(markup).toContain('href="https://example.test/additional"')
+    expect(markup).toContain('Additional source</a><span> — Section 2</span>')
     expect(markup).toContain('Precondition status')
     expect(markup).toContain('Conditions to confirm first')
     expect(markup).toContain('>Met</span>')
