@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import type { PinnedItem } from './pins'
 import type { ReportDocument } from './document'
+import { parsePolicyLimitations, safeSourceHref } from './policyDisplay'
 import './report-preview.css'
 
 const statusLabel = {
@@ -11,7 +12,9 @@ const statusLabel = {
 } as const
 
 function displayValue(item: PinnedItem) {
-  return item.value ? `${item.value}${item.unit ? ` ${item.unit}` : ''}` : item.detail ?? '—'
+  if (item.value) return `${item.value}${item.unit ? ` ${item.unit}` : ''}`
+  if (item.step === 'policy') return undefined
+  return item.detail ?? '—'
 }
 
 function displayPeriod(item: PinnedItem) {
@@ -100,12 +103,27 @@ export default function ReportPreview({ report, onClose }: {
                 <div className="report-finding" key={item.id}>
                   <div className="report-finding-head">
                     <h4>{item.label}</h4>
-                    <strong>{displayValue(item)}</strong>
+                    {displayValue(item) && <strong>{displayValue(item)}</strong>}
                   </div>
                   <p>{item.area} · {displayPeriod(item)} · {statusLabel[item.validation]}</p>
-                  {item.detail && <p>{item.detail}</p>}
-                  <p><b>Source:</b> {item.source}</p>
-                  <p><b>Limitations:</b> {item.limitations}</p>
+                  {item.step === 'policy' && item.detail && <p>
+                    <span className="report-status-chip">{item.detail}</span>
+                  </p>}
+                  {item.step !== 'policy' && item.detail && <p>{item.detail}</p>}
+                  <p><b>Source:</b>{' '}
+                    {item.sourceLinks?.length ? item.sourceLinks.map((source, index) => {
+                      const href = safeSourceHref(source.url)
+                      return <span key={`${source.url}-${index}`}>
+                        {index > 0 && '; '}
+                        {href
+                          ? <a href={href} target="_blank" rel="noopener noreferrer">{source.title}</a>
+                          : source.title}
+                        {source.locator ? ` — ${source.locator}` : ''}
+                      </span>
+                    }) : item.source}
+                  </p>
+                  <p><b>Limitations:</b></p>
+                  <LimitationsDisplay text={item.limitations} grade={item.step === 'policy' ? item.detail : undefined} />
                   {item.image?.approvedForReport && (
                     <figure className="report-map-figure">
                       <img src={item.image.url} alt={item.image.alt} />
@@ -122,12 +140,19 @@ export default function ReportPreview({ report, onClose }: {
             <h3 id="report-sources">Methods and data sources</h3>
             <p className="report-method-intro">This preview records the sources supplied with the selected findings. A full method description and dataset acknowledgements must be added before publication.</p>
             <h4 className="report-subheading">Data sources</h4>
-            <ul className="report-source-list">{report.sources.map((source) => <li key={source}>{source}</li>)}</ul>
+            <ul className="report-source-list">{report.sources.map((source, index) => {
+              const href = source.url ? safeSourceHref(source.url) : undefined
+              return <li key={`${source.url ?? source.label}-${index}`}>
+                {href
+                  ? <a href={href} target="_blank" rel="noopener noreferrer">{source.label}</a>
+                  : source.label}
+              </li>
+            })}</ul>
             <h4 className="report-subheading">Known limitations</h4>
             <div className="report-limit-list">{report.limitations.map((limit, index) => (
               <div className="report-limit-card" key={`${index}-${limit}`}>
                 <span className="report-limit-number">{String(index + 1).padStart(2, '0')}</span>
-                <p>{limit}</p>
+                <div><LimitationsDisplay text={limit} /></div>
               </div>
             ))}</div>
           </section>
@@ -171,4 +196,17 @@ export default function ReportPreview({ report, onClose }: {
     </div>,
     document.body,
   )
+}
+
+function LimitationsDisplay({ text, grade }: { text: string; grade?: string }) {
+  const parsed = parsePolicyLimitations(text, grade)
+  return <div className="report-limitation-content">
+    {parsed.checks.length > 0 && <ul aria-label="Policy preconditions to check">
+      {parsed.checks.map((condition, index) => <li key={`${condition.text}-${index}`}>
+        <span className="report-condition-status">{condition.status}</span>
+        <span>{condition.text}</span>
+      </li>)}
+    </ul>}
+    {parsed.note && <p>{parsed.note}</p>}
+  </div>
 }

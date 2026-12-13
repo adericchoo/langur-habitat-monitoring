@@ -58,6 +58,9 @@
 .report-finding-head { display: flex; justify-content: space-between; gap: 16px; }
 .report-finding-head strong { flex-shrink: 0; color: var(--color-navy); }
 .report-finding p { margin: 4px 0 0; color: var(--color-secondary); font-size: 11px; }
+.report-status-chip { display: inline-block; padding: 2px 9px; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-navy); font-size: 10px; font-weight: 600; }
+.report-finding a, .report-source-list a { color: var(--color-navy); text-decoration: underline; text-decoration-color: var(--color-teal); text-underline-offset: 2px; overflow-wrap: anywhere; }
+.report-finding a:focus-visible, .report-source-list a:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
 .report-section ul { margin: 8px 0; padding-left: 19px; }
 .report-section li { margin: 3px 0; }
 .report-method-intro { max-width: 850px; color: var(--color-secondary); }
@@ -68,6 +71,11 @@
 .report-limit-card { display: grid; grid-template-columns: 29px minmax(0, 1fr); gap: 10px; align-items: start; padding: 10px 12px; background: var(--color-bg-offwhite); break-inside: avoid; }
 .report-limit-number { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: var(--color-teal-tint); color: var(--color-teal); font-size: 9px; font-weight: 700; }
 .report-limit-card p { margin: 1px 0 0; color: var(--color-secondary); font-size: 10px; line-height: 1.55; overflow-wrap: anywhere; }
+.report-limitation-content { color: var(--color-secondary); font-size: 10px; line-height: 1.55; overflow-wrap: anywhere; }
+.report-limitation-content p { margin: 1px 0 0; }
+.report-limitation-content ul { display: grid; gap: 3px; margin: 0 0 4px; padding: 0 !important; list-style: none; }
+.report-limitation-content li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 7px; margin: 0 !important; }
+.report-condition-status { font-weight: 700; color: var(--color-navy); }
 .report-screening-note { margin-top: 26px; padding: 13px 15px; border: 1px solid var(--color-teal); background: var(--color-teal-tint); break-inside: avoid; }
 .report-screening-note strong { font-size: 11px; }
 .report-screening-note p { margin: 5px 0 0; font-size: 11px; }

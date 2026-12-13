@@ -18,11 +18,21 @@ const REPORT_STEPS = STEPS.filter((s) => s.slug !== 'report')
  *  their site in the label; policy interventions have no value, so the detail
  *  (country) stands in. */
 function toRow(item: PinnedItem): ReportItem {
-  const value = item.value
+  const value = item.step === 'policy' ? undefined : item.value
     ? `${item.value}${item.unit ? ` ${item.unit}` : ''}`
     : item.detail ?? '—'
   const label = item.value && item.detail ? `${item.label} · ${item.detail}` : item.label
-  return { label, value }
+  const period = item.period
+    ? item.period.start === item.period.end
+      ? String(item.period.end)
+      : `${item.period.start}–${item.period.end}`
+    : undefined
+  return {
+    label,
+    value,
+    status: item.step === 'policy' ? item.detail : undefined,
+    period,
+  }
 }
 
 /** Step 05 — Report. Pure consumer of the shared pin store: groups pinned items
@@ -49,7 +59,7 @@ export default function ReportStep() {
       }
     >
       <label className="mb-4 block text-sm text-secondary">
-        Map year ·{' '}
+        Map display year ·{' '}
         <select value={mapYear} onChange={(event) => setMapYear(Number(event.target.value))}
           aria-label="Report map year"
           className="rounded-pill border border-brd bg-card px-2 py-1 font-semibold text-ink">

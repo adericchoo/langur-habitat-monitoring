@@ -19,6 +19,8 @@ export interface PinnedItem {
   area: string
   /** Human-readable source or processing script for the pinned value. */
   source: string
+  /** Optional source records carried through the UI so reports can link them. */
+  sourceLinks?: Array<{ title: string; url: string; locator?: string }>
   /** Never infer validation from a score or the presence of pipeline data. */
   validation: 'sample' | 'screening' | 'validated'
   limitations: string

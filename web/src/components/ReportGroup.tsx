@@ -1,6 +1,8 @@
 export interface ReportItem {
   label: string
-  value: string
+  value?: string
+  status?: string
+  period?: string
 }
 
 export interface ReportGroupProps {
@@ -18,8 +20,16 @@ export default function ReportGroup({ title, items }: ReportGroupProps) {
       <dl className="divide-y divide-brd">
         {items.map((item, i) => (
           <div key={i} className="flex items-center justify-between gap-3 px-4 py-2.5">
-            <dt className="min-w-0 text-sm text-secondary">{item.label}</dt>
-            <dd className="shrink-0 text-sm font-semibold text-navy">{item.value}</dd>
+            <div className="min-w-0">
+              <dt className="break-words text-sm text-secondary">{item.label}</dt>
+              {item.status && <dd className="mt-1">
+                <span className="inline-flex max-w-full rounded-pill border border-brd bg-offwhite px-2 py-0.5 text-xs font-medium leading-snug text-secondary">
+                  {item.status}
+                </span>
+              </dd>}
+              {item.period && <dd className="mt-1 text-xs text-secondary">Period · {item.period}</dd>}
+            </div>
+            {item.value && <dd className="shrink-0 text-sm font-semibold text-navy">{item.value}</dd>}
           </div>
         ))}
       </dl>

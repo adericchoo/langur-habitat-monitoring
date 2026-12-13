@@ -239,7 +239,9 @@ export default function PolicyStep() {
                   onTogglePin={() => toggle({
                     id, step: 'policy', label: option.name, detail: option.grade_label,
                     period: { start: baselineYear, end: currentYear }, area: brief.site_name,
-                    source, validation: 'screening', limitations,
+                    source,
+                    sourceLinks: sources.map(({ title, url, locator }) => ({ title, url, locator })),
+                    validation: 'screening', limitations,
                   })}
                 />
               </div>

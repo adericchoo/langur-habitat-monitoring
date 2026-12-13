@@ -7,6 +7,11 @@ export interface ReportSection {
   findings: PinnedItem[]
 }
 
+export interface ReportSource {
+  label: string
+  url?: string
+}
+
 /** A snapshot of approved display data assembled when Generate report is clicked. */
 export interface ReportDocument {
   title: string
@@ -15,7 +20,7 @@ export interface ReportDocument {
   areas: string[]
   periods: { start: number; end: number }[]
   containsSampleData: boolean
-  sources: string[]
+  sources: ReportSource[]
   limitations: string[]
   sections: ReportSection[]
 }
@@ -43,6 +48,21 @@ export function buildReportDocument(items: PinnedItem[], generatedAt = new Date(
     }
   }
 
+  const sourcesByKey = new Map<string, ReportSource>()
+  for (const item of findings) {
+    const linked = item.sourceLinks?.filter((source) => source.title && source.url) ?? []
+    const itemSources: ReportSource[] = linked.length > 0
+      ? linked.map((source) => ({
+          label: source.locator ? `${source.title} — ${source.locator}` : source.title,
+          url: source.url,
+        }))
+      : item.source ? [{ label: item.source }] : []
+    for (const source of itemSources) {
+      const key = source.url ? `${source.url}\n${source.label}` : source.label
+      if (!sourcesByKey.has(key)) sourcesByKey.set(key, source)
+    }
+  }
+
   return {
     title: 'Habitat screening report',
     generatedAt: generatedAt.toISOString(),
@@ -50,7 +70,7 @@ export function buildReportDocument(items: PinnedItem[], generatedAt = new Date(
     areas: [...new Set(findings.map((item) => item.area))],
     periods: [...periods.values()],
     containsSampleData: findings.some((item) => item.validation === 'sample'),
-    sources: [...new Set(findings.map((item) => item.source))],
+    sources: [...sourcesByKey.values()],
     limitations: [...new Set(findings.map((item) => item.limitations))],
     sections,
   }
