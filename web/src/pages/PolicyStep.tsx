@@ -42,6 +42,12 @@ export function missingRegionBriefMessage(regionName: string, baselineYear: numb
   return `No scored hotspot was available for ${regionName} in this comparison (${baselineYear}→${currentYear}); this does not mean zero risk.`
 }
 
+export function missingRegionShortNote(regionName: string, baselineYear: number, currentYear: number) {
+  return `No suspected land-cover change was flagged at ${regionName} for this pair of maps (${baselineYear}→${currentYear}), so there is no policy brief to show. This does not mean the area is risk-free. Small changes, or changes outside the screening area, may not be picked up. Try a different pair of years.`
+}
+
+export const MISSING_REGION_HOW_TO_READ = 'Policy briefs are created only for sites where the screening step finds a suspected land-cover change between the two maps you chose. For this pair of years none was found at this site, so there is nothing to match to a policy option. This is not evidence that the forest was untouched. The screening ignores very small changes and looks only within a set distance of each site. Whether a change is detected also depends on the two years you compare, so a site can show a brief for one pair and none for another. Compare a different pair of years or check the other sites listed. A brief, or the lack of one, is a screening result for reviewers and not a finding.'
+
 /** Load one saved pair safely. Missing, malformed, and failed requests return
  *  null so the page can show its unavailable state instead of throwing. */
 export async function loadPolicyPair(
@@ -166,15 +172,31 @@ export default function PolicyStep() {
           </div>
         </div>
       </section>
-      {!loaded || !brief ? (
+      {!loaded ? (
         <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
-          {pending ? `Loading policy calculations for ${baselineYear}→${currentYear}…` :
-            !loaded
-              ? `Policy calculations for ${baselineYear}→${currentYear} are unavailable. A hotspot, priority, and policy run is needed for this pair before its options can be added to a report.`
-              : !selectedSiteId
-                ? 'Choose one of the seven protected-area regions in Step 00 to see its policy brief. The overall landscape does not have a single region-specific brief.'
-                : missingRegionBriefMessage(activeRegion?.name ?? 'the selected region', baselineYear, currentYear)}
+          {pending
+            ? `Loading policy calculations for ${baselineYear}→${currentYear}…`
+            : `Policy calculations for ${baselineYear}→${currentYear} are unavailable. A hotspot, priority, and policy run is needed for this pair before its options can be added to a report.`}
         </p>
+      ) : !selectedSiteId ? (
+        <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
+          Choose one of the seven protected-area regions in Step 00 to see its policy brief. The overall landscape does not have a single region-specific brief.
+        </p>
+      ) : !brief ? (
+        <section className="rounded-card border border-brd bg-teal-tint p-4 text-sm text-secondary" aria-label="No policy brief for this comparison">
+          <p className="font-semibold text-navy">
+            {missingRegionBriefMessage(activeRegion?.name ?? 'the selected region', baselineYear, currentYear)}
+          </p>
+          <p className="mt-2 leading-snug">
+            {missingRegionShortNote(activeRegion?.name ?? 'the selected region', baselineYear, currentYear)}
+          </p>
+          <details className="mt-3 border-t border-brd pt-3">
+            <summary className="cursor-pointer font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal">
+              How to read this
+            </summary>
+            <p className="mt-2 leading-relaxed">{MISSING_REGION_HOW_TO_READ}</p>
+          </details>
+        </section>
       ) : <>
       <section className="mb-4 rounded-card border border-brd bg-card p-3" aria-label="Selected region summary">
         <p className="text-[0.68rem] font-semibold uppercase tracking-wide text-teal">Selected region</p>
