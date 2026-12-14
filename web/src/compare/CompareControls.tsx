@@ -1,7 +1,7 @@
 import { useLocation } from 'react-router-dom'
 import { useCompareOptional, stepSupportsCompare } from './CompareContext'
 
-/** The "Compare years" toggle + (when on) the Baseline/Current year selects.
+/** The "Compare years" toggle + (when on) the Compare from/Compare to selects.
  *  Rendered in the Sidebar's FIXED (non-scrolling) band, but only on the steps
  *  that support compare-years (Habitat loss, Fragmentation) — a two-epoch
  *  land-cover diff has no meaning on the other steps, so the toggle is hidden
@@ -59,13 +59,13 @@ export default function CompareControls() {
       {compareOn && (
         <div className="mt-3 grid grid-cols-2 gap-2">
           <YearSelect
-            label="Baseline"
+            label="Compare from"
             value={baselineYear}
             options={baselineOptions}
             onChange={setBaselineYear}
           />
           <YearSelect
-            label="Current"
+            label="Compare to"
             value={currentYear}
             options={currentOptions}
             onChange={setCurrentYear}

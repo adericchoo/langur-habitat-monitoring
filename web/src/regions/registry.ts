@@ -109,7 +109,6 @@ export const CUSTOM_OPTION: RegionOption = {
 export const SELECTABLE_OPTIONS: RegionOption[] = [
   OVERALL_OPTION,
   ...PREDEFINED_OPTIONS,
-  OUTSIDE_OPTION,
 ]
 
 /** Narrow a chosen option to the shared Region. bbox is set only for `overall`

@@ -97,7 +97,8 @@ def site_options(brief, cfg):
             "grade": grade,
             "next_step": step, "more_conditions": more,
             "patch_count": count, "applies_to": where,
-            "source": _source(o),
+            "source": _source(o),  # primary source retained for existing consumers
+            "sources": [_source({**o, "sources": [src]}) for src in o["sources"]],
         })
     return out
 

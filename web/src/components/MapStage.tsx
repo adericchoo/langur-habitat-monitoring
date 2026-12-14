@@ -78,7 +78,7 @@ export default function MapStage({ activeStep, year }: MapStageProps) {
 
   // Driver blobs (Step 01) — scope the selected year's polygons to the region
   // selected in Step 00; each visible polygon has a clickable detail pin.
-  const onHabitatLoss = activeStep === 'habitat-loss'
+  const onHabitatLoss = activeStep === 'habitat-loss' || activeStep === 'report'
   const { activeRegion: region } = useRegion()
   const drivers = useDrivers(year ?? LATEST_BASEMAP_YEAR)
   const [driverEnabled, setDriverEnabled] = useState<Record<DriverKind, boolean>>({

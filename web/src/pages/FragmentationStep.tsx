@@ -8,6 +8,8 @@ import { usePins } from '../report/pins'
 import { groupMetricSites } from '../report/metrics'
 import type { SummaryMetric } from '../types/contract'
 import type { MetricSite } from '../types/contract'
+import { useRegion } from '../regions/RegionContext'
+import { habitatLossSiteIdForRegion } from './HabitatLossStep'
 
 interface CardSpec {
   key: string
@@ -50,10 +52,11 @@ export default function FragmentationStep() {
   const [sites, setSites] = useState<MetricSite[]>([])
   const [baselineSites, setBaselineSites] = useState<MetricSite[]>([])
   const [loading, setLoading] = useState(true)
-  const [siteId, setSiteId] = useState('all-regions-overall')
+  const { activeRegion } = useRegion()
   const { mapYear: year, setMapYear: setYear } = useOutletContext<MapYearContext>()
   const { compareOn, baselineYear, currentYear } = useCompare()
   const { isPinned, toggle, count } = usePins()
+  const siteId = habitatLossSiteIdForRegion(activeRegion, sites) ?? 'all-regions-overall'
   useEffect(() => {
     const controller = new AbortController()
     setSites([])
@@ -73,8 +76,7 @@ export default function FragmentationStep() {
     return () => controller.abort()
   }, [year, compareOn, baselineYear, currentYear])
 
-  // Resolve the selected site; when the data source swaps (sample → real) the old
-  // id may not exist, so fall back to the first site and drive the <select> off it.
+  // Resolve the Step 00 site; unmatched regions use the overall rollup.
   const site = sites.find((s) => s.id === siteId) ?? sites[0]
   const baselineSite = baselineSites.find((s) => s.id === site?.id)
   const years = Array.from({ length: 9 }, (_, i) => 2025 - i)
@@ -105,22 +107,10 @@ export default function FragmentationStep() {
         </span>
       }
     >
-      {site && <label className="mb-3 block">
-        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">
-          Site
-        </span>
-        <select
-          value={site.id}
-          onChange={(e) => setSiteId(e.target.value)}
-          className="w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink"
-        >
-          {sites.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-      </label>}
+      <div className="mb-3 block">
+        <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">Region</span>
+        <p className="text-sm text-ink">{activeRegion?.name ?? 'All regions (overall)'}</p>
+      </div>
 
       {!site && <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
         {loading ? 'Loading calculated fragmentation metrics…' :

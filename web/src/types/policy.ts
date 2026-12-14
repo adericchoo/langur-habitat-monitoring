@@ -51,7 +51,10 @@ export interface PolicyOption {
   patch_count: number
   /** "All 42 patches", or which groups of patches it covers. */
   applies_to: string
+  /** Main source retained for existing consumers. */
   source: PolicySource
+  /** Complete source records for the UI's expandable Sources list. */
+  sources: PolicySource[]
 }
 
 export interface PolicySite {

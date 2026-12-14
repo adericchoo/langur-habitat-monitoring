@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import MapStage from './components/MapStage'
 import CompareMap from './components/CompareMap'
 import Stepper from './components/Stepper'
 import RegionTopBar from './components/RegionTopBar'
-import { PinProvider } from './report/pins'
+import { mapYearFromNewPins, PinProvider, usePins } from './report/pins'
 import { CompareProvider, useCompare, stepSupportsCompare } from './compare/CompareContext'
 import { useRegion } from './regions/RegionContext'
 import { STEPS } from './steps'
@@ -16,6 +16,7 @@ import logoUrl from './Assets/Logo Suite_Ai for Good_edited.png'
 export interface MapYearContext {
   mapYear: number
   setMapYear: (year: number) => void
+  setMapYearFromApp: (year: number) => void
 }
 
 // App shell: map (left), the active step's sidebar (right, via Outlet), and the
@@ -40,14 +41,19 @@ function AppShell() {
   // Read before the early return below — all hooks run first (Rules of Hooks).
   const { activeRegion } = useRegion()
 
-  // Default to the latest year; the Habitat loss step's year selector updates it.
-  const [mapYear, setMapYear] = useState(2025)
+  const { items: pinnedItems } = usePins()
+  const previousPinnedIdsRef = useRef<ReadonlySet<string>>(new Set())
+  const { compareOn, baselineYear, currentYear, mapYear, setMapYear, setMapYearFromApp, setMapYearForTab } = useCompare()
+  useEffect(() => {
+    const pinnedYear = mapYearFromNewPins(previousPinnedIdsRef.current, pinnedItems)
+    previousPinnedIdsRef.current = new Set(pinnedItems.map((item) => item.id))
+    if (pinnedYear !== undefined) setMapYearForTab('report', pinnedYear)
+  }, [pinnedItems, setMapYearForTab])
   // Compare mode swaps the single-year map for the split map, but only on the
   // steps whose metrics are a year-over-year diff (Habitat loss, Fragmentation).
   // On every other step the map stays single-year even if compare is left on, so
   // compare state survives navigation without the map going split where it has
   // no meaning. Single-year mode is the untouched default.
-  const { compareOn, baselineYear, currentYear } = useCompare()
   const compareActive = compareOn && stepSupportsCompare(activeSlug)
 
   const logo = <img src={logoUrl} alt="AI for Good" className="h-6 w-auto" />
@@ -67,7 +73,7 @@ function AppShell() {
           )}
         </main>
         <div className="w-[380px] shrink-0 border-l border-brd">
-          <Outlet context={{ mapYear, setMapYear } satisfies MapYearContext} />
+          <Outlet context={{ mapYear, setMapYear, setMapYearFromApp } satisfies MapYearContext} />
         </div>
       </div>
       <Stepper

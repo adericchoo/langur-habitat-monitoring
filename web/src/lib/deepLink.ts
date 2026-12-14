@@ -13,14 +13,50 @@
  * same link for result files written before that field existed.
  */
 export function deepLink(src: { url: string; quote?: string; deep_url?: string; page?: number }): string {
-  if (src.deep_url) return src.deep_url
   const url = src.url
-  if (!url || url.includes('#')) return url
-  if (url.split('?')[0].toLowerCase().endsWith('.pdf')) {
-    return src.page ? `${url}#page=${src.page}` : url
+  if (!url) return url
+
+  const base = parseHttpUrl(url)
+  if (!base) return url
+  if (base.hash) return base.href
+
+  if (src.deep_url) {
+    const ready = parseHttpUrl(src.deep_url)
+    if (ready && ready.origin === base.origin && ready.pathname === base.pathname && ready.search === base.search) {
+      const fragment = ready.hash
+      if (fragment.startsWith('#:~:text=')) {
+        const encodedText = fragment.slice('#:~:text='.length)
+        try {
+          const decodedText = decodeURIComponent(encodedText)
+          return `${base.href}#:~:text=${encodeTextFragment(decodedText)}`
+        } catch {
+          // Fall back to the source URL/quote when a saved fragment is malformed.
+        }
+      } else if (/^#page=[1-9]\d*$/.test(fragment)) {
+        return `${base.href}${fragment}`
+      } else if (fragment && !/%(?![0-9a-f]{2})/i.test(fragment)) {
+        return `${base.href}${fragment}`
+      }
+    }
   }
-  if (!src.quote) return url
-  // '-' is a delimiter in the text-directive syntax, so encode it too.
-  const text = encodeURIComponent(src.quote).replace(/[-!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
-  return `${url}#:~:text=${text}`
+
+  if (url.split('?')[0].toLowerCase().endsWith('.pdf')) {
+    return Number.isInteger(src.page) && src.page! > 0 ? `${base.href}#page=${src.page}` : base.href
+  }
+  if (!src.quote) return base.href
+  return `${base.href}#:~:text=${encodeTextFragment(src.quote)}`
+}
+
+function parseHttpUrl(value: string): URL | undefined {
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function encodeTextFragment(value: string): string {
+  // Encode punctuation that the text-directive grammar treats as separators.
+  return encodeURIComponent(value).replace(/[-!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
 }

@@ -312,8 +312,9 @@ def test_end_to_end_from_the_scorer(scored, tmp_path, cfg):
     briefs = payload["briefs"]
     # Every site with at least one scored patch is briefed, capped at
     # max_briefs; a site whose rows are all unscored gets no brief.
-    briefable = {r["site_id"] for r in csv.DictReader(open(scored))
-                 if r["priority"] not in ("", None)}
+    with open(scored, newline="", encoding="utf-8-sig") as source:
+        briefable = {r["site_id"] for r in csv.DictReader(source)
+                     if r.get("priority") not in ("", None)}
     assert len(briefs) == min(cfg["max_briefs"], len(briefable))
     tops = [b["top_priority"] for b in briefs]
     assert tops == sorted(tops, reverse=True)
@@ -418,6 +419,8 @@ def test_the_dashboard_file_is_a_compact_copy_of_the_briefs(scored, tmp_path, ba
             assert o["next_step"]
             assert o["source"]["url"] == sources[o["case_id"]]["url"]
             assert o["source"]["quote"] == sources[o["case_id"]]["quote"]
+            assert o["sources"] and o["sources"][0]["url"] == o["source"]["url"]
+            assert len(o["sources"]) == len(next(c for c in bank["cases"] if c["id"] == o["case_id"])["sources"])
             assert 0 < o["patch_count"] <= site["patches"]["count"]
         assert "**" not in site["summary"] and "](" not in site["summary"]
         assert site["driver"] in set(cfg["drivers"].values())

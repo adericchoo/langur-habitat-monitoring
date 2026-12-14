@@ -11,7 +11,13 @@ export default defineConfig({
   // through the same authenticated Worker.
   server: {
     proxy: {
-      '/api': 'http://127.0.0.1:8787',
+      // Keep Worker same-origin protections active while allowing the Vite
+      // development server to proxy local API requests to the local Worker.
+      '/api': {
+        target: 'http://127.0.0.1:8787',
+        changeOrigin: true,
+        headers: { origin: 'http://127.0.0.1:8787' },
+      },
       '/data': 'http://127.0.0.1:8787',
       '/dev': 'http://127.0.0.1:8787',
       '/rasters': 'http://127.0.0.1:8787',

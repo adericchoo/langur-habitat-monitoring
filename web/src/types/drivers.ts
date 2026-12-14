@@ -22,11 +22,10 @@ export interface DriverConfidenceInfo {
 export interface DriverBlobProps {
   id: string
   driver: DriverKind
-  /** Whole-object footprint extent (ha) — the full connected blob. */
+  /** Footprint area (ha) in the clipped geometry inside the study-area boundary. */
   areaHa: number
-  /** The part of the footprint INSIDE the attributed region's habitat polygon (ha)
-   *  — the habitat-loss-relevant portion, distinct from the whole object. A quarry
-   *  can be a large object whose rim is mostly outside the habitat. */
+  /** Area inside the attributed study-area polygon (ha). With strict clipping this
+   *  matches the displayed mapped footprint. */
   regionAreaHa: number
   /** Growth over the window (ha), e.g. +38. */
   deltaHa: number

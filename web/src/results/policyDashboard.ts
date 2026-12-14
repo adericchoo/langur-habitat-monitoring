@@ -9,7 +9,11 @@ import raw from './policy-dashboard-2025.json'
  * Screening output, not yet reviewed by Save Vietnam's Wildlife. It holds site
  * names, counts and tiers only: no coordinates or geometry (see SECURITY.md).
  */
-export const policyDashboard = raw as PolicyDashboard
+// `raw` is a precisely-inferred JSON literal; per-site `by_tier` objects omit the
+// tiers they have no patches in, so the inferred shape has optional-undefined keys
+// that don't match the `Record<string, number>` index signature. The data is
+// correct at runtime (guarded by policyDashboard.test.ts), so cast through unknown.
+export const policyDashboard = raw as unknown as PolicyDashboard
 
 /** Grade → the heading of the card's "before raising it" section. */
 export const GRADE_LABEL: Record<PolicyGrade, string> = {

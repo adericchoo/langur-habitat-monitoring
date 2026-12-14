@@ -238,8 +238,8 @@ function YearStateTable({ baseline, current }: { baseline: YearData; current: Ye
           <tr>
             <th className="pb-1 text-left" />
             {[
-              { year: baseline.year, role: 'Baseline' },
-              { year: current.year, role: 'Current' },
+              { year: baseline.year, role: 'Compare from' },
+              { year: current.year, role: 'Compare to' },
             ].map((c) => (
               <th key={c.role} className="pb-1 pl-3 text-right align-bottom">
                 <span className="block font-bold text-navy">{c.year}</span>

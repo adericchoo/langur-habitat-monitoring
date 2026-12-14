@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import type { MapYearContext } from '../App'
 import Sidebar from '../components/Sidebar'
@@ -11,26 +11,39 @@ import { useCompare } from '../compare/CompareContext'
 import CompareDashboard from '../compare/RasterCompareDashboard'
 import LayerSection, { type HabitatLayer } from '../components/LayerSection'
 import { availableCompareYears } from '../samples/compareYears'
+import { useRegion } from '../regions/RegionContext'
+
+export function habitatLossSiteIdForRegion(
+  region: { name: string; kind: string } | null,
+  sites: MetricSite[],
+): string | undefined {
+  if (!region) return undefined
+  const target = region.kind === 'overall' ? 'All regions (overall)' : region.name
+  const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[–—]/g, '-').toLowerCase().replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+  return sites.find((site) => normalize(site.name) === normalize(target))?.id
+}
 
 interface CardSpec {
   key: string
   metric: string
   /** Label + caption take the layer noun ('Habitat' | 'Forest') so the same spec
    *  renders both tracks; the time window comes from the data (year_start…year). */
-  label: (noun: string) => string
+  label: (noun: string, yearStart: number, yearEnd: number) => string
   variant?: MetricCardVariant
-  caption?: (noun: string, year: number, yearStart: number) => string
+  caption?: (noun: string, yearStart: number, yearEnd: number) => string
 }
 
 // Which metrics become cards, in order, with their look + a screening-grade note.
 // `noun` is the layer ('Habitat' or 'Forest'); the window is read from the data so
 // captions show the real epoch span (2017–…), not a hard-coded baseline.
 const CARD_SPECS: CardSpec[] = [
-  { key: 'remaining', metric: 'habitat_remaining', label: (n) => `${n} area remaining`, variant: 'featured', caption: (_n, y) => `suspected extent, ${y} (screening)` },
-  { key: 'lost', metric: 'habitat_lost', label: (n) => `${n} cleared`, caption: (_n, y, ys) => `class transition, ${ys}–${y}` },
-  { key: 'gain', metric: 'forest_gain', label: (n) => `${n} regained`, caption: (n) => `non-${n.toLowerCase()} → ${n.toLowerCase()} (screening)` },
-  { key: 'rate', metric: 'loss_rate', label: () => 'Annual loss rate', variant: 'accent', caption: (_n, y, ys) => `${ys}–${y} mean (screening)` },
-  { key: 'quarry', metric: 'quarry_footprint', label: () => 'Quarry footprint', caption: (_n, y) => `registered extent, ${y} (screening)` },
+  { key: 'remaining', metric: 'habitat_remaining', label: (n) => `${n} area remaining`, variant: 'featured', caption: (_n, ys, y) => `${ys}–${y} snapshot · suspected extent (screening)` },
+  { key: 'lost', metric: 'habitat_lost', label: (n) => `${n} cleared`, caption: (_n, ys, y) => `${ys}–${y} snapshot · class transition (screening)` },
+  { key: 'gain', metric: 'forest_gain', label: (n) => `${n} regained`, caption: (n, ys, y) => `${ys}–${y} snapshot · non-${n.toLowerCase()} → ${n.toLowerCase()} (screening)` },
+  { key: 'rate', metric: 'loss_rate', label: (_n, ys, y) => `Mean annual gross loss rate · ${ys}–${y}`, variant: 'accent', caption: (_n, ys, y) => `${ys}–${y} snapshot · annual mean (screening)` },
+  { key: 'quarry', metric: 'quarry_footprint', label: () => 'Quarry footprint', caption: (_n, ys, y) => `${ys}–${y} snapshot · registered extent (screening)` },
 ]
 
 const DRIVERS = [
@@ -53,20 +66,23 @@ export default function HabitatLossStep() {
   const forestSites = useMetricSites('/data/forest_loss.json', habitatLossSites)
   const habitatSites = useMetricSites('/data/habitat_loss.json', habitatLossSites)
   const [siteId, setSiteId] = useState(habitatLossSites[0].id)
+  const { activeRegion } = useRegion()
   // Year is shared with the map (via App's Outlet context) so the selector below
   // also switches the satellite basemap to the nearest available year.
   const { mapYear: year, setMapYear: setYear } = useOutletContext<MapYearContext>()
   const { isPinned, toggle, count } = usePins()
   const { compareOn, baselineYear, currentYear } = useCompare()
 
+  useEffect(() => {
+    const matchingSiteId = habitatLossSiteIdForRegion(activeRegion, habitatSites)
+      ?? habitatLossSites[0].id
+    setSiteId(matchingSiteId)
+  }, [activeRegion, habitatSites])
+
   // Resolve the selection in each track; when a data source swaps (sample → real)
   // the old id may not exist, so fall back to the first site (the overall rollup).
   const habitatSite: MetricSite = habitatSites.find((s) => s.id === siteId) ?? habitatSites[0]
   const forestSite: MetricSite = forestSites.find((s) => s.id === habitatSite.id) ?? forestSites[0]
-
-  // The selector follows years with hosted imagery/classifier outputs, not the
-  // broader sample-metric period (which can include 2000 or future placeholder years).
-  const yearStart = habitatSite.metrics[0]?.year_start ?? 2017
   const years = [...availableCompareYears].sort((a, b) => b - a)
 
   return (
@@ -79,7 +95,7 @@ export default function HabitatLossStep() {
           </span>
         ) : (
           <span className="flex flex-wrap items-center gap-1.5">
-            <span>Year displayed ·</span>
+            <span>Map year ·</span>
             <select
               value={year}
               onChange={(e) => setYear(Number(e.target.value))}
@@ -92,9 +108,6 @@ export default function HabitatLossStep() {
                 </option>
               ))}
             </select>
-            <span className="ml-1 text-[10px] text-secondary">
-              Driver overlay · {year === 2017 ? '2017 baseline' : `${year - 1}–${year}`}
-            </span>
           </span>
         )
       }
@@ -108,11 +121,7 @@ export default function HabitatLossStep() {
         <CompareDashboard />
       ) : (
         <SingleYearBody
-          year={year}
-          yearStart={yearStart}
-          sites={habitatSites}
-          selectedId={habitatSite.id}
-          setSiteId={setSiteId}
+          regionName={activeRegion?.name ?? habitatSite.name}
           forestSite={forestSite}
           habitatSite={habitatSite}
           isPinned={isPinned}
@@ -124,21 +133,13 @@ export default function HabitatLossStep() {
 }
 
 function SingleYearBody({
-  year,
-  yearStart,
-  sites,
-  selectedId,
-  setSiteId,
+  regionName,
   forestSite,
   habitatSite,
   isPinned,
   toggle,
 }: {
-  year: number
-  yearStart: number
-  sites: MetricSite[]
-  selectedId: string
-  setSiteId: (id: string) => void
+  regionName: string
   forestSite: MetricSite
   habitatSite: MetricSite
   isPinned: (id: string) => boolean
@@ -146,22 +147,12 @@ function SingleYearBody({
 }) {
   return (
     <>
-      <label className="mb-3 block">
+      <div className="mb-3 block">
         <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">
-          Site
+          Region
         </span>
-        <select
-          value={selectedId}
-          onChange={(e) => setSiteId(e.target.value)}
-          className="w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink"
-        >
-          {sites.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
-      </label>
+        <p className="text-sm text-ink">{regionName}</p>
+      </div>
 
       <div className="space-y-4">
         <LayerSection layer="forest">
@@ -169,8 +160,6 @@ function SingleYearBody({
             layer="forest"
             noun="Forest"
             site={forestSite}
-            year={year}
-            yearStart={yearStart}
             isPinned={isPinned}
             toggle={toggle}
           />
@@ -181,8 +170,6 @@ function SingleYearBody({
             layer="habitat"
             noun="Habitat"
             site={habitatSite}
-            year={year}
-            yearStart={yearStart}
             isPinned={isPinned}
             toggle={toggle}
           />
@@ -202,21 +189,26 @@ function LayerMetrics({
   layer,
   noun,
   site,
-  year,
-  yearStart,
   isPinned,
   toggle,
 }: {
   layer: HabitatLayer
   noun: string
   site: MetricSite
-  year: number
-  yearStart: number
   isPinned: (id: string) => boolean
   toggle: ReturnType<typeof usePins>['toggle']
 }) {
   const valueOf = (metric: string) => site.metrics.find((x) => x.metric === metric)
-  const drivers = DRIVERS.map((d) => ({ label: d.label, pct: valueOf(d.metric)?.value ?? 0 }))
+  const drivers = DRIVERS.map((d) => {
+    const row = valueOf(d.metric)
+    return {
+      label: d.label,
+      pct: row?.value ?? 0,
+      yearStart: row?.year_start ?? site.metrics[0]?.year_start ?? 2017,
+      yearEnd: row?.year_end ?? site.metrics[0]?.year_end ?? 2025,
+      sample: row?.source_script.includes('(sample)') ?? false,
+    }
+  })
 
   return (
     <div className="space-y-3">
@@ -225,15 +217,16 @@ function LayerMetrics({
         if (!metricRow) return null
         // Namespaced by layer so the forest + habitat cards never share a pin id.
         const id = `habitat-loss:${layer}:${site.id}:${spec.key}`
-        const label = spec.label(noun)
-        const caption = spec.caption?.(noun, year, yearStart)
+        const label = spec.label(noun, metricRow.year_start, metricRow.year_end)
+        const caption = spec.caption?.(noun, metricRow.year_start, metricRow.year_end)
         // Net loss also as a % of the start-year extent (remaining + lost = extent
         // at year_start). Shown on the delta line; falls back to the caption otherwise.
         let delta: string | undefined
         if (spec.key === 'lost') {
           const baseline = (valueOf('habitat_remaining')?.value ?? 0) + metricRow.value
           if (baseline > 0) {
-            delta = `−${Math.round((metricRow.value / baseline) * 100)}% of ${yearStart}`
+            const sampleNote = metricRow.source_script.includes('(sample)') ? 'Sample figures · ' : ''
+            delta = `${sampleNote}${metricRow.year_start}–${metricRow.year_end} snapshot · −${Math.round((metricRow.value / baseline) * 100)}% of ${metricRow.year_start}`
           }
         }
         return (
@@ -245,7 +238,7 @@ function LayerMetrics({
             unit={metricRow.unit}
             delta={delta}
             trend={delta ? 'down' : undefined}
-            caption={caption}
+            caption={metricRow.source_script.includes('(sample)') ? `Sample figures · ${caption ?? `${metricRow.year_start}–${metricRow.year_end} snapshot`}` : caption}
             pinned={isPinned(id)}
             onTogglePin={() =>
               toggle({
@@ -271,12 +264,17 @@ function LayerMetrics({
   )
 }
 
-function DriverBreakdown({ drivers }: { drivers: { label: string; pct: number }[] }) {
+function DriverBreakdown({ drivers }: { drivers: { label: string; pct: number; yearStart: number; yearEnd: number; sample: boolean }[] }) {
   // Literal classes so Tailwind's scanner keeps them.
   const segColors = ['bg-navy', 'bg-teal', 'bg-navy-tint']
   return (
     <div className="rounded-card border border-brd bg-card p-4">
-      <p className="text-xs font-semibold uppercase tracking-wide text-secondary">Loss by driver</p>
+      <p className="text-xs font-semibold uppercase tracking-wide text-secondary">
+        Loss by driver · {drivers[0]?.yearStart ?? 2017}–{drivers[0]?.yearEnd ?? 2025} snapshot
+      </p>
+      {drivers.some((driver) => driver.sample) && (
+        <p className="mt-1 text-xs text-secondary">Sample figures</p>
+      )}
       <div className="mt-2 flex h-2.5 overflow-hidden rounded-pill">
         {drivers.map((d, i) => (
           <div key={d.label} className={segColors[i % segColors.length]} style={{ width: `${d.pct}%` }} />

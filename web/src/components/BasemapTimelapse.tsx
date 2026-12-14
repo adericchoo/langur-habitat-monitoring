@@ -2,12 +2,9 @@ import { useEffect, useRef } from 'react'
 import { MAP_TOKENS } from '../map/mapTokens'
 
 /**
- * Step Zero timelapse scrubber (bottom): drags/plays a year across the basemap
- * range and swaps the basemap SOURCE by year — BASEMAP ONLY, no recomputation or
- * analysis layers. Imagery snaps to the nearest year we actually have tiles for
- * (resolveBasemapYear, in the parent); the readout shows the scrubbed year even
- * when the imagery snaps. Controlled: the year lives in the parent (it drives the
- * map source); this owns the play/drag UX and ticks.
+ * Step Zero timelapse scrubber (bottom): drags/plays through years that have
+ * matching satellite, classification and driver layers. The year lives in the
+ * parent and drives those map sources; this owns the play/drag UX and ticks.
  */
 export interface BasemapTimelapseProps {
   year: number
@@ -20,7 +17,8 @@ export interface BasemapTimelapseProps {
   ticks: number[]
 }
 
-const STEP_MS = 450
+// Give each yearly raster and driver GeoJSON time to load before advancing.
+const STEP_MS = 1600
 
 export default function BasemapTimelapse({
   year,
@@ -49,6 +47,17 @@ export default function BasemapTimelapse({
     return () => window.clearInterval(id)
   }, [playing, maxYear, onYear, onPlayToggle])
 
+  function togglePlayback() {
+    if (playing) {
+      onPlayToggle()
+      return
+    }
+    // At the last available frame, Play restarts from the first year. Paused
+    // playback in the middle of the timeline still resumes from that year.
+    if (year >= maxYear) onYear(minYear)
+    onPlayToggle()
+  }
+
   const pct = ((year - minYear) / (maxYear - minYear)) * 100
 
   return (
@@ -58,9 +67,9 @@ export default function BasemapTimelapse({
     >
       <button
         type="button"
-        onClick={onPlayToggle}
+        onClick={togglePlayback}
         aria-pressed={playing}
-        aria-label={playing ? 'Pause timelapse' : 'Play timelapse'}
+        aria-label={playing ? 'Pause timelapse' : year >= maxYear ? `Restart timelapse from ${minYear}` : 'Play timelapse'}
         className="flex h-10 w-10 shrink-0 items-center justify-center rounded-pill accent-teal"
         style={{ backgroundColor: MAP_TOKENS.habitatFill, color: MAP_TOKENS.labelHalo }}
       >
@@ -86,8 +95,8 @@ export default function BasemapTimelapse({
           step={1}
           value={year}
           onChange={(e) => onYear(Number(e.target.value))}
-          aria-label="Basemap year"
-          aria-valuetext={`${year}, basemap only`}
+          aria-label="Map timelapse year"
+          aria-valuetext={`${year}, satellite, land cover and driver layers`}
           className="mt-[-9px] w-full accent-teal"
         />
         <div className="mt-1 flex justify-between text-[10px]" style={{ color: MAP_TOKENS.region }}>
@@ -102,7 +111,7 @@ export default function BasemapTimelapse({
           {year}
         </div>
         <div className="text-[9px] font-semibold uppercase tracking-wide" style={{ color: MAP_TOKENS.region }}>
-          basemap only
+          timelapse
         </div>
       </div>
     </div>

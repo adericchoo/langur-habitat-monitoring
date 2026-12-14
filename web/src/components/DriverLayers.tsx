@@ -7,8 +7,9 @@ import type { ConfidenceLabel, DriverBlobProps, DriverFeature } from '../types/d
 import DriverCallout from './DriverCallout'
 
 /**
- * Driver blobs on the map (Step 01 · Habitat loss). Hatched earth-tone fills
- * (auto-flagged look) via the shared driverFill/driverOutline builders + MAP_TOKENS
+ * Driver blobs on the map (Step 01 · Habitat loss). Agriculture uses a solid,
+ * translucent zone; quarry uses a hatch for its auto-flagged footprint. Shared
+ * driverFill/driverOutline builders + MAP_TOKENS
  * — no hardcoded hex. Auto-confidence modulates fill opacity; `verified` (always
  * false for now) is the seam for a future solid-fill state. Red stays reserved for
  * lost corridors — drivers are warm fills, distinct from corridor lines.
@@ -21,7 +22,7 @@ import DriverCallout from './DriverCallout'
 const CONF_FACTOR: Record<ConfidenceLabel, number> = { High: 1, Moderate: 0.78, Low: 0.55 }
 
 // Quarries are OBJECTS (true rim + bright outline); agriculture is a clipped ZONE,
-// drawn SOFTER + outline-less so its catchment-clip edge doesn't read as a boundary.
+// drawn SOFTER + outline-less so its clip edge doesn't read as a boundary.
 // Quarries draw on top of agriculture.
 const KIND_SOFT: Record<DriverKind, number> = { quarry: 1, agriculture: 0.6 }
 const KIND_ORDER: DriverKind[] = ['agriculture', 'quarry']
@@ -70,8 +71,8 @@ export default function DriverLayers({
       {KIND_ORDER.filter((kind) => sources.has(kind)).map((kind) => (
         <Source key={kind} id={`drivers-${kind}`} type="geojson" data={sources.get(kind)!}>
           <Layer {...driverFill(kind, { opacity: ['get', '_opacity'] })} />
-          {/* Quarry = object → crisp rim. Agriculture = soft zone → no outline. */}
-          {kind === 'quarry' && <Layer {...driverOutline('quarry')} />}
+          {/* Draw each driver boundary in its matching color. */}
+          <Layer {...driverOutline(kind)} />
         </Source>
       ))}
 
