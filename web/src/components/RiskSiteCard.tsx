@@ -80,7 +80,17 @@ function ConfidenceBand({ confidence, calculated }: { confidence: NonNullable<Ri
   )
 }
 
-/** One TVEG dimension: a teal numbered label, a provisional weight tag, the sentence. */
+/** The dimension's 0–1 read in plain words, coloured by signal strength
+ *  (strong → green, moderate → amber, weak → burnt orange). Thresholds are
+ *  display-only; literal classes so Tailwind's scanner keeps them. */
+function signal(score: number): { label: string; cls: string } {
+  if (score >= 0.7) return { label: 'strong signal', cls: 'bg-map-habitat' }
+  if (score >= 0.4) return { label: 'moderate signal', cls: 'bg-map-partial' }
+  return { label: 'weak signal', cls: 'bg-map-loss' }
+}
+
+/** One TVEG dimension: a teal numbered label, a coloured signal pill, the
+ *  numeric read and weight, then the sentence. */
 function DimensionRow({ index, dim }: { index: number; dim: RiskDimension }) {
   return (
     <li>
@@ -88,8 +98,15 @@ function DimensionRow({ index, dim }: { index: number; dim: RiskDimension }) {
         <span className="text-xs font-semibold uppercase tracking-wide text-teal">
           {String(index).padStart(2, '0')}&nbsp;&nbsp;{dim.label}
         </span>
-        <span className="shrink-0 text-xs text-secondary">
-          score {dim.score.toFixed(2)} · w {dim.weight.toFixed(2)}
+        <span className="flex shrink-0 items-center gap-2">
+          <span
+            className={`inline-flex items-center whitespace-nowrap rounded-pill px-2 py-0.5 text-[11px] font-semibold text-card ${signal(dim.score).cls}`}
+          >
+            {signal(dim.score).label}
+          </span>
+          <span className="text-xs text-secondary">
+            score {dim.score.toFixed(2)} · w {dim.weight.toFixed(2)}
+          </span>
         </span>
       </div>
       <p className="mt-1 text-sm text-secondary">{dim.sentence}</p>

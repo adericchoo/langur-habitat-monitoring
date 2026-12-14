@@ -5,8 +5,8 @@ for each site, lists the policy options a manager could raise at a board meeting
 from a hand-curated bank of cases, each with its sources.
 
 **Screening, not advice.** Each hotspot is a *suspected* land-cover change from
-satellite classification, and the options are matched by fixed rules. Save
-Vietnam's Wildlife reviews every brief before it is used.
+satellite classification, and the options are matched by fixed rules. Verify a
+brief on the ground before acting on it.
 
 ```
 priority-scoring                     policy-bank
@@ -205,6 +205,14 @@ case that is missing it. Rules for curating:
   section otherwise) and a verbatim English `quote` under 15 words. Quotes are
   kept short and the bank holds no full texts, which is why it can sit in a
   public repository; follow the link for the full text.
+- Source links **jump to the quoted passage** where the format allows: for an
+  HTML page the quote becomes a text fragment (`#:~:text=…`), so the browser
+  opens the page with the quoted sentence highlighted; for a PDF the link
+  opens at `page:` when the source carries one, so give every PDF source its
+  `page`. Both fail soft — an unmatched fragment opens the page at the top,
+  and the printed locator still says where to look. After adding or editing
+  a source, click its link in the generated brief once to check the jump
+  lands.
 - List the policy text itself first where an English version exists. The
   overview links the case's name to the first source.
 - Source links jump to the quoted passage where the format allows: HTML pages
@@ -213,11 +221,9 @@ case that is missing it. Rules for curating:
   Click each generated link during source review to confirm the destination.
 - Write the limits as carefully as the evidence. A case with mixed or
   unmeasured results belongs in the bank and is labelled as such.
-- Set `reviewed_by_svw: true` only after SVW has signed the entry off.
 
 ## Caveats
 
-- **No case is SVW-reviewed yet.** Every brief says so per option.
 - **Laws are quoted from unofficial English translations.** The Vietnamese
   text is authoritative. The Decree 08/2022 translation predates later
   amendments, so the current wording of Article 37 needs checking; the case's
@@ -225,7 +231,7 @@ case that is missing it. Rules for curating:
 - **No option currently grades as "ready to raise"**: each case has at least
   one precondition still marked unknown. That is the honest state of the bank.
 - **The curator's precondition statuses are provisional** readings from desk
-  research, to be replaced by SVW's and legal partners' judgment.
+  research, to be replaced by legal partners' judgment.
 - **The protected-area layer predates the Kim Bang designation** (November
   2026), so Kim Bang's patches score and match as outside any protected area.
   The Kim Bang brief says so and asks for a check against the new boundary;
@@ -240,6 +246,42 @@ case that is missing it. Rules for curating:
   appears as conditional.
 - **The summary step has not been run against a live endpoint yet**; its
   checks are covered by tests with a stubbed model.
+
+## Maintaining this step
+
+Where each kind of change lives:
+
+| You want to | Touch | Notes |
+| --- | --- | --- |
+| add or edit a policy option | `policy_cases.yaml` | follow the curation rules above; the loader refuses malformed cases |
+| change how many sites are briefed, options per brief, patches listed | `policy_config.yaml` (`max_briefs`, `max_instruments`, `max_precedents`, `top_patches_shown`) | every tunable is in this file, with a comment |
+| map a new `change_class` from the scorer | `policy_config.yaml` → `drivers` | the run stops and names any unmapped class |
+| change a site's display name | `policy_config.yaml` → `site_labels` | |
+| change the wording a triage action leads with | `policy_config.yaml` → action templates | |
+| change selection, grouping, matching or grading logic | `policy_bank.py` | docstrings follow the Method section above, step for step |
+| change the plain-English overview wording | `overview.py` | templates only — never add a clause the run's fields can't fill |
+| change the optional model summary or its checks | `narrate.py` | keep the checks; an unchecked summary must not ship |
+| change the dashboard's compact copy | `dashboard.py` | copies strings from the briefs, writes no new text; the frontend reads the committed copy at `web/src/results/policy-dashboard-2025.json` |
+
+After any change, run the tests — they cover case-bank validity (sources,
+switches, preconditions, citation markers), grading, grouping and the output
+contract on the sample data:
+
+```bash
+python -m pytest pipeline/policy-bank
+```
+
+`policy-briefs.json` is this step's contract with the dashboard: the field
+list in **Run → Output** above is what `web` consumes, so renaming or
+removing a field there needs a matching frontend change. Committed snapshots
+of real runs live in [`results/`](results/README.md) with their code and
+config versions, so a future run can be compared against what was handed
+over.
+
+The upstream fields this step reads (`priority`, `tier`, `action`,
+`g_protected`, `g_unlicensed`, `v_occupancy`, …) are defined in the
+priority-scoring step; their calculation is documented in
+[`../priority-scoring/CALCULATIONS.md`](../priority-scoring/CALCULATIONS.md).
 
 ## Security
 
