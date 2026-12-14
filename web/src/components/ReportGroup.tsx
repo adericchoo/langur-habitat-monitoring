@@ -2,6 +2,8 @@ export interface ReportItem {
   label: string
   value?: string
   status?: string
+  layer?: string
+  area?: string
   period?: string
 }
 
@@ -10,29 +12,57 @@ export interface ReportGroupProps {
   items: ReportItem[]
 }
 
-/** A grouped list for the Report step: header + label/value rows with dividers. */
+export interface ReportItemSubgroup {
+  layer: string
+  area: string
+  period: string
+  items: ReportItem[]
+}
+
+export function groupReportItems(items: ReportItem[]): ReportItemSubgroup[] {
+  const groups = new Map<string, ReportItemSubgroup>()
+  for (const item of items) {
+    const group = {
+      layer: item.layer || 'Layer not specified',
+      area: item.area || 'Area not specified',
+      period: item.period || 'Period not specified',
+    }
+    const key = JSON.stringify([group.layer, group.area, group.period])
+    const existing = groups.get(key)
+    if (existing) existing.items.push(item)
+    else groups.set(key, { ...group, items: [item] })
+  }
+  return [...groups.values()]
+}
+
+/** A grouped list for the Report step: shared context once, then compact rows. */
 export default function ReportGroup({ title, items }: ReportGroupProps) {
+  const subgroups = groupReportItems(items)
   return (
     <div className="rounded-card border border-brd bg-card font-sans text-ink">
       <h3 className="border-b border-brd px-4 py-3 text-sm font-bold uppercase tracking-wide text-navy">
         {title}
       </h3>
-      <dl className="divide-y divide-brd">
-        {items.map((item, i) => (
-          <div key={i} className="flex items-center justify-between gap-3 px-4 py-2.5">
-            <div className="min-w-0">
-              <dt className="break-words text-sm text-secondary">{item.label}</dt>
-              {item.status && <dd className="mt-1">
-                <span className="inline-flex max-w-full rounded-pill border border-brd bg-offwhite px-2 py-0.5 text-xs font-medium leading-snug text-secondary">
-                  {item.status}
-                </span>
-              </dd>}
-              {item.period && <dd className="mt-1 text-xs text-secondary">Period · {item.period}</dd>}
-            </div>
-            {item.value && <dd className="shrink-0 text-sm font-semibold text-navy">{item.value}</dd>}
-          </div>
+      <div>
+        {subgroups.map((group) => (
+          <section key={JSON.stringify([group.layer, group.area, group.period])}>
+            <h4 className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-brd bg-offwhite px-4 py-2 text-xs font-semibold text-navy">
+              <span className="min-w-0 break-words">{group.layer} · {group.area} · {group.period}</span>
+              <span className="shrink-0 whitespace-nowrap text-secondary">{group.items.length} pinned</span>
+            </h4>
+            <dl className="divide-y divide-brd">
+              {group.items.map((item, index) => (
+                <div key={`${item.label}-${index}`} className="flex min-w-0 items-center justify-between gap-3 px-4 py-2.5">
+                  <dt className="min-w-0 flex-1 break-words text-sm text-secondary">{item.label}</dt>
+                  {(item.value || item.status) && <dd className="max-w-[45%] shrink-0 break-words text-right text-sm font-semibold tabular-nums text-navy">
+                    {item.value ?? item.status}
+                  </dd>}
+                </div>
+              ))}
+            </dl>
+          </section>
         ))}
-      </dl>
+      </div>
     </div>
   )
 }

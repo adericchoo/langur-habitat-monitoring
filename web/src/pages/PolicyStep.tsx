@@ -6,6 +6,8 @@ import type policyResult from '../../../pipeline/policy-bank/results/policy-brie
 import { useCompare } from '../compare/CompareContext'
 import { useRegion } from '../regions/RegionContext'
 import { buildPolicyLimitationsText } from '../report/policyDisplay'
+import { deepLink } from '../lib/deepLink'
+import type { PolicyCitation } from '../components/PolicyBox'
 
 export const policySiteIds: Record<string, string> = {
   'pu-luong': 'pu-luong-karst',
@@ -27,6 +29,10 @@ export function suspectedPatchCountLabel(count: number) {
   return `${count} suspected ${count === 1 ? 'patch' : 'patches'}`
 }
 
+export function policySourceLinks(sources: PolicyCitation[]) {
+  return sources.map((source) => ({ title: source.title, url: deepLink(source), locator: source.locator }))
+}
+
 export function policySiteIdForRegion(region: PolicyRegion): string | undefined {
   return region?.kind === 'predefined' ? policySiteIds[region.id] : undefined
 }
@@ -40,11 +46,11 @@ export function policyBriefForRegion(
 }
 
 export function missingRegionBriefMessage(regionName: string, baselineYear: number, currentYear: number) {
-  return `No scored hotspot was available for ${regionName} in this comparison (${baselineYear}→${currentYear}); this does not mean zero risk.`
+  return `No hotspot near ${regionName} in this comparison (${baselineYear}→${currentYear}). This does not mean zero risk.`
 }
 
 export function missingRegionShortNote(regionName: string, baselineYear: number, currentYear: number) {
-  return `No suspected land-cover change was flagged at ${regionName} for this pair of maps (${baselineYear}→${currentYear}), so there is no policy brief to show. This does not mean the area is risk-free. Small changes, or changes outside the screening area, may not be picked up. Try a different pair of years.`
+  return `Land-cover change was detected in the wider landscape between these two maps (${baselineYear}→${currentYear}). None of it was within 1 km of the ${regionName} study area, so the screening set it aside and there is no policy brief to show. This does not mean the area is risk-free. Changes smaller than 0.5 ha, and changes more than 1 km away, are not assessed. Try a different pair of years.`
 }
 
 export const MISSING_REGION_HOW_TO_READ = 'Policy briefs are created only for sites where the screening step finds a suspected land-cover change between the two maps you chose. For this pair of years none was found at this site, so there is nothing to match to a policy option. This is not evidence that the forest was untouched. The screening ignores very small changes and looks only within a set distance of each site. Whether a change is detected also depends on the two years you compare, so a site can show a brief for one pair and none for another. Compare a different pair of years or check the other sites listed. A brief, or the lack of one, is a screening result for reviewers and not a finding.'
@@ -127,7 +133,7 @@ export default function PolicyStep() {
           aria-labelledby={`${comparisonControlsId}-heading`}
         >
           <h3 id={`${comparisonControlsId}-heading`} className="text-sm font-semibold text-navy">
-            Choose land-cover maps to compare
+            Choose map years to compare
           </h3>
           <div
             className="mt-2 grid gap-2"
@@ -209,7 +215,7 @@ export default function PolicyStep() {
           aria-label="Saved site summary"
         >
           <SummaryTile label="Suspected patches" value={String(brief.patches.count)} />
-          <SummaryTile label="Suspected area" value={`${brief.patches.area_ha} ha`} />
+          <SummaryTile label="Possible change area" value={`${brief.patches.area_ha} ha`} />
           <SummaryTile label="Highest priority" value={`${brief.top_priority} · ${brief.top_tier}`} />
         </div>
       </section>
@@ -237,7 +243,7 @@ export default function PolicyStep() {
               <h2 className="text-sm font-bold text-navy">Matched context</h2>
               <span className="text-xs font-medium text-secondary">{suspectedPatchCountLabel(group.patch_count)}</span>
             </header>
-            <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-brd py-3">
+            <div className="grid grid-cols-2 gap-2 border-y border-brd py-3">
               <ContextValue label="Loss driver" value={contextValue(group.context, 'Loss driver')} />
               <ContextValue label="Protection status" value={contextValue(group.context, 'Protection status')} />
               <ContextValue label="Langur evidence" value={contextValue(group.context, 'Langur evidence')} />
@@ -264,10 +270,10 @@ export default function PolicyStep() {
                   conditions={option.conditions} assumed={option.assumed}
                   pinned={isPinned(id)}
                   onTogglePin={() => toggle({
-                    id, step: 'policy', label: option.name, detail: option.grade_label,
+                    id, step: 'policy', label: option.name, detail: option.grade_label, fit: option.howItFits,
                     period: { start: baselineYear, end: currentYear }, area: brief.site_name,
                     source,
-                    sourceLinks: sources.map(({ title, url, locator }) => ({ title, url, locator })),
+                    sourceLinks: policySourceLinks(sources),
                     validation: 'screening', limitations,
                   })}
                 />
@@ -298,8 +304,13 @@ function contextValue(context: string[], label: string) {
 }
 
 function ContextValue({ label, value }: { label: string; value: string }) {
-  return <div className="min-w-0">
+  const displayValue = value.trim()
+  const capitalizedValue = displayValue
+    ? `${displayValue.charAt(0).toUpperCase()}${displayValue.slice(1)}`
+    : 'Unknown'
+
+  return <div className="min-w-0 rounded-md border border-brd bg-offwhite p-2">
     <p className="text-[0.68rem] font-medium leading-tight text-secondary">{label}</p>
-    <p className="mt-0.5 break-words text-xs font-semibold leading-snug text-navy">{value}</p>
+    <p className="mt-1 break-words text-sm font-semibold leading-snug text-navy">{capitalizedValue}</p>
   </div>
 }

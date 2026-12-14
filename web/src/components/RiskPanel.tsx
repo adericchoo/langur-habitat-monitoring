@@ -2,10 +2,11 @@ import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import type { MapYearContext } from '../App'
 import { useCompare } from '../compare/CompareContext'
-import { REGIONS } from '../regions/registry'
+import { useRegion } from '../regions/RegionContext'
 import Sidebar from './Sidebar'
 import RiskSiteCard from './RiskSiteCard'
 import { usePins } from '../report/pins'
+import type { PinnedItem } from '../report/pins'
 import type { RiskDimension, RiskSite } from '../types/risk'
 
 type DimensionKey = RiskDimension['key']
@@ -30,6 +31,33 @@ interface RiskSummary {
   validation: string
   limitations: string
   sites: SiteSummary[]
+}
+type RegionChoice = { id: string; name: string; kind: string } | null
+
+export function riskCardsForDisplay<T extends { id: string }>(
+  sites: T[], region: RegionChoice,
+): { site: T; highlighted: boolean }[] {
+  const selectedSlug = region && region.kind !== 'overall'
+    ? region.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    : undefined
+  return sites.map((site) => ({
+    site,
+    highlighted: Boolean(region && region.kind !== 'overall' &&
+      (site.id === region.id || site.id === selectedSlug)),
+  }))
+}
+
+export function riskPinForSite(
+  site: RiskSite, baselineYear: number, currentYear: number, result: RiskSummary,
+): PinnedItem {
+  return {
+    id: `habitat-risk:${baselineYear}-${currentYear}:${site.id}`, step: 'habitat-risk',
+    label: `${site.name} · top hotspot priority`, value: (site.score * 100).toFixed(1), unit: '/100',
+    detail: `${site.patchCount} suspected patches; highest scored patch`,
+    period: site.period ?? null, area: site.name,
+    source: site.source ?? result.source_script, validation: 'screening',
+    limitations: site.limitations ?? result.limitations,
+  }
 }
 const DIMENSIONS: { key: DimensionKey; label: string; weight: number }[] = [
   { key: 'threat', label: 'Threat activity', weight: 0.30 },
@@ -56,13 +84,13 @@ function asRiskSite(site: SiteSummary, result: RiskSummary): RiskSite {
 /** Measured hotspot priority, clearly labelled as a site-risk proxy. */
 export default function RiskPanel() {
   const { baselineYear, currentYear, setBaselineYear, setCurrentYear, availableYears } = useCompare()
-  const { setMapYear } = useOutletContext<MapYearContext>()
+  const { setMapYearFromApp } = useOutletContext<MapYearContext>()
   const { isPinned, toggle, count } = usePins()
   const [result, setResult] = useState<RiskSummary | null>(null)
   const [loading, setLoading] = useState(true)
-  const [region, setRegion] = useState('overall')
+  const { activeRegion } = useRegion()
   const [sort, setSort] = useState<SortKey>('composite')
-  useEffect(() => setMapYear(currentYear), [currentYear, setMapYear])
+  useEffect(() => setMapYearFromApp(currentYear), [currentYear, setMapYearFromApp])
   useEffect(() => {
     const controller = new AbortController()
     setResult(null)
@@ -85,37 +113,34 @@ export default function RiskPanel() {
   }, [baselineYear, currentYear])
 
   const sites = result?.sites.map((site) => asRiskSite(site, result)) ?? []
-  const filtered = region === 'overall' ? sites : sites.filter((site) => site.id === region)
-  const visible = [...filtered].sort((a, b) => {
+  const visible = riskCardsForDisplay(sites, activeRegion).sort((a, b) => {
     const value = (site: RiskSite) => sort === 'composite' ? site.score :
       site.dimensions.find((dimension) => dimension.key === sort)?.score ?? 0
-    return value(b) - value(a)
+    return value(b.site) - value(a.site)
   })
 
   return <Sidebar title="Habitat risk" subtitle={<span className="flex flex-wrap items-center gap-1.5">
-    <span>Year displayed ·</span>
+    <span>Compare to ·</span>
     <select value={currentYear} onChange={(event) => setCurrentYear(Number(event.target.value))}
-      aria-label="Display year" className="rounded-pill border border-brd bg-card px-2 py-0.5 text-sm font-semibold text-ink">
+      aria-label="Compare to year" className="rounded-pill border border-brd bg-card px-2 py-0.5 text-sm font-semibold text-ink">
       {[...availableYears].filter((year) => year > availableYears[0]).reverse().map((year) => <option key={year} value={year}>{year}</option>)}
     </select>
   </span>}
     headerAction={<span className="rounded-pill bg-teal-tint px-2.5 py-0.5 text-xs font-semibold text-teal">Report · {count} pinned</span>}>
-    <p className="mb-3 text-xs text-secondary">Risk scores compare suspected changes between two years. 2017 is the earliest baseline, so the first year with a risk score is 2018.</p>
+    <p className="mb-3 text-xs leading-relaxed text-secondary">
+      Pick two years. We compare them to see what changed. Showing places that may have changed between {baselineYear} and {currentYear}.
+    </p>
     <label className="mb-3 block">
-      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">Baseline year</span>
+      <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">Compare from</span>
       <select value={baselineYear} onChange={(event) => setBaselineYear(Number(event.target.value))}
         className="w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink">
         {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
       </select>
     </label>
-    <label className="mb-3 block">
+    <div className="mb-3 block">
       <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">Region</span>
-      <select value={region} onChange={(event) => setRegion(event.target.value)}
-        className="w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink">
-        <option value="overall">All regions (overall)</option>
-        {REGIONS.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-      </select>
-    </label>
+      <p className="text-sm text-ink">{activeRegion?.name ?? 'All regions (overall)'}</p>
+    </div>
     <label className="mb-3 block">
       <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">Sort by · highest first</span>
       <select value={sort} onChange={(event) => setSort(event.target.value as SortKey)}
@@ -126,16 +151,11 @@ export default function RiskPanel() {
     </label>
     {!result ? <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
       {loading ? 'Loading calculated hotspot priorities…' : `No calculated priority summary for ${baselineYear}–${currentYear}.`}
-    </p> : visible.length ? <div className="space-y-3">{visible.map((site) => {
-      const id = `habitat-risk:${baselineYear}-${currentYear}:${site.id}`
-      return <RiskSiteCard key={id} site={site} pinned={isPinned(id)} onTogglePin={() => toggle({
-        id, step: 'habitat-risk', label: `${site.name} · top hotspot priority`,
-        value: (site.score * 100).toFixed(1), unit: '/100',
-        detail: `${site.patchCount} suspected patches; highest scored patch`,
-        period: site.period ?? null, area: site.name,
-        source: site.source ?? result.source_script, validation: 'screening',
-        limitations: site.limitations ?? result.limitations,
-      })} />
+    </p> : visible.length ? <div className="space-y-3">{visible.map(({ site, highlighted }) => {
+      const pin = riskPinForSite(site, baselineYear, currentYear, result)
+      return <div key={pin.id} className={highlighted ? 'rounded-card ring-1 ring-teal' : undefined}>
+        <RiskSiteCard site={site} pinned={isPinned(pin.id)} onTogglePin={() => toggle(pin)} />
+      </div>
     })}</div> : <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
       No scored suspected-change patch for this site and period. This does not mean low risk.
     </p>}

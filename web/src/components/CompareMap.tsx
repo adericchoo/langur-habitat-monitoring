@@ -58,9 +58,9 @@ export default function CompareMap({
 
   return (
     <div className="relative flex h-full w-full">
-      <MapPane year={baselineYear} role="Baseline" view={view} onMove={onMove} showLandcover={showLandcover} studyAreas={studyAreas} privateDataAccess={privateDataAccess} />
+      <MapPane year={baselineYear} role="Compare from" view={view} onMove={onMove} showLandcover={showLandcover} studyAreas={studyAreas} privateDataAccess={privateDataAccess} />
       <div className="w-px shrink-0 bg-brd" aria-hidden />
-      <MapPane year={currentYear} role="Current" view={view} onMove={onMove} showLandcover={showLandcover} studyAreas={studyAreas} privateDataAccess={privateDataAccess} />
+      <MapPane year={currentYear} role="Compare to" view={view} onMove={onMove} showLandcover={showLandcover} studyAreas={studyAreas} privateDataAccess={privateDataAccess} />
       <label className="absolute right-3 top-3 z-10 rounded-pill border border-brd bg-card px-3 py-1 text-xs font-semibold text-navy shadow-sm"><input type="checkbox" checked={showLandcover} onChange={(e) => setShowLandcover(e.target.checked)} className="mr-2 align-middle" />Land-cover classes</label>
     </div>
   )

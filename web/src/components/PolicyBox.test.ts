@@ -47,8 +47,10 @@ describe('PolicyBox citations and review caveat', () => {
     expect(markup).toContain('Primary policy source</a><span class="text-secondary"> — Article 1</span>')
     expect(markup).toContain('+1 more')
     expect(markup).toContain('Additional source</a><span> — Section 2</span>')
-    expect(markup).toContain('Precondition status')
-    expect(markup).toContain('Conditions to confirm first')
+    const header = markup.match(/<header[\s\S]*?<\/header>/)?.[0] ?? ''
+    expect(header).toContain('Conditions to confirm first')
+    expect(header).not.toContain('Precondition status')
+    expect(header).not.toContain('Vietnam')
     expect(markup).toContain('>Met</span>')
     expect(markup).toContain('>Partial</span>')
     expect(markup).toContain('>Unknown</span>')

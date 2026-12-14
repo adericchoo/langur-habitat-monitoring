@@ -53,7 +53,6 @@ export interface PolicyBoxProps {
  *  or endorsing the option; pin behavior is supplied by the caller. */
 export default function PolicyBox({
   name,
-  country,
   description,
   source,
   sources,
@@ -85,14 +84,10 @@ export default function PolicyBox({
         >
           {pinned ? 'Pinned' : <><span className="mr-1 text-teal" aria-hidden="true">●</span>Add</>}
         </button>
-        <div className="col-span-2 flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 text-sm leading-snug text-secondary">
-          {gradeLabel && <>
-            <span className="text-[0.68rem] font-semibold uppercase tracking-wide">Precondition status</span>
-            <span className="font-semibold text-navy">{gradeLabel}</span>
-          </>}
-          <span aria-hidden="true">·</span>
-          <span>{country}</span>
-        </div>
+        {gradeLabel && <div className="col-span-2 min-w-0">
+          <p className="text-[0.68rem] font-semibold leading-tight text-secondary">Transferability grade</p>
+          <p className="mt-0.5 break-words text-sm font-semibold leading-snug text-navy">{gradeLabel}</p>
+        </div>}
       </header>
 
       <section className="mt-3 rounded-card bg-offwhite p-2.5" aria-label="Primary source">

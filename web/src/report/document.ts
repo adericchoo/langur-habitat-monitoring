@@ -18,14 +18,16 @@ export interface ReportDocument {
   generatedAt: string
   itemCount: number
   areas: string[]
+  selectedRegion?: string
   periods: { start: number; end: number }[]
   containsSampleData: boolean
   sources: ReportSource[]
   limitations: string[]
   sections: ReportSection[]
+  overviewImage?: PinnedItem['image']
 }
 
-export function buildReportDocument(items: PinnedItem[], generatedAt = new Date()): ReportDocument {
+export function buildReportDocument(items: PinnedItem[], generatedAt = new Date(), overviewImage?: PinnedItem['image'], selectedRegion?: string): ReportDocument {
   const sections = STEPS.filter((step) => step.slug !== 'report')
     .map((step) => ({
       step: step.slug,
@@ -34,6 +36,7 @@ export function buildReportDocument(items: PinnedItem[], generatedAt = new Date(
         .filter((item) => item.step === step.slug)
         .map((item) => ({
           ...item,
+          ...(item.step === 'policy' && item.fit !== undefined ? { fit: item.fit } : {}),
           period: item.period ? { ...item.period } : null,
           image: item.image?.approvedForReport ? { ...item.image } : undefined,
         })),
@@ -68,11 +71,13 @@ export function buildReportDocument(items: PinnedItem[], generatedAt = new Date(
     generatedAt: generatedAt.toISOString(),
     itemCount: findings.length,
     areas: [...new Set(findings.map((item) => item.area))],
+    ...(selectedRegion ? { selectedRegion } : {}),
     periods: [...periods.values()],
     containsSampleData: findings.some((item) => item.validation === 'sample'),
     sources: [...sourcesByKey.values()],
     limitations: [...new Set(findings.map((item) => item.limitations))],
     sections,
+    overviewImage: overviewImage?.approvedForReport ? { ...overviewImage } : undefined,
   }
 }
 

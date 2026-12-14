@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MAP_TOKENS } from '../map/mapTokens'
+import { corridorStatusLabel, MAP_TOKENS } from '../map/mapTokens'
 
 /**
  * Map-canvas legend — reads MAP_TOKENS (the same source of truth the layer paint
@@ -62,9 +62,9 @@ const COLUMNS: LegendColumn[] = [
     key: 'corridors',
     title: 'Corridors',
     rows: [
-      { on: 'corridors', label: 'Intact', color: MAP_TOKENS.corridorIntact, form: 'line' },
-      { on: 'corridors', label: 'Partial', color: MAP_TOKENS.corridorPartial, form: 'line' },
-      { on: 'corridors', label: 'Lost', color: MAP_TOKENS.corridorLost, form: 'line' },
+      { on: 'corridors', label: corridorStatusLabel('intact'), color: MAP_TOKENS.corridorIntact, form: 'line' },
+      { on: 'corridors', label: corridorStatusLabel('partial'), color: MAP_TOKENS.corridorPartial, form: 'line' },
+      { on: 'corridors', label: corridorStatusLabel('lost'), color: MAP_TOKENS.corridorLost, form: 'line' },
     ],
   },
   {

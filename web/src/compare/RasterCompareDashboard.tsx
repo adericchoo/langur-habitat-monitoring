@@ -20,6 +20,10 @@ type RecordRow = {
 type Dataset = { method: string; records: RecordRow[] }
 const ha = (n: number) => `${n.toLocaleString('en-US', { maximumFractionDigits: 1 })} ha`
 
+export function annualizedGrossLossRateLabel(from: number, to: number) {
+  return `Annualized gross loss rate · ${from}–${to}`
+}
+
 export default function RasterCompareDashboard() {
   const { baselineYear, currentYear } = useCompare()
   const { activeRegion } = useRegion()
@@ -63,8 +67,8 @@ export default function RasterCompareDashboard() {
             <Metric label="Gain from non-forest" value={ha(row.grossGainHa)} />
             <Metric label="Area at baseline" value={ha(row.startHa)} />
             <Metric label="Area at current" value={ha(row.endHa)} />
-            <Metric label="Annual loss rate" value={row.lossRatePctPerYr == null ? 'Unavailable' : `${row.lossRatePctPerYr} %/yr`} />
-            <Metric label="Current quarry footprint" value={ha(row.quarryHa)} />
+            <Metric label={annualizedGrossLossRateLabel(row.baseline, row.current)} value={row.lossRatePctPerYr == null ? 'Unavailable' : `${row.lossRatePctPerYr} %/yr`} />
+            <Metric label="Compare to quarry footprint" value={ha(row.quarryHa)} />
           </div>
           <p className="text-xs text-secondary">Loss destination: quarry {row.drivers.mining}% · agriculture {row.drivers.farming}% · other {row.drivers.other}%.</p>
           <button type="button" aria-pressed={isPinned(pinId)} onClick={() => toggle({

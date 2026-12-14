@@ -65,6 +65,17 @@ export const MAP_WEIGHT = {
 export const CORRIDOR_STATUSES = ['lost', 'partial', 'intact'] as const // draw lost first → intact/partial sit on top
 export type CorridorStatus = (typeof CORRIDOR_STATUSES)[number]
 
+/** User-facing names for corridor statuses; internal status keys stay unchanged. */
+export const CORRIDOR_STATUS_LABEL: Record<CorridorStatus, string> = {
+  intact: 'Intact',
+  partial: 'At risk',
+  lost: 'Compromised',
+}
+
+export function corridorStatusLabel(status: CorridorStatus): string {
+  return CORRIDOR_STATUS_LABEL[status]
+}
+
 /** Corridor status → token, in one place so the legend and the paint agree. */
 export const CORRIDOR_COLOR: Record<CorridorStatus, string> = {
   intact: MAP_TOKENS.corridorIntact,

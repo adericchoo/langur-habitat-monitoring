@@ -13,6 +13,8 @@ export interface PinnedItem {
   unit?: string
   /** Small secondary line: site name, risk level, country. */
   detail?: string
+  /** Exact policy "How it fits" text, captured when the option is pinned. */
+  fit?: string
   /** Reporting period represented by the finding; null when the source has no year. */
   period: { start: number; end: number } | null
   /** Public-facing, coarsened study-area label. */
@@ -33,8 +35,21 @@ export interface PinnedItem {
   }
 }
 
+/** Map year to select when a pin action adds an item with a reporting period.
+ *  Removals and additions without a period leave the current year unchanged. */
+export function mapYearFromNewPins(
+  previouslyPinnedIds: ReadonlySet<string>,
+  currentItems: readonly PinnedItem[],
+): number | undefined {
+  const added = currentItems.filter((item) => !previouslyPinnedIds.has(item.id))
+  const latestAdded = added[added.length - 1]
+  return latestAdded?.period?.end
+}
+
 interface PinStore {
   items: PinnedItem[]
+  overviewImage: PinnedItem['image'] | undefined
+  setOverviewImage: (image: PinnedItem['image'] | undefined) => void
   isPinned: (id: string) => boolean
   /** Add the item if absent, remove it if already pinned (keyed by id). */
   toggle: (item: PinnedItem) => void
@@ -48,6 +63,7 @@ const PinContext = createContext<PinStore | null>(null)
  *  route), which stays mounted across step navigation, so pins persist. */
 export function PinProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<PinnedItem[]>([])
+  const [overviewImage, setOverviewImage] = useState<PinnedItem['image']>()
 
   const toggle = useCallback((item: PinnedItem) => {
     setItems((prev) =>
@@ -64,12 +80,14 @@ export function PinProvider({ children }: { children: ReactNode }) {
   const value = useMemo<PinStore>(
     () => ({
       items,
+      overviewImage,
+      setOverviewImage,
       isPinned: (id) => items.some((p) => p.id === id),
       toggle,
       setImage,
       count: items.length,
     }),
-    [items, toggle, setImage],
+    [items, overviewImage, toggle, setImage],
   )
 
   return <PinContext.Provider value={value}>{children}</PinContext.Provider>

@@ -9,6 +9,7 @@ import { STEPS } from '../steps'
 import { buildReportDocument, type ReportDocument } from '../report/document'
 import ReportPreview from '../report/ReportPreview'
 import ReportImagePicker from '../report/ReportImagePicker'
+import { useRegion } from '../regions/RegionContext'
 
 // Steps that can contribute pinned items (everything but Report itself), in
 // journey order so the report reads top-to-bottom like the workflow.
@@ -17,29 +18,52 @@ const REPORT_STEPS = STEPS.filter((s) => s.slug !== 'report')
 /** One pinned item → a label/value row. Metrics carry a value (+unit) and show
  *  their site in the label; policy interventions have no value, so the detail
  *  (country) stands in. */
-function toRow(item: PinnedItem): ReportItem {
+export function toRow(item: PinnedItem): ReportItem {
   const value = item.step === 'policy' ? undefined : item.value
     ? `${item.value}${item.unit ? ` ${item.unit}` : ''}`
     : item.detail ?? '—'
-  const label = item.value && item.detail ? `${item.label} · ${item.detail}` : item.label
+  const layer = reportLayer(item)
+  const label = item.step === 'habitat-loss' ? habitatLossMetricLabel(item.label, layer) : item.label
   const period = item.period
     ? item.period.start === item.period.end
       ? String(item.period.end)
-      : `${item.period.start}–${item.period.end}`
+      : `${item.period.start} to ${item.period.end}`
     : undefined
   return {
     label,
     value,
     status: item.step === 'policy' ? item.detail : undefined,
+    layer,
+    area: item.area,
     period,
   }
+}
+
+function reportLayer(item: PinnedItem): string {
+  if (item.step === 'habitat-loss') {
+    const detailLayer = item.detail?.match(/^(Forest|Habitat)\s*·/i)?.[1]
+    const labelLayer = item.label.match(/^(Karst forest|Forest|Habitat)\b/i)?.[1]
+    return detailLayer ?? labelLayer ?? 'Land cover'
+  }
+  if (item.step === 'fragmentation') return 'Habitat'
+  if (item.step === 'habitat-risk') return 'Suspected change'
+  if (item.step === 'policy') return 'Policy option'
+  return 'Finding'
+}
+
+function habitatLossMetricLabel(label: string, layer: string): string {
+  const escapedLayer = layer.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  let metric = label.replace(new RegExp(`^${escapedLayer}\\s+`, 'i'), '')
+  metric = metric.replace(/\s+\d{4}\s*→\s*\d{4}\s*$/, '')
+  return metric ? metric[0].toLocaleUpperCase() + metric.slice(1) : label
 }
 
 /** Step 05 — Report. Pure consumer of the shared pin store: groups pinned items
  *  by step and assembles a preview on demand. */
 export default function ReportStep() {
   const { mapYear, setMapYear } = useOutletContext<MapYearContext>()
-  const { items, count, setImage } = usePins()
+  const { activeRegion } = useRegion()
+  const { items, count, setImage, overviewImage, setOverviewImage } = usePins()
   const [report, setReport] = useState<ReportDocument | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
 
@@ -80,21 +104,23 @@ export default function ReportStep() {
           <section aria-labelledby="report-map-images" className="space-y-2">
             <h2 id="report-map-images" className="text-sm font-semibold text-navy">Map images</h2>
             <p className="text-xs text-secondary">
-              Snip the relevant map area with Win + Shift + S, then attach it to the matching finding.
-              You can also choose a saved PNG. Images stay in this browser session.
+              Add a map of the study area for Map overview. Attach other screenshots to the findings they explain.
+              Images stay in this browser session.
             </p>
-            {items.map((item) => (
-              <ReportImagePicker key={item.id} item={item} onChange={(image) => {
-                setImage(item.id, image)
+            <ReportImagePicker items={items} overviewImage={overviewImage}
+              onOverviewChange={(image) => {
+                setOverviewImage(image)
+                setReport(null)
+              }} onChange={(id, image) => {
+                setImage(id, image)
                 setReport(null)
               }} />
-            ))}
           </section>
 
           <button
             type="button"
             onClick={() => {
-              setReport(buildReportDocument(items))
+              setReport(buildReportDocument(items, new Date(), overviewImage, activeRegion?.name))
               setPreviewOpen(true)
             }}
             className="w-full rounded-pill bg-navy px-4 py-2 text-sm font-semibold text-card hover:opacity-90"
@@ -120,7 +146,7 @@ export default function ReportStep() {
       )}
 
       <p className="mt-4 text-xs text-secondary">
-        Screening product — not confirmed loss or threat. Sample data.
+        Screening product — not confirmed loss or threat.{items.some((item) => item.validation === 'sample') ? ' Sample data.' : ''}
       </p>
       {report && previewOpen && (
         <ReportPreview report={report} onClose={() => setPreviewOpen(false)} />
