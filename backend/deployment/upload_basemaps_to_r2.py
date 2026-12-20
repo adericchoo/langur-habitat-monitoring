@@ -1,12 +1,13 @@
 """Upload only web/public/basemap tiles to a private Cloudflare R2 bucket.
 
-Credentials are prompted interactively and are never written to disk.
-Uploads preserve the URL-relative key layout, e.g. basemap/tiles/8/..png.
+R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET are read
+from the environment. R2_SOURCE_DIR optionally overrides the repository-relative
+web/public/basemap input folder. Credentials are never written to disk.
+Uploads preserve the URL-relative key layout under basemap/.
 """
 from __future__ import annotations
 
 import hashlib
-import getpass
 import os
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
@@ -16,8 +17,7 @@ from botocore.config import Config
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "web" / "public" / "basemap"
-BUCKET = "langur-private-data"
+DEFAULT_SOURCE = ROOT / "web" / "public" / "basemap"
 WORKERS = int(os.environ.get("R2_UPLOAD_WORKERS", "8"))
 
 
@@ -30,20 +30,26 @@ def sha256(path: Path) -> str:
 
 
 def main() -> None:
-    account = input("Cloudflare account ID (shown on R2 Overview): ").strip()
-    access_key = getpass.getpass("R2 access key ID (input hidden): ").strip()
-    secret_key = getpass.getpass("R2 secret access key (input hidden): ").strip()
-    if not all((account, access_key, secret_key)):
-        raise SystemExit("Account ID and both R2 credentials are required.")
-    if not SOURCE.is_dir():
-        raise SystemExit(f"Basemap source directory not found: {SOURCE}")
+    account = os.environ.get("R2_ACCOUNT_ID", "").strip()
+    access_key = os.environ.get("R2_ACCESS_KEY_ID", "").strip()
+    secret_key = os.environ.get("R2_SECRET_ACCESS_KEY", "").strip()
+    bucket = os.environ.get("R2_BUCKET", "").strip()
+    source_value = os.environ.get("R2_SOURCE_DIR", "").strip()
+    if not all((account, access_key, secret_key, bucket)):
+        raise SystemExit(
+            "Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET."
+        )
+    source = Path(source_value).expanduser() if source_value else DEFAULT_SOURCE
+    if not source.is_absolute():
+        source = ROOT / source
+    if not source.is_dir():
+        raise SystemExit("Configured basemap source directory was not found.")
 
-    files = sorted(path for path in SOURCE.rglob("*.png") if path.is_file())
+    files = sorted(path for path in source.rglob("*.png") if path.is_file())
     if not files:
         raise SystemExit("No PNG tiles found; nothing uploaded.")
     total = sum(path.stat().st_size for path in files)
-    print(f"Source: {SOURCE}")
-    print(f"Destination: private bucket {BUCKET}")
+    print("Source directory and private R2 destination are configured.")
     print(f"Tiles: {len(files):,}; bytes: {total:,}; workers: {WORKERS}")
 
     client = boto3.client(
@@ -60,10 +66,10 @@ def main() -> None:
     )
 
     def upload(path: Path) -> tuple[str, int]:
-        key = f"basemap/{path.relative_to(SOURCE).as_posix()}"
+        key = f"basemap/{path.relative_to(source).as_posix()}"
         digest = sha256(path)
         client.upload_file(
-            str(path), BUCKET, key,
+            str(path), bucket, key,
             ExtraArgs={
                 "ContentType": "image/png",
                 "CacheControl": "private, no-store",
