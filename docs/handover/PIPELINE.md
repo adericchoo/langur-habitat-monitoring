@@ -46,3 +46,11 @@ client's data manifest. Do not include raw geometries or private source data in
 Git.
 
 > Data published to the live site before 2026-12-15 may use the older class-1 Forest definition until regenerated.
+
+## Live Forest metric provenance
+
+The live `forest_loss.json` and `annual_compare.json` use Forest as total tree cover (classes 1+2). The method text in the live `forest_loss.json` confirms this definition. The exact run that produced the current live `forest_loss.json` was not preserved; the client should regenerate it and compare the result before publishing.
+
+`habitat_loss.py` (`run_track`) writes the Forest JSON beside its CSV as `forest_loss_2017_2025.json` in the configured output directory (normally `outputs/`). Copying or renaming that file to `data/forest_loss.json` is a manual step; no repository script performs that rename.
+
+The boundary required by `habitat_loss.py` is private and is not in GitHub. The client must receive it by secure transfer and set `--areas` to `<PRIVATE_DATA_ROOT>/study_areas/habitat_areas.geojson`.
