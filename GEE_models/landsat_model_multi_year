@@ -1,0 +1,615 @@
+// ============================================================
+// LANGUR HABITAT CLASSIFICATION, LANDSAT 2000-2016
+//
+// Classes: 1 Forest, 2 Karst forest, 3 Quarry, 4 Agriculture,
+//          5 Urban (buildings), 6 Other (water etc.)
+// Roads are NOT classified. They come from OpenStreetMap snapshots and are
+// added to each year's GeoTIFF as a separate band.
+//
+// DESIGN (mirrors the AE 2017-2025 pipeline)
+//  - Model is trained on MULTI-YEAR labels (2018, 2019, 2020), matching 
+//    each year's labels to its corresponding spectral stack for maximum robustness.
+//  - Model inputs: 6 Landsat SR bands + 7 spectral indices + elevation + slope.
+//    Sensors are harmonised to common band names (TM/ETM+ and OLI/OLI-2 both
+//    become blue, green, red, nir, swir1, swir2), so one model works for 2000-2016.
+//  - Composite = median of a (year-1 .. year+1) window, merged across L5/L7/L8/L9.
+//  - Train/test split is SPATIAL (by ~5 km blocks), not by random pixel, so
+//    neighbouring pixels never land on both sides of the split.
+//  - Independent check: VALIDATE mode scores the model on your hand-drawn 2025
+//    polygons (Landsat 2025 composite).
+//
+// WORKFLOW (set MODE at the top, run, then switch)
+//  1. MODE = 'EVALUATE'    -> accuracy on held-out multi-year spatial blocks
+//  2. MODE = 'VALIDATE'    -> accuracy on your 2025 polygons (independent)
+//  3. MODE = 'CLASSIFY'    -> one asset-export task per year. Run them all.
+//  4. MODE = 'POSTPROCESS' -> one GeoTIFF-export task per year. Run them all.
+//
+// EACH YEARLY GEOTIFF (Int16, nodata = -9999) HAS THESE BANDS, IN ORDER:
+//   class  1 Forest, 2 Karst forest, 3 Quarry, 4 Agriculture, 5 Urban, 6 Other
+//   conf   model probability (0-100) of the assigned class
+//   road   1 = OSM road (buffered), 0 = no road, -9999 if no OSM data for that year
+// ============================================================
+
+// ------------------------------------------------------------
+// 0. SETTINGS
+// ------------------------------------------------------------
+var MODE = 'CLASSIFY';   // 'EVALUATE' -> 'VALIDATE' -> 'CLASSIFY' -> 'POSTPROCESS'
+
+var YEARS = [2000]; // THE YEARS YOUR LABEL GENERATOR PROCESSED
+var TRAIN_YEARS = [2018, 2019, 2020]; 
+
+var VALIDATION_YEAR = 2025;  // year of your hand-drawn polygons (independent check)
+var YEAR_TO_VIEW = 2000;     // year shown on the map
+var WINDOW_YEARS = 1;        // composite = year-1 .. year+1 (3 years of imagery)
+var SCALE = 30;              // Landsat resolution (m)
+
+// Training samples (pixels per class)
+var SAMPLES_TRAIN_FOREST = 3000;
+var SAMPLES_TRAIN_OTHER_CLASSES = 1500;
+var SAMPLES_TEST_PER_CLASS = 400;
+var VAL_SAMPLES_PER_CLASS = 500;   // pixels per class for the 2025 validation
+var NUMBER_OF_TREES = 200;
+var RF_SEED = 7;
+
+// Spatial block split: pixels are grouped into BLOCK_DEG x BLOCK_DEG cells,
+// each cell gets a number 0-9. Cells numbered < TRAIN_BLOCKS go to training.
+var BLOCK_DEG = 0.05;     // ~5.5 km
+var TRAIN_BLOCKS = 8;     // 8 of 10 -> ~80% train / 20% test
+
+// Decision rule: minimum probability for a driver class to be assigned.
+// All zero = plain top class (same as the AE final version).
+var THRESHOLDS = {quarry: 0, urban: 0, agriculture: 0};
+
+// Post-processing
+var SMOOTHING_RADIUS = 2;        // 2 = 5x5 majority filter (5 px = 150 m at 30 m)
+var MIN_KARST_PATCH_PIXELS = 50; // karst patches smaller than this become forest (<= 256)
+
+// ------------------------------------------------------------
+// ASSETS
+// ------------------------------------------------------------
+var BASE = 'projects/YOUR-PROJECT-HERE/assets/';
+var OUTPUT_BASE = 'users/YOUR-ACCOUNT-HERE/';   
+
+// Training labels from the multi-year generator script (UPDATED TO V2)
+var TRAIN_LABELS_ASSET = 'users/YOUR-ACCOUNT-HERE/hybrid_multi_year_training_v2';
+
+// Your hand-drawn 2025 polygons (independent validation only, never trained on)
+var VAL_ASSETS = [
+  {name: 'Forest',      id: 1, asset: BASE + 'training_forests_2025'},
+  {name: 'Quarry',      id: 3, asset: BASE + 'training_quarries_2025'},
+  {name: 'Agriculture', id: 4, asset: BASE + 'training_agriculture_2025'},
+  {name: 'Urban',       id: 5, asset: BASE + 'training_urban_2025'},
+  {name: 'Other',       id: 6, asset: BASE + 'training_others_2025'}
+];
+
+// OSM road snapshots (31 Dec). Years not listed get road = -9999.
+var CURRENT_ROADS = 'projects/YOUR-PROJECT-HERE/assets/osm_roads_2017';
+var OSM_ROADS_ASSETS = {
+  2000: CURRENT_ROADS, 2001: CURRENT_ROADS, 2002: CURRENT_ROADS, 2003: CURRENT_ROADS,
+  2004: CURRENT_ROADS, 2005: CURRENT_ROADS, 2006: CURRENT_ROADS, 2007: CURRENT_ROADS,
+  2008: CURRENT_ROADS, 2009: CURRENT_ROADS, 2010: CURRENT_ROADS, 2011: CURRENT_ROADS,
+  2012: CURRENT_ROADS, 2013: CURRENT_ROADS, 2014: CURRENT_ROADS, 2015: CURRENT_ROADS,
+  2016: CURRENT_ROADS
+};
+var ROAD_BUFFER_M = 5;
+var ROAD_BUFFER_BY_TYPE = {
+  motorway: 12, trunk: 10, primary: 8, secondary: 6,
+  tertiary: 5, unclassified: 5, residential: 5
+};
+
+// Hansen forest loss (map overlay only)
+var HANSEN_ASSET = 'UMD/hansen/global_forest_change_2024_v1_12';
+var HANSEN_LOSS_FROM = 2001;
+var HANSEN_LOSS_TO = 2016;
+var HANSEN_TREECOVER_MIN = 30;
+
+// ------------------------------------------------------------
+// 1. CONSTANTS
+// ------------------------------------------------------------
+var LABELS = [1, 3, 4, 5, 6];
+var NAMES = ['Forest', 'Quarry', 'Agriculture', 'Urban', 'Other'];
+var PROB_BANDS = ['pF', 'pQ', 'pA', 'pU', 'pO'];
+
+var VIS = {
+  min: 1, max: 6,
+  palette: ['90EE90', '006400', 'ff0000', 'ffff00', 'ff8c00', '808080']
+};
+
+// Landsat band harmonisation
+var STD = ['blue', 'green', 'red', 'nir', 'swir1', 'swir2'];
+var BANDS_TM_ETM = ['SR_B1', 'SR_B2', 'SR_B3', 'SR_B4', 'SR_B5', 'SR_B7']; // L5, L7
+var BANDS_OLI    = ['SR_B2', 'SR_B3', 'SR_B4', 'SR_B5', 'SR_B6', 'SR_B7']; // L8, L9
+
+// Every model feature, used to drop sampled pixels that have missing values
+var FEATURE_BANDS = STD.concat(['NDVI', 'NDMI', 'MSAVI', 'BSI', 'CarbonateIndex',
+                                'SWIR_CarbVeg', 'PC4_Proxy', 'Elevation', 'Slope']);
+
+// ------------------------------------------------------------
+// 2. STUDY AREA
+// ------------------------------------------------------------
+var officialCurrentRange = ee.FeatureCollection(
+  'projects/YOUR-PROJECT-HERE/assets/svw_current_langur_range_2020'
+);
+var privateCurrentAreas = ee.FeatureCollection(
+  'projects/YOUR-PROJECT-HERE/assets/svw_current_langur_areas'
+).filterBounds(officialCurrentRange.geometry());
+var studyArea = officialCurrentRange.geometry();
+
+Map.setOptions('SATELLITE');
+Map.centerObject(officialCurrentRange, 9);
+
+// ------------------------------------------------------------
+// 3. FEATURE FUNCTIONS (definitions only, nothing runs yet)
+// ------------------------------------------------------------
+
+// One sensor's collection: cloud/shadow masked, scaled to reflectance, renamed to STD
+function prepLandsat(id, bands, start, end) {
+  return ee.ImageCollection(id)
+    .filterBounds(studyArea)
+    .filterDate(start, end)
+    .map(function(img) {
+      var qa = img.select('QA_PIXEL');
+      var clear = qa.bitwiseAnd(1 << 1).eq(0)   // dilated cloud
+        .and(qa.bitwiseAnd(1 << 3).eq(0))        // cloud
+        .and(qa.bitwiseAnd(1 << 4).eq(0));       // cloud shadow
+      var refl = img.select(bands, STD)
+        .multiply(0.0000275).add(-0.2)
+        .clamp(0.0001, 1);                        // keeps band ratios finite
+      return refl.updateMask(clear);
+    });
+}
+
+// Model inputs: 6 bands + 7 indices + elevation + slope (same for every year)
+function getModelStack(year) {
+  var start = ee.Date.fromYMD(year - WINDOW_YEARS, 1, 1);
+  var end = ee.Date.fromYMD(year + WINDOW_YEARS + 1, 1, 1);
+
+  var col = prepLandsat('LANDSAT/LT05/C02/T1_L2', BANDS_TM_ETM, start, end)
+    .merge(prepLandsat('LANDSAT/LE07/C02/T1_L2', BANDS_TM_ETM, start, end))
+    .merge(prepLandsat('LANDSAT/LC08/C02/T1_L2', BANDS_OLI, start, end))
+    .merge(prepLandsat('LANDSAT/LC09/C02/T1_L2', BANDS_OLI, start, end));
+  var sr = col.median().clip(studyArea);
+
+  var ndvi = sr.normalizedDifference(['nir', 'red']).rename('NDVI');
+  var ndmi = sr.normalizedDifference(['nir', 'swir1']).rename('NDMI');
+  var msavi = sr.expression(
+    '(2 * NIR + 1 - sqrt((2 * NIR + 1) * (2 * NIR + 1) - 8 * (NIR - RED))) / 2',
+    {NIR: sr.select('nir'), RED: sr.select('red')}
+  ).rename('MSAVI');
+  var bsi = sr.expression(
+    '((SWIR1 + RED) - (NIR + BLUE)) / ((SWIR1 + RED) + (NIR + BLUE))',
+    {SWIR1: sr.select('swir1'), RED: sr.select('red'),
+     NIR: sr.select('nir'), BLUE: sr.select('blue')}
+  ).rename('BSI');
+  var carbonateIndex = sr.select('swir1').divide(sr.select('swir2')).rename('CarbonateIndex');
+  var swirContrast = sr.select('swir2').divide(sr.select('nir')).rename('SWIR_CarbVeg');
+  var pc4Proxy = sr.select('swir2').subtract(sr.select('swir1')).rename('PC4_Proxy');
+
+  var dem = ee.Image('USGS/SRTMGL1_003').clip(studyArea);
+
+  return sr
+    .addBands([ndvi, ndmi, msavi, bsi, carbonateIndex, swirContrast, pc4Proxy])
+    .addBands(dem.rename('Elevation').toFloat())
+    .addBands(ee.Terrain.slope(dem).rename('Slope').toFloat())
+    .toFloat();
+}
+
+// OSM road mask for a year: 1 on roads, masked elsewhere. null if no data for that year.
+function buildRoadMask(year) {
+  var path = OSM_ROADS_ASSETS[year];
+  if (!path) { return null; }
+  var roads = ee.FeatureCollection(path);
+  var lookup = ee.Dictionary(ROAD_BUFFER_BY_TYPE);
+  var buffered = roads.map(function(f) {
+    var half = ee.Number(lookup.get(ee.String(f.get('highway')), ROAD_BUFFER_M));
+    return f.buffer(half);
+  });
+  return ee.Image().byte().paint(buffered, 1);
+}
+
+function roadBand(year) {
+  var m = buildRoadMask(year);
+  if (m === null) { return ee.Image.constant(-9999).rename('road'); }
+  return m.unmask(0).rename('road');
+}
+
+// ------------------------------------------------------------
+// 4. TRAINING AND RULE HELPERS
+// ------------------------------------------------------------
+
+// Tag each sampled pixel with a spatial block number 0-9
+function addBlock(f) {
+  var xy = ee.List(f.geometry().coordinates());
+  var bx = ee.Number(xy.get(0)).divide(BLOCK_DEG).floor();
+  var by = ee.Number(xy.get(1)).divide(BLOCK_DEG).floor();
+  return f.set('block', bx.multiply(3).add(by.multiply(7)).mod(10));
+}
+
+// Sample every pixel under the labels (points or polygons), tag blocks
+function samplePixels(stack, fc) {
+  return stack.sampleRegions({
+    collection: fc,
+    properties: ['class'],
+    scale: SCALE,
+    geometries: true,
+    tileScale: 16 // INCREASED TO 16 TO PREVENT MEMORY ERRORS
+  }).filter(ee.Filter.notNull(FEATURE_BANDS)).map(addBlock);
+}
+
+function newForest(mode) {
+  var rf = ee.Classifier.smileRandomForest({numberOfTrees: NUMBER_OF_TREES, seed: RF_SEED});
+  return mode ? rf.setOutputMode(mode) : rf;
+}
+
+// Same rule as the AE pipeline. Returns {label, argmax, conf}.
+function applyRule(stack, classifier, thr) {
+  var pb = stack.classify(classifier).arrayFlatten([PROB_BANDS]);
+  var top = pb.reduce(ee.Reducer.max());
+  var idx = pb.toArray().arrayArgmax().arrayGet([0]);    // 0..4
+  var argmaxLabel = idx.remap([0, 1, 2, 3, 4], LABELS);
+
+  var demote = idx.eq(1).and(top.lt(thr.quarry))
+    .or(idx.eq(2).and(top.lt(thr.agriculture)))
+    .or(idx.eq(3).and(top.lt(thr.urban)));
+
+  var fallback = ee.Image(1).where(pb.select('pO').gt(pb.select('pF')), 6);
+  var label = argmaxLabel.where(demote, fallback);
+
+  var conf = pb.select('pF')
+    .where(label.eq(3), pb.select('pQ'))
+    .where(label.eq(4), pb.select('pA'))
+    .where(label.eq(5), pb.select('pU'))
+    .where(label.eq(6), pb.select('pO'))
+    .multiply(100).round();
+
+  return {label: label, argmax: argmaxLabel, conf: conf};
+}
+
+// Majority filter, then small karst patches -> regular forest
+function cleanClass(cls) {
+  var smoothed = cls.focal_mode({
+    radius: SMOOTHING_RADIUS,
+    kernelType: 'square',
+    iterations: 1
+  });
+  var karstOnly = smoothed.eq(2).selfMask();
+  var karstSize = karstOnly.connectedPixelCount({
+    maxSize: MIN_KARST_PATCH_PIXELS,
+    eightConnected: true
+  });
+  var smallKarst = karstSize.lt(MIN_KARST_PATCH_PIXELS).unmask(0);
+  return smoothed.where(smallKarst, 1).rename('class');
+}
+
+// Score labelled pixels (plain top class) -> error matrix over LABELS
+function scoreFC(fc, classifier) {
+  var scored = fc.classify(classifier).map(function(f) {
+    var p = ee.Array(f.get('classification'));
+    var idx = ee.Number(p.argmax().get(0));
+    return f.set('pred', ee.List(LABELS).get(idx));
+  });
+  return scored.errorMatrix('class', 'pred', LABELS);
+}
+
+var fmt = function(v) { return (v * 100).toFixed(1) + '%'; };
+var perClass = function(arr) {
+  return NAMES.map(function(n, i) { return n + ' ' + fmt(arr[i]); }).join(', ');
+};
+
+function report(title, cm) {
+  print(title + ' confusion matrix (rows = true, cols = predicted, order ' +
+        LABELS.join(', ') + '):', cm);
+  cm.array().evaluate(function(A, err) {
+    if (err) { print(title + ' failed:', err); return; }
+    var n = A.length, correct = 0, total = 0, rec = [], prec = [];
+    for (var j = 0; j < n; j++) {
+      var row = 0, col = 0;
+      for (var i = 0; i < n; i++) {
+        row += A[j][i]; col += A[i][j]; total += A[j][i];
+      }
+      correct += A[j][j];
+      rec.push(row > 0 ? A[j][j] / row : 0);
+      prec.push(col > 0 ? A[j][j] / col : 0);
+    }
+    print(title + '\n' +
+      '  Overall accuracy: ' + fmt(total > 0 ? correct / total : 0) + '\n' +
+      '  Recall: ' + perClass(rec) + '\n' +
+      '  Precision: ' + perClass(prec));
+  });
+}
+
+function legendRow(color, text) {
+  return ui.Panel([
+    ui.Label({style: {backgroundColor: '#' + color, padding: '8px', margin: '0 8px 4px 0'}}),
+    ui.Label({value: text, style: {margin: '0 0 4px 0'}})
+  ], ui.Panel.Layout.Flow('horizontal'));
+}
+
+// ============================================================
+// TRAINING (EVALUATE, VALIDATE and CLASSIFY modes)
+// ============================================================
+if (MODE === 'EVALUATE' || MODE === 'VALIDATE' || MODE === 'CLASSIFY') {
+
+  print('MODE: ' + MODE + ' | training years: ' + TRAIN_YEARS.join(', '));
+
+  // Grab band names from the first training year (they are identical for all years due to harmonization)
+  var allBandNames = getModelStack(TRAIN_YEARS[0]).bandNames();
+  print('Model features:', allBandNames.size());
+
+  // ==========================================
+  // STAGE 1: forest / quarry / agriculture / urban / other
+  // ==========================================
+  var trainLabels = ee.FeatureCollection(TRAIN_LABELS_ASSET);
+
+  var STAGE1_CLASSES = [
+    {name: 'Forest',      id: 1, nTrain: SAMPLES_TRAIN_FOREST},
+    {name: 'Quarry',      id: 3, nTrain: SAMPLES_TRAIN_OTHER_CLASSES},
+    {name: 'Agriculture', id: 4, nTrain: SAMPLES_TRAIN_OTHER_CLASSES},
+    {name: 'Urban',       id: 5, nTrain: SAMPLES_TRAIN_OTHER_CLASSES},
+    {name: 'Other',       id: 6, nTrain: SAMPLES_TRAIN_OTHER_CLASSES}
+  ];
+
+  var trainS1 = ee.FeatureCollection([]);
+  var testS1 = ee.FeatureCollection([]);
+
+  STAGE1_CLASSES.forEach(function(c, idx) {
+    TRAIN_YEARS.forEach(function(yr) {
+      var stackForYear = getModelStack(yr);
+      var classLabelsForYear = trainLabels.filter(ee.Filter.eq('class', c.id))
+                                          .filter(ee.Filter.eq('year', yr));
+      var allPixels = samplePixels(stackForYear, classLabelsForYear);
+      
+      var tr = allPixels.filter(ee.Filter.lt('block', TRAIN_BLOCKS))
+        .randomColumn('r', 100 + idx + yr).limit(c.nTrain, 'r');
+      var te = allPixels.filter(ee.Filter.gte('block', TRAIN_BLOCKS))
+        .randomColumn('r', 200 + idx + yr).limit(SAMPLES_TEST_PER_CLASS, 'r');
+        
+      if (MODE === 'EVALUATE') {
+        print(c.name + ' (' + yr + ') pixels (train, test):', tr.size(), te.size());
+      }
+      trainS1 = trainS1.merge(tr);
+      testS1 = testS1.merge(te);
+    });
+  });
+
+  var rfTrain = newForest('MULTIPROBABILITY')
+    .train({features: trainS1, classProperty: 'class', inputProperties: allBandNames});
+  var rfFinal = newForest('MULTIPROBABILITY')
+    .train({features: trainS1.merge(testS1), classProperty: 'class', inputProperties: allBandNames});
+
+  // ==========================================
+  // STAGE 2: karst (1) vs regular forest (0) - MULTI-YEAR DYNAMIC
+  // ==========================================
+  
+  var trainS2 = ee.FeatureCollection([]);
+  var testS2 = ee.FeatureCollection([]);
+  var nProxyYearly = SAMPLES_TRAIN_OTHER_CLASSES + SAMPLES_TEST_PER_CLASS; // e.g., 1500 + 400 = 1900 per year
+
+  TRAIN_YEARS.forEach(function(yr) {
+    // 1. Build the spectral stack for THIS specific year
+    var stackForYear = getModelStack(yr);
+    
+    // 2. Get Stage 1 prediction for THIS specific year to know where "Forest" is
+    var s1Year = applyRule(stackForYear, rfFinal, THRESHOLDS);
+    var forestMaskYear = s1Year.label.eq(1);
+    
+    // 3. Dynamic temporal stability check for THIS specific year (yr-1, yr, yr+1)
+    var ae_minus_1 = ee.Image(BASE + 'langur_v3_raw_' + (yr - 1)).select(0).rename('class').clip(studyArea);
+    var ae_yr      = ee.Image(BASE + 'langur_v3_raw_' + yr).select(0).rename('class').clip(studyArea);
+    var ae_plus_1  = ee.Image(BASE + 'langur_v3_raw_' + (yr + 1)).select(0).rename('class').clip(studyArea);
+    
+    // Karst must be class 2 in all three years of this specific window
+    var stableKarstYear = ae_minus_1.eq(2).and(ae_yr.eq(2)).and(ae_plus_1.eq(2));
+    
+    // 4. Combine: Stable Karst MUST also be in a location Stage 1 called Forest this year
+    var karstLabelImage = stableKarstYear.rename('karst')
+      .updateMask(forestMaskYear.and(ae_yr.eq(1).or(ae_yr.eq(2))));
+
+    // 5. Sample from the karstLabelImage using THIS year's stack
+    var sampledYear = stackForYear.addBands(karstLabelImage).stratifiedSample({
+      numPoints: 0,
+      classBand: 'karst',
+      classValues: [0, 1],
+      classPoints: [nProxyYearly, nProxyYearly],
+      region: studyArea,
+      scale: SCALE,
+      seed: 100 + yr,
+      geometries: true,
+      tileScale: 16, // INCREASED TO 16
+      dropNulls: true
+    }).map(addBlock);
+
+    // 6. Split into train/test blocks for this year
+    var tr2 = sampledYear.filter(ee.Filter.lt('block', TRAIN_BLOCKS))
+      .randomColumn('r', 100 + yr).limit(nProxyYearly, 'r');
+    var te2 = sampledYear.filter(ee.Filter.gte('block', TRAIN_BLOCKS))
+      .randomColumn('r', 200 + yr).limit(SAMPLES_TEST_PER_CLASS, 'r');
+      
+    trainS2 = trainS2.merge(tr2);
+    testS2 = testS2.merge(te2);
+  });
+
+  // Only print histogram if in EVALUATE mode to save memory during VALIDATE
+  if (MODE === 'EVALUATE') {
+    print('Stage 2 proxy samples (total across all years, class 0 regular, class 1 karst):',
+      trainS2.merge(testS2).aggregate_histogram('karst'));
+  }
+
+  // Train Stage 2 models on the combined multi-year data
+  var stage2Train = newForest(null)
+    .train({features: trainS2, classProperty: 'karst', inputProperties: allBandNames});
+  var stage2Final = newForest(null)
+    .train({features: trainS2.merge(testS2), classProperty: 'karst', inputProperties: allBandNames});
+
+  // ---- Raw 6-class map for any year (bands: class, conf) ----
+  var classifyYear = function(year) {
+    var stack = getModelStack(year);
+    var s1 = applyRule(stack, rfFinal, THRESHOLDS);
+    var karst = stack.updateMask(s1.label.eq(1)).classify(stage2Final).eq(1).unmask(0);
+    var cls = s1.label.where(karst, 2);
+    return ee.Image.cat([cls.rename('class'), s1.conf.rename('conf')])
+      .toByte()
+      .clip(studyArea);
+  };
+}
+
+// ============================================================
+// MODE 1: EVALUATE (held-out multi-year spatial blocks)
+// ============================================================
+if (MODE === 'EVALUATE') {
+
+  report('=== STAGE 1 (held-out multi-year blocks) ===', scoreFC(testS1, rfTrain));
+
+  var cm2 = testS2.classify(stage2Train).errorMatrix('karst', 'classification');
+  print('=== STAGE 2 (karst vs regular forest, proxy labels) ===');
+  print('Accuracy:', cm2.accuracy());
+  print('Confusion Matrix (rows = true, 0 = regular, 1 = karst):', cm2);
+
+  print('NOTE: non-quarry labels come from the AE model, so this measures agreement ' +
+        'with that model. Run VALIDATE for an independent number.');
+
+  Map.addLayer(classifyYear(YEAR_TO_VIEW).select('class'), VIS,
+    'Raw classification ' + YEAR_TO_VIEW, false);
+
+  print('=== EVALUATE COMPLETE ===');
+}
+
+// ============================================================
+// MODE 2: VALIDATE (independent: your hand-drawn 2025 polygons, Landsat 2025)
+// ============================================================
+if (MODE === 'VALIDATE') {
+
+  var valStack = getModelStack(VALIDATION_YEAR);
+  var valFC = ee.FeatureCollection([]);
+
+  VAL_ASSETS.forEach(function(c, idx) {
+    var fc = ee.FeatureCollection(c.asset).map(function(f) { return f.set('class', c.id); });
+    var px = samplePixels(valStack, fc)
+      .randomColumn('r', 300 + idx).limit(VAL_SAMPLES_PER_CLASS, 'r');
+    print(c.name + ' validation pixels:', px.size());
+    valFC = valFC.merge(px);
+  });
+
+  report('=== INDEPENDENT VALIDATION: model trained on ' + TRAIN_YEARS.join(', ') +
+         ', scored on ' + VALIDATION_YEAR + ' polygons ===', scoreFC(valFC, rfFinal));
+
+  print('NOTE: this tests the multi-year -> 2025 transfer. Polygons were drawn at 10 m, ' +
+        'so small features (quarries) include mixed 30 m pixels.');
+}
+
+// ============================================================
+// MODE 3: CLASSIFY (one raw asset per year)
+// ============================================================
+if (MODE === 'CLASSIFY') {
+
+  YEARS.forEach(function(year) {
+    Export.image.toAsset({
+      image: classifyYear(year),
+      description: 'langur_ls_raw_v3_' + year + '_asset',
+      assetId: OUTPUT_BASE + 'langur_ls_raw_v3_' + year,
+      region: studyArea,
+      scale: SCALE,
+      crs: 'EPSG:32648',
+      maxPixels: 1e13,
+      pyramidingPolicy: {'.default': 'mode'}
+    });
+  });
+
+  print('=== CLASSIFY COMPLETE ===');
+  print('Created ' + YEARS.length + ' asset-export tasks (langur_ls_raw_v3_YEAR_asset).');
+  print('Run them all from the Tasks tab. When they have all finished, set MODE = "POSTPROCESS".');
+}
+
+// ============================================================
+// MODE 4: POSTPROCESS (class + conf + road GeoTIFF per year)
+// ============================================================
+if (MODE === 'POSTPROCESS') {
+
+  YEARS.forEach(function(year) {
+    var raw = ee.Image(OUTPUT_BASE + 'langur_ls_raw_v3_' + year);
+
+    var out = ee.Image.cat([
+      cleanClass(raw.select('class')),
+      raw.select('conf'),
+      roadBand(year)
+    ]).toInt16().rename(['class', 'conf', 'road']).clip(studyArea).unmask(-9999);
+
+    Export.image.toDrive({
+      image: out,
+      description: 'langur_ls_v3_' + year + '_light',
+      folder: 'Earth Engine Exports',
+      fileNamePrefix: 'langur_ls_v3_' + year + '_light',
+      region: studyArea,
+      scale: SCALE,
+      crs: 'EPSG:32648',
+      maxPixels: 1e13,
+      fileFormat: 'GeoTIFF',
+      formatOptions: {cloudOptimized: true}
+    });
+  });
+
+  var viewRaw = ee.Image(OUTPUT_BASE + 'langur_ls_raw_v3_' + YEAR_TO_VIEW);
+  Map.addLayer(viewRaw.select('class'), VIS, 'Raw classification ' + YEAR_TO_VIEW, false);
+  Map.addLayer(cleanClass(viewRaw.select('class')), VIS, 'Final clean map ' + YEAR_TO_VIEW, true);
+
+  print('=== POSTPROCESS COMPLETE ===');
+  print('Created ' + YEARS.length + ' GeoTIFF-export tasks (langur_ls_v3_YEAR_light).');
+  print('Run them all from the Tasks tab. Nodata in every band is -9999.');
+}
+
+// ============================================================
+// SHARED: BASEMAP, OVERLAYS, LEGEND
+// ============================================================
+var viewLandsat = getModelStack(YEAR_TO_VIEW).visualize({
+  bands: ['red', 'green', 'blue'], min: 0.02, max: 0.25, gamma: 1.2
+});
+Map.layers().insert(0, ui.Map.Layer(viewLandsat, {}, YEAR_TO_VIEW + ' Landsat basemap', true));
+
+var viewRoadMask = buildRoadMask(YEAR_TO_VIEW);
+if (viewRoadMask !== null) {
+  Map.addLayer(viewRoadMask, {palette: ['ffffff']}, 'OSM roads ' + YEAR_TO_VIEW + ' (buffered)', true);
+}
+
+var gfc = ee.Image(HANSEN_ASSET);
+var hansenLoss = gfc.select('lossyear')
+  .gte(HANSEN_LOSS_FROM - 2000)
+  .and(gfc.select('lossyear').lte(HANSEN_LOSS_TO - 2000))
+  .and(gfc.select('treecover2000').gte(HANSEN_TREECOVER_MIN))
+  .selfMask()
+  .clip(studyArea);
+Map.addLayer(hansenLoss, {palette: ['ff00ff']},
+  'Hansen forest loss ' + HANSEN_LOSS_FROM + '-' + HANSEN_LOSS_TO, false);
+
+Map.addLayer(
+  privateCurrentAreas.style({color: '00ffff', fillColor: '00ffff00', width: 3}),
+  {}, 'Suspected Langur Range (Karst Forest target)', true
+);
+Map.addLayer(
+  officialCurrentRange.style({color: 'ffe600', fillColor: 'ffe60000', width: 2}),
+  {}, 'SVW official range', false
+);
+
+var legend = ui.Panel({
+  style: {position: 'bottom-left', padding: '10px', backgroundColor: 'white'}
+});
+legend.add(ui.Label({
+  value: '6-Class Land Cover',
+  style: {fontWeight: 'bold', fontSize: '14px', margin: '0 0 6px 0'}
+}));
+legend.add(legendRow('90EE90', '1 Forest'));
+legend.add(legendRow('006400', '2 Karst forest (langur habitat)'));
+legend.add(legendRow('ff0000', '3 Quarry'));
+legend.add(legendRow('ffff00', '4 Agriculture'));
+legend.add(legendRow('ff8c00', '5 Urban (buildings)'));
+legend.add(legendRow('808080', '6 Other (water etc.)'));
+legend.add(ui.Label({
+  value: 'Overlays (not classes)',
+  style: {fontWeight: 'bold', fontSize: '12px', margin: '6px 0 4px 0'}
+}));
+legend.add(legendRow('ffffff', 'OSM roads (buffered)'));
+legend.add(legendRow('ff00ff', 'Hansen forest loss'));
+legend.add(ui.Label({
+  value: 'Cyan outline = suspected langur range',
+  style: {fontSize: '11px', margin: '6px 0 0 0'}
+}));
+Map.add(legend);

@@ -1,0 +1,192 @@
+// ============================================================
+// MULTI-YEAR TRAINING LABELS GENERATOR (HYBRID: AE + MANUAL 2019)
+// WITH SPECTRAL VALIDATION (FIXED FOR WATER)
+// ============================================================
+
+// 1. SETTINGS
+var BASE = 'projects/YOUR-PROJECT-HERE/assets/';
+
+var STUDY_AREA = ee.FeatureCollection(
+  'projects/YOUR-PROJECT-HERE/assets/svw_current_langur_range_2020'
+).geometry();
+
+var TRAIN_YEARS = [2018, 2019, 2020]; 
+var AE_PREFIX = BASE + 'langur_v3_raw_';
+var OUTPUT_HYBRID_ASSET = 'users/YOUR-ACCOUNT-HERE/hybrid_multi_year_training_v2';
+
+var N_FOREST = 2000; 
+var N_QUARRY = 1000; 
+var N_OTHER = 1000;  
+var SEED = 7;
+
+var USE_CONF = true;
+var MIN_CONF = {forest: 0, quarry: 70, agriculture: 60, urban: 60, other: 50}; 
+var REQUIRE_YEAR_AGREEMENT = true;
+var PURITY_RADIUS_PX = 1;
+var MIN_PATCH_PX = {quarry: 100, other: 50};
+var EXCLUSION_ASSET = null;
+
+// 2. AE HELPERS
+function loadAE(year) {
+  var raw = ee.Image(AE_PREFIX + year);
+  return raw.select(0)
+    .remap([1, 2, 3, 4, 5, 6], [1, 1, 3, 4, 5, 6])
+    .rename('class')
+    .reproject(raw.projection());
+}
+function loadConf(year) {
+  return ee.Image(AE_PREFIX + year).select(1).rename('conf');
+}
+
+// 3. BUILD THE CLEAN LABEL IMAGE
+function processYear(TRAIN_YEAR) {
+  
+  // ==========================================
+  // SPECIAL CASE: 2019 USES MANUAL LABELS
+  // ==========================================
+  if (TRAIN_YEAR === 2019) {
+    print('Processing 2019: Using MANUAL ground-truth labels');
+    
+    var manualClasses = [
+      {name: 'forests',     id: 1, n: N_FOREST},
+      {name: 'quarries',    id: 3, n: N_QUARRY},
+      {name: 'agriculture', id: 4, n: N_OTHER},
+      {name: 'urban',       id: 5, n: N_OTHER},
+      {name: 'others',      id: 6, n: N_OTHER}
+    ];
+    
+    var samples2019 = ee.FeatureCollection([]);
+    
+    manualClasses.forEach(function(c) {
+      var fc = ee.FeatureCollection(BASE + 'training_' + c.name + '_2019');
+      
+      var pts = ee.Image(1).sampleRegions({
+        collection: fc,
+        scale: 30,
+        geometries: true
+      }).limit(c.n).map(function(f) {
+        // Strip all inherited properties, keep only geometry
+        // Set class/year as explicit Integers to match stratifiedSample output
+        return ee.Feature(f.geometry())
+          .set('class', ee.Number(c.id).toInt())
+          .set('year', ee.Number(TRAIN_YEAR).toInt());
+      });
+      
+      samples2019 = samples2019.merge(pts);
+    });
+    
+    return samples2019;
+  }
+
+  // ==========================================
+  // DEFAULT CASE: 2018 & 2020 USE AE LABELS
+  // ==========================================
+  print('Processing ' + TRAIN_YEAR + ': Using AE labels with spectral validation');
+  
+  var aeT = loadAE(TRAIN_YEAR);
+  
+  var kernel = {radius: PURITY_RADIUS_PX, kernelType: 'square', units: 'pixels'};
+  var labels = aeT.updateMask(aeT.focal_min(kernel).eq(aeT.focal_max(kernel)));
+
+  if (USE_CONF) {
+    var thr = aeT.remap([1, 3, 4, 5, 6],
+      [MIN_CONF.forest, MIN_CONF.quarry, MIN_CONF.agriculture, MIN_CONF.urban, MIN_CONF.other], 0);
+    labels = labels.updateMask(loadConf(TRAIN_YEAR).gte(thr));
+  }
+
+  if (REQUIRE_YEAR_AGREEMENT) {
+    labels = labels
+      .updateMask(aeT.eq(loadAE(TRAIN_YEAR - 1)))
+      .updateMask(aeT.eq(loadAE(TRAIN_YEAR + 1)));
+  }
+
+  function bigPatches(cls, minPx) {
+    return aeT.eq(cls).selfMask()
+      .connectedPixelCount({maxSize: 256, eightConnected: true})
+      .gte(minPx).unmask(0);
+  }
+  labels = labels.updateMask(aeT.neq(3).or(bigPatches(3, MIN_PATCH_PX.quarry)));
+  labels = labels.updateMask(aeT.neq(6).or(bigPatches(6, MIN_PATCH_PX.other)));
+
+  if (EXCLUSION_ASSET) {
+    var exclClass = ee.Image(0).paint(ee.FeatureCollection(EXCLUSION_ASSET), 'class');
+    labels = labels.updateMask(exclClass.neq(aeT));
+  }
+
+  // SPECTRAL VALIDATION
+  var s2_spectral = ee.ImageCollection('COPERNICUS/S2_SR_HARMONIZED')
+    .filterBounds(STUDY_AREA)
+    .filterDate(TRAIN_YEAR + '-01-01', (TRAIN_YEAR + 1) + '-01-01') 
+    .filter(ee.Filter.lt('CLOUDY_PIXEL_PERCENTAGE', 50)) 
+    .median()
+    .divide(10000); 
+
+  var ndvi = s2_spectral.normalizedDifference(['B8', 'B4']).rename('NDVI');
+  var ndbi = s2_spectral.normalizedDifference(['B11', 'B8']).rename('NDBI'); 
+  var ndwi = s2_spectral.normalizedDifference(['B3', 'B8']).rename('NDWI'); 
+
+  var quarrySpectralMask = ndvi.lt(0.30).and(ndbi.gt(-0.1));
+  var waterSpectralMask = ndwi.gt(0.2).and(ndvi.lt(0.1));
+
+  labels = labels.updateMask(aeT.neq(3).or(quarrySpectralMask));
+  labels = labels.updateMask(aeT.neq(6).or(waterSpectralMask));
+
+  var classValues = [1, 3, 4, 5, 6];
+  var classPoints = [N_FOREST, N_QUARRY, N_OTHER, N_OTHER, N_OTHER];
+
+  var samples = labels.stratifiedSample({
+    numPoints: 0,
+    classBand: 'class',
+    classValues: classValues,
+    classPoints: classPoints,
+    region: STUDY_AREA,
+    scale: 30,
+    seed: SEED + TRAIN_YEAR,
+    geometries: true,
+    tileScale: 16, 
+    dropNulls: true
+  }).select(['class']);
+
+  return samples.map(function(f) {
+    return f.set('year', ee.Number(TRAIN_YEAR).toInt());
+  });
+}
+
+// ============================================================
+// 5. EXECUTE LOOP, MERGE, AND NORMALIZE TYPES
+// ============================================================
+var allYearSamples = [];
+
+TRAIN_YEARS.forEach(function(year) {
+  var yearSamples = processYear(year);
+  allYearSamples.push(yearSamples);
+});
+
+// Merge all years
+var mergedData = ee.FeatureCollection(allYearSamples).flatten();
+
+// CRITICAL FIX: Final normalization pass to ensure ALL class/year values 
+// are the exact same Integer type. This prevents the histogram reducer error.
+var finalTrainingData = mergedData.map(function(f) {
+  return ee.Feature(f.geometry())
+    .set('class', ee.Number(f.get('class')).toInt())
+    .set('year', ee.Number(f.get('year')).toInt());
+});
+
+// ============================================================
+// 6. CHECKS AND EXPORT
+// ============================================================
+print('=== MULTI-YEAR GENERATOR COMPLETE ===');
+print('Years processed:', TRAIN_YEARS);
+print('Total points per class across all years:', 
+  finalTrainingData.aggregate_histogram('class'));
+print('Points per year:', 
+  finalTrainingData.aggregate_histogram('year'));
+
+Export.table.toAsset({
+  collection: finalTrainingData,
+  description: 'Export_Hybrid_MultiYear_Training_v2',
+  assetId: OUTPUT_HYBRID_ASSET
+});
+
+print('Run the task in the Tasks tab.');
