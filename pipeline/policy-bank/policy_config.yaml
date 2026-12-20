@@ -3,6 +3,8 @@ note: >
   Every tunable the policy bank uses lives in this file: how many sites are
   briefed, how many options a brief carries, how a change class maps to a loss
   driver, and the wording each triage action leads with.
+  All values are provisional until Save Vietnam's Wildlife has reviewed the
+  first briefs.
 
 # Selection: one brief for every predefined site with at least one scored
 # patch (up to the seven regions in the registry). Policies act on a site or
@@ -96,7 +98,7 @@ grade_legend: >
 caveat: >
   Screening output. Each flagged patch is a suspected land-cover change from
   satellite classification, and the options are matched from a curated case bank
-  by fixed rules. Verify a brief on the ground before acting on it.
+  by fixed rules. Save Vietnam's Wildlife reviews every brief before it is used.
 
 # Display names for the scorer's site ids. The build step writes slugs; the
 # synthetic sample already uses display names, which pass through unchanged.

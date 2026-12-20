@@ -24,6 +24,11 @@ const regionMappings = [
 ] as const
 
 describe('PolicyStep region and pair handling', () => {
+  it('does not fetch an unsupported early-year pair or show another pair\'s policy brief', () => {
+    expect(policyStepSource).toContain('if (!analysisAvailable) return')
+    expect(policyStepSource).toContain('Not available for this year.')
+  })
+
   it.each(regionMappings)('maps Step 00 %s to brief site %s', (id, name, siteId) => {
     expect(policySiteIdForRegion({ id, name, kind: 'predefined' })).toBe(siteId)
   })

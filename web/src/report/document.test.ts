@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildReportDocument } from './document'
 import type { PinnedItem } from './pins'
+import { buildModelConfidenceReport } from './modelConfidence'
 
 const item: PinnedItem = {
   id: 'policy:2018-2024:site:group:case',
@@ -83,5 +84,17 @@ describe('report document source links', () => {
     const rejected = buildReportDocument([{ ...item, image: notApproved }], new Date('2026-12-13T00:00:00Z'), notApproved)
     expect(rejected.sections[0].findings[0].image).toBeUndefined()
     expect(rejected.overviewImage).toBeUndefined()
+  })
+
+  it('adds model confidence to new report payloads while preserving older payloads', () => {
+    const confidence = buildModelConfidenceReport([2011, 2025], undefined)
+    const current = buildReportDocument([item], new Date('2026-12-13T00:00:00Z'), undefined, 'Example site', confidence)
+    expect(current.modelConfidence?.years.map(({ label, year }) => [label, year])).toEqual([
+      ['Earlier', 2011], ['Later', 2025],
+    ])
+    expect(current.sections[0].findings[0].id).toBe(item.id)
+
+    const older = buildReportDocument([item])
+    expect(older).not.toHaveProperty('modelConfidence')
   })
 })

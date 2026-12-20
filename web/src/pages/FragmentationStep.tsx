@@ -10,6 +10,19 @@ import type { SummaryMetric } from '../types/contract'
 import type { MetricSite } from '../types/contract'
 import { useRegion } from '../regions/RegionContext'
 import { habitatLossSiteIdForRegion } from './HabitatLossStep'
+import { availableMapYears } from '../samples/compareYears'
+
+export const FRAGMENTATION_EARLY_SOURCE_NOTE = 'Patch count and edge density are sensitive to the 30 m to 10 m resampling. Treat 2000-2016 values as indicative.'
+
+export function hasFragmentationData(year: number): boolean {
+  return Number.isInteger(year) && year >= 2000 && year <= 2025
+}
+
+export function shouldShowFragmentationSourceCaution(
+  compareOn: boolean, year: number, baselineYear: number, currentYear: number,
+): boolean {
+  return compareOn ? baselineYear < 2017 || currentYear < 2017 : year < 2017
+}
 
 interface CardSpec {
   key: string
@@ -57,11 +70,16 @@ export default function FragmentationStep() {
   const { compareOn, baselineYear, currentYear } = useCompare()
   const { isPinned, toggle, count } = usePins()
   const siteId = habitatLossSiteIdForRegion(activeRegion, sites) ?? 'all-regions-overall'
+  const analysisAvailable = hasFragmentationData(compareOn ? baselineYear : year) &&
+    (!compareOn || hasFragmentationData(currentYear))
   useEffect(() => {
     const controller = new AbortController()
     setSites([])
     setBaselineSites([])
-    setLoading(true)
+    setLoading(analysisAvailable)
+    if (!analysisAvailable) {
+      return () => controller.abort()
+    }
     const shownYear = compareOn ? currentYear : year
     Promise.all([
       loadYear(shownYear, controller.signal),
@@ -74,12 +92,12 @@ export default function FragmentationStep() {
       .catch(() => { if (!controller.signal.aborted) setSites([]) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [year, compareOn, baselineYear, currentYear])
+  }, [year, compareOn, baselineYear, currentYear, analysisAvailable])
 
   // Resolve the Step 00 site; unmatched regions use the overall rollup.
   const site = sites.find((s) => s.id === siteId) ?? sites[0]
   const baselineSite = baselineSites.find((s) => s.id === site?.id)
-  const years = Array.from({ length: 9 }, (_, i) => 2025 - i)
+  const years = [...availableMapYears].sort((a, b) => b - a)
   const valueOf = (metric: string) => site?.metrics.find((x) => x.metric === metric)
 
   return (
@@ -111,13 +129,19 @@ export default function FragmentationStep() {
         <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">Region</span>
         <p className="text-sm text-ink">{activeRegion?.name ?? 'All regions (overall)'}</p>
       </div>
+      <p className="mb-3 text-xs text-secondary">Fragmentation: inside region only.</p>
+      {shouldShowFragmentationSourceCaution(compareOn, year, baselineYear, currentYear) &&
+        <p className="mb-3 rounded-card border border-brd bg-card p-3 text-xs leading-relaxed text-secondary">
+          {FRAGMENTATION_EARLY_SOURCE_NOTE}
+        </p>}
 
-      {!site && <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
+      {!analysisAvailable && <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">Not available for this year.</p>}
+      {analysisAvailable && !site && <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
         {loading ? 'Loading calculated fragmentation metrics…' :
           `Calculated fragmentation metrics for ${compareOn ? `${baselineYear}–${currentYear}` : year} are unavailable. No sample figures are shown.`}
       </p>}
 
-      {site && <div className="space-y-3">
+      {analysisAvailable && site && <div className="space-y-3">
         {CARD_SPECS.map((spec) => {
           const metricRow = valueOf(spec.metric)
           if (!metricRow) return null

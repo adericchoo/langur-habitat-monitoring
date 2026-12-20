@@ -5,7 +5,6 @@ import {
   BASEMAP_BOUNDS,
   BASEMAP_INITIAL_VIEW,
   BASEMAP_TILES_BY_YEAR,
-  resolveBasemapYear,
   satelliteRaster,
 } from '../map/basemap'
 import {
@@ -31,11 +30,11 @@ import protectedAreasJson from '../map/protectedAreas.json'
 
 const protectedAreas = protectedAreasJson as FeatureCollection
 
-// The local map set currently covers 2017–2025. Keep the slider within those
-// years so every frame has a matching satellite image, classifier and driver set.
-const TIMELAPSE_MIN = 2017
+// Satellite and land-cover imagery is available for 2000–2025. Driver layers
+// are available from the first year with a prior-year comparison (2001).
+const TIMELAPSE_MIN = 2000
 const TIMELAPSE_MAX = 2025
-const TIMELAPSE_TICKS = [2017, 2019, 2021, 2023, 2025]
+const TIMELAPSE_TICKS = [2000, 2005, 2010, 2015, 2020, 2025]
 const YEAR_FADE_MS = 800
 
 /**
@@ -231,7 +230,7 @@ export default function StepZeroMap() {
             between them instead of replacing one map with the next. */}
         {(transitionFrom === null ? [year] : [transitionFrom, year]).map((frameYear) => {
           const frameBlend = transitionFrom === null ? 1 : frameYear === year ? blend : 1 - blend
-          const sourceYear = resolveBasemapYear(frameYear)
+          const sourceYear = frameYear
           return (
             <Source
               key={`satellite-${frameYear}`}
@@ -276,7 +275,7 @@ export default function StepZeroMap() {
 
         {/* One GeoJSON source per year, split into styled layers for responsive
             animation. With no region selected, show all available driver areas. */}
-        {showDrivers && privateDataAccess && [
+        {showDrivers && privateDataAccess && year >= 2001 && [
           ...(transitionFrom === null ? [] : [{
             year: transitionFrom,
             features: previousDrivers?.year === transitionFrom ? previousDrivers.features : [],
@@ -373,8 +372,11 @@ export default function StepZeroMap() {
         <BasemapOpacityControl opacity={opacity} onOpacity={setOpacity} />
         <div className="mt-2 rounded-card bg-slate-950/90 p-3 text-xs text-white shadow">
           <label className="flex items-center gap-2"><input type="checkbox" checked={showClassification} onChange={(e) => setShowClassification(e.target.checked)} />Land-cover classes</label>
-          <label className="mt-2 flex items-center gap-2"><input type="checkbox" checked={showDrivers} onChange={(e) => setShowDrivers(e.target.checked)} />Quarry and agriculture</label>
+          {year >= 2001 && <label className="mt-2 flex items-center gap-2"><input type="checkbox" checked={showDrivers} onChange={(e) => setShowDrivers(e.target.checked)} />Quarry and agriculture</label>}
           <label className="mt-2 flex items-center gap-2"><input type="checkbox" checked={showRegionOutlines} onChange={(e) => setShowRegionOutlines(e.target.checked)} />Region + protected-area outlines</label>
+          {year === 2000 && <p className="mt-2 text-slate-300">2000 is the baseline year; annual driver outlines are not available.</p>}
+          {year < 2017 && <p className="mt-2 max-w-56 text-slate-300">2000-2016 outlines come from 30 m Landsat-derived maps resampled to the app grid and differ in source from 2017+; compare with care.</p>}
+          {year >= 2001 && year < 2017 && <p className="mt-2 text-slate-300">Quarry 3 km context: Not available for this year.</p>}
           {!privateDataAccess && <p className="mt-2 max-w-48 text-slate-300">Sign in to view the private driver overlays.</p>}
           {privateDataAccess && drivers.status === 'error' && <p className="mt-2 max-w-48 text-amber-200">Driver layer unavailable for {year}.</p>}
         </div>

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import stepSource from './FragmentationStep.tsx?raw'
 import { habitatLossSiteIdForRegion } from './HabitatLossStep'
 import { groupMetricSites } from '../report/metrics'
+import { availableMapYears, hasAnnualAnalysisData } from '../samples/compareYears'
+import { hasFragmentationData, shouldShowFragmentationSourceCaution, FRAGMENTATION_EARLY_SOURCE_NOTE } from './FragmentationStep'
 import type { SummaryMetric } from '../types/contract'
 
 const row = (study_area: string, value: number): SummaryMetric => ({
@@ -18,6 +21,30 @@ const sites = groupMetricSites([
 ])
 
 describe('Fragmentation Step 00 site mapping', () => {
+  it('supports only available fragmentation years 2000-2025 without widening the shared analysis gate', () => {
+    expect(availableMapYears).toHaveLength(26)
+    expect(availableMapYears[0]).toBe(2000)
+    expect(availableMapYears[25]).toBe(2025)
+    expect(hasFragmentationData(2000)).toBe(true)
+    expect(hasFragmentationData(2016)).toBe(true)
+    expect(hasFragmentationData(2017)).toBe(true)
+    expect(hasFragmentationData(2025)).toBe(true)
+    expect(hasFragmentationData(1999)).toBe(false)
+    expect(hasFragmentationData(2026)).toBe(false)
+    expect(hasAnnualAnalysisData(2016)).toBe(false)
+    expect(stepSource).toContain('const years = [...availableMapYears]')
+    expect(stepSource).toContain('`/data/fragmentation_${year}.json`')
+  })
+
+  it('shows the early-source caution for early single years and Compare pairs only', () => {
+    expect(shouldShowFragmentationSourceCaution(false, 2016, 2017, 2025)).toBe(true)
+    expect(shouldShowFragmentationSourceCaution(false, 2017, 2017, 2025)).toBe(false)
+    expect(shouldShowFragmentationSourceCaution(true, 2025, 2016, 2017)).toBe(true)
+    expect(shouldShowFragmentationSourceCaution(true, 2025, 2017, 2025)).toBe(false)
+    expect(FRAGMENTATION_EARLY_SOURCE_NOTE).toBe('Patch count and edge density are sensitive to the 30 m to 10 m resampling. Treat 2000-2016 values as indicative.')
+    expect(stepSource).toContain('FRAGMENTATION_EARLY_SOURCE_NOTE')
+  })
+
   it.each(regionNames)('maps %s to its matching site and data row', (name) => {
     const id = habitatLossSiteIdForRegion({ name, kind: 'predefined' }, sites)
     const site = sites.find((entry) => entry.id === id)

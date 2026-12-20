@@ -1,7 +1,7 @@
 import { MAP_TOKENS } from '../map/mapTokens'
 
 /** Display status for the driver-site control line (the five states). */
-export type DriverDisplayStatus = 'loading' | 'empty' | 'error' | 'ready'
+export type DriverDisplayStatus = 'loading' | 'empty' | 'error' | 'unavailable' | 'ready'
 
 export interface DriverControlsProps {
   minHa: number
@@ -16,6 +16,7 @@ const MESSAGE: Record<Exclude<DriverDisplayStatus, 'ready'>, string> = {
   loading: 'Loading driver sites…',
   empty: 'No driver polygons available for this year · screening',
   error: 'Driver sites unavailable',
+  unavailable: 'Not available for this year.',
 }
 
 /**

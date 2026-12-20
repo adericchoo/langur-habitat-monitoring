@@ -11,42 +11,24 @@ import type { LayerProps } from 'react-map-gl/maplibre'
 // Extracted here (out of MapStage) so the single-year map and the D2 compare
 // split-map resolve basemaps from ONE source of truth. See docs/basemap-protocol.md
 // for the production (manifest-driven) direction.
-export const BASEMAP_TILES_BY_YEAR: Record<number, string> = {
-  2000: import.meta.env.VITE_BASEMAP_TILES_2000 ?? '/basemap/tiles-2000/{z}/{x}/{y}.png',
-  2017: '/basemap/tiles-2017/{z}/{x}/{y}.png',
-  2018: '/basemap/tiles-2018/{z}/{x}/{y}.png',
-  2019: '/basemap/tiles-2019/{z}/{x}/{y}.png',
-  2020: '/basemap/tiles-2020/{z}/{x}/{y}.png',
-  2021: '/basemap/tiles-2021/{z}/{x}/{y}.png',
-  2022: '/basemap/tiles-2022/{z}/{x}/{y}.png',
-  2023: '/basemap/tiles-2023/{z}/{x}/{y}.png',
-  2024: '/basemap/tiles-2024/{z}/{x}/{y}.png',
-  2025: import.meta.env.VITE_BASEMAP_TILES ?? '/basemap/tiles/{z}/{x}/{y}.png',
-}
+export const BASEMAP_TILES_BY_YEAR: Record<number, string> = Object.fromEntries(
+  Array.from({ length: 2025 - 2000 + 1 }, (_, index) => {
+    const year = 2000 + index
+    const folder = year === 2000 ? 'tiles-2000-landsat' : year === 2025 ? 'tiles' : `tiles-${year}`
+    const template = `/basemap/${folder}/{z}/{x}/{y}.png`
+    return [year, year === 2000
+      ? import.meta.env.VITE_BASEMAP_TILES_2000 ?? template
+      : year === 2025 ? import.meta.env.VITE_BASEMAP_TILES ?? template : template]
+  }),
+)
 
-export const BASEMAP_YEARS = Object.keys(BASEMAP_TILES_BY_YEAR)
-  .map(Number)
-  .sort((a, b) => a - b)
+/** Years with complete pyramids in the current runtime inventory. */
+export const BASEMAP_YEARS = Array.from({ length: 2025 - 2000 + 1 }, (_, index) => 2000 + index)
+export const LATEST_BASEMAP_YEAR = 2025
 
-export const LATEST_BASEMAP_YEAR = BASEMAP_YEARS[BASEMAP_YEARS.length - 1]
-
-// We only have imagery for a few years; snap a requested year to the nearest one
-// that exists (ties go to the earlier year). The requested year still drives the
-// metrics — only the imagery snaps.
-export function resolveBasemapYear(year: number): number {
-  return BASEMAP_YEARS.reduce(
-    (best, y) => (Math.abs(y - year) < Math.abs(best - year) ? y : best),
-    BASEMAP_YEARS[0],
-  )
-}
-
-// For a historical pane (e.g. the compare baseline), prefer the newest basemap at
-// or before the requested year — never show future imagery for a past year. Falls
-// back to the nearest overall when nothing precedes it. So 2017 → 2000, 2025 →
-// 2025 with the current 2000 + 2025 imagery.
-export function resolveBasemapYearAtOrBefore(year: number): number {
-  const atOrBefore = BASEMAP_YEARS.filter((y) => y <= year)
-  return atOrBefore.length ? atOrBefore[atOrBefore.length - 1] : resolveBasemapYear(year)
+/** Missing years use the underlying vector map; never substitute another year's imagery. */
+export function basemapTilesForYear(year: number): string | null {
+  return BASEMAP_YEARS.includes(year) ? BASEMAP_TILES_BY_YEAR[year] ?? null : null
 }
 
 // Geographic extent of the tiled imagery [west, south, east, north]. Without

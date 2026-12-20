@@ -1,0 +1,96 @@
+/* The report chip used to share the sidebar header row with the subtitle,
+   leaving the year selector and notes in a narrow column. Keep the chip at the
+   top-right while allowing this page's copy to use the full header width. */
+aside:has(.habitat-loss-wide-copy) > header {
+  position: relative;
+  display: block;
+}
+
+aside:has(.habitat-loss-wide-copy) > header > div:first-child {
+  width: 100%;
+}
+
+aside:has(.habitat-loss-wide-copy) > header > div:last-child {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+}
+
+aside:has(.habitat-loss-wide-copy) > header h1 {
+  padding-right: 150px;
+}
+
+.habitat-loss-wide-copy {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  flex-direction: column;
+  gap: 8px;
+  text-wrap: pretty;
+}
+
+.habitat-loss-year-picker {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  gap: 4px;
+}
+
+.habitat-loss-year-picker select {
+  min-width: 0;
+}
+
+.habitat-loss-scope {
+  color: var(--color-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.habitat-loss-caution {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-teal-tint);
+  padding: 8px 10px;
+  color: var(--color-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.habitat-loss-nearby-hint {
+  color: var(--color-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.habitat-loss-nearby-hint summary {
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.habitat-loss-nearby-hint p {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+  aside:has(.habitat-loss-wide-copy) > header h1 {
+    padding-right: 0;
+  }
+
+  aside:has(.habitat-loss-wide-copy) > header > div:last-child {
+    position: static;
+    margin-top: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  div.w-\[380px\]:has(> aside:has(.habitat-loss-wide-copy)) {
+    width: min(100vw, 380px);
+  }
+}

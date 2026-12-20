@@ -16,6 +16,7 @@ import logoUrl from './Assets/Logo Suite_Ai for Good_edited.png'
 export interface MapYearContext {
   mapYear: number
   setMapYear: (year: number) => void
+  setHabitatLossMapYear: (year: number) => void
   setMapYearFromApp: (year: number) => void
 }
 
@@ -43,7 +44,7 @@ function AppShell() {
 
   const { items: pinnedItems } = usePins()
   const previousPinnedIdsRef = useRef<ReadonlySet<string>>(new Set())
-  const { compareOn, baselineYear, currentYear, mapYear, setMapYear, setMapYearFromApp, setMapYearForTab } = useCompare()
+  const { compareOn, baselineYear, currentYear, mapYear, setMapYear, setHabitatLossMapYear, setMapYearFromApp, setMapYearForTab } = useCompare()
   useEffect(() => {
     const pinnedYear = mapYearFromNewPins(previousPinnedIdsRef.current, pinnedItems)
     previousPinnedIdsRef.current = new Set(pinnedItems.map((item) => item.id))
@@ -73,7 +74,7 @@ function AppShell() {
           )}
         </main>
         <div className="w-[380px] shrink-0 border-l border-brd">
-          <Outlet context={{ mapYear, setMapYear, setMapYearFromApp } satisfies MapYearContext} />
+          <Outlet context={{ mapYear, setMapYear, setHabitatLossMapYear, setMapYearFromApp } satisfies MapYearContext} />
         </div>
       </div>
       <Stepper

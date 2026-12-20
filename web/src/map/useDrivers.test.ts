@@ -1,10 +1,25 @@
 import { describe, expect, it } from 'vitest'
-import { scopeDriverBlobs } from './useDrivers'
+import { hasQuarryContextForYear, isDriverYearAvailable, scopeDriverBlobs } from './useDrivers'
 import { driverBlobsSample } from '../samples/drivers'
 import type { Region } from '../regions/registry'
 
 const sample = driverBlobsSample.features
 const region = (id: string, kind: Region['kind']): Region => ({ id, name: id, kind })
+
+describe('driver year availability', () => {
+  it('loads annual drivers from 2001 through 2025, with 2000 as a baseline only', () => {
+    expect(isDriverYearAvailable(2000)).toBe(false)
+    expect(isDriverYearAvailable(2001)).toBe(true)
+    expect(isDriverYearAvailable(2025)).toBe(true)
+    expect(isDriverYearAvailable(2026)).toBe(false)
+  })
+
+  it('loads 3 km quarry context only for 2017-2025', () => {
+    expect(hasQuarryContextForYear(2016)).toBe(false)
+    expect(hasQuarryContextForYear(2017)).toBe(true)
+    expect(hasQuarryContextForYear(2025)).toBe(true)
+  })
+})
 
 describe('scopeDriverBlobs', () => {
   it('overall shows every blob (whole landscape)', () => {

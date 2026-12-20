@@ -1,16 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { FeatureCollection } from 'geojson'
 import Map, { Layer, Source, type MapLayerMouseEvent, type MapEvent, type ViewStateChangeEvent } from 'react-map-gl/maplibre'
+import { setColorFunction } from '@geomatico/maplibre-cog-protocol'
 import LayerControl, { type LayerToggle } from './LayerControl'
 import MapLegendCanvas from './MapLegendCanvas'
 import {
   BASEMAP_BOUNDS,
   BASEMAP_INITIAL_VIEW,
-  BASEMAP_TILES_BY_YEAR,
+  basemapTilesForYear,
   LATEST_BASEMAP_YEAR,
-  resolveBasemapYear,
   satelliteRaster,
 } from '../map/basemap'
+import { hasAnnualAnalysisData } from '../samples/compareYears'
+import { useRasterAvailability } from '../map/useRasterAvailability'
 import {
   scrimFill,
   regionOutline,
@@ -23,7 +25,7 @@ import {
   alertPoint,
   labelSymbol,
 } from '../map/layers'
-import { CORRIDOR_STATUSES, DRIVER_HATCH_ID, DRIVER_COLOR, type DriverKind } from '../map/mapTokens'
+import { CORRIDOR_STATUSES, DRIVER_HATCH_ID, DRIVER_COLOR, MAP_TOKENS, type DriverKind } from '../map/mapTokens'
 import { WORLD_RECT, regionHitFill, spotlightFromGeometry } from '../map/spotlight'
 import { ensureHatchImage } from '../map/hatch'
 import { driverSample } from '../map/sampleLayers'
@@ -35,6 +37,8 @@ import { useDrivers, scopeDriverBlobs } from '../map/useDrivers'
 import DriverLayers from './DriverLayers'
 import DriverControls, { type DriverDisplayStatus } from './DriverControls'
 import { usePrivateDataAccess } from '../auth/PrivateDataAccess'
+import { REGIONS } from '../regions/registry'
+import { quarryScopePixelAlpha } from '../report/quarryScope'
 // NOTE: the habitat-extent polygons were removed from this repo (data + full git
 // history) as a precaution — even coarsened karst outlines are not published in
 // the public bundle. So in PRODUCTION this map shows only satellite + scrim +
@@ -60,10 +64,11 @@ export interface MapStageProps {
 }
 
 export default function MapStage({ activeStep, year }: MapStageProps) {
-  const baseYear = resolveBasemapYear(year ?? LATEST_BASEMAP_YEAR)
-  const basemapTiles = BASEMAP_TILES_BY_YEAR[baseYear]
   const classificationYear = year ?? LATEST_BASEMAP_YEAR
+  const baseYear = classificationYear
+  const basemapTiles = basemapTilesForYear(baseYear)
   const classificationCogUrl = `${window.location.origin}/rasters/landcover_${classificationYear}.tif`
+  const quarryScopeUrl = `${window.location.origin}/rasters/quarry_scope_${classificationYear}.tif`
   // Give each year's raster source and style layer distinct MapLibre IDs. Reusing
   // the same IDs while replacing a COG source can leave the old layer detached
   // until the user toggles visibility, which forces MapLibre to rebuild it.
@@ -72,14 +77,39 @@ export default function MapStage({ activeStep, year }: MapStageProps) {
   // DEV-ONLY overlays — sensitive pipeline outputs loaded at runtime from the
   // gitignored web/public/dev/ folder; absent entirely in production builds.
   const privateDataAccess = usePrivateDataAccess()
-  const devPatches = useDevPatches(classificationYear)
-  const devCorridors = useDevCorridors(classificationYear)
+  const patchOverlay = useDevPatches(classificationYear)
+  const corridorOverlay = useDevCorridors(classificationYear)
+  const devPatches = patchOverlay.data
+  const devCorridors = corridorOverlay.data
   const devStudyAreas = useDevStudyAreas()
 
   // Driver blobs (Step 01) — scope the selected year's polygons to the region
   // selected in Step 00; each visible polygon has a clickable detail pin.
   const onHabitatLoss = activeStep === 'habitat-loss' || activeStep === 'report'
   const { activeRegion: region } = useRegion()
+  const quarryScopeColorKey = `${classificationYear}:${region?.id ?? 'none'}:inside-plus-3km`
+  const [readyQuarryScopeColorKey, setReadyQuarryScopeColorKey] = useState('')
+  useEffect(() => {
+    if (!onHabitatLoss || !hasAnnualAnalysisData(classificationYear)) return
+    const regionIds = REGIONS.map((item) => item.id).sort()
+    const selectedRegionId = region?.kind === 'predefined' ? region.id : null
+    const quarryHex = MAP_TOKENS.quarry.replace('#', '')
+    const quarryRgb: [number, number, number] = [
+      parseInt(quarryHex.slice(0, 2), 16),
+      parseInt(quarryHex.slice(2, 4), 16),
+      parseInt(quarryHex.slice(4, 6), 16),
+    ]
+    setColorFunction(quarryScopeUrl, (pixel, color) => {
+      const code = Math.round(pixel[0])
+      const opacity = quarryScopePixelAlpha(code, selectedRegionId, 'inside-plus-3km', regionIds)
+      if (opacity === 0) {
+        color.set([0, 0, 0, 0])
+        return
+      }
+      color.set([...quarryRgb, opacity])
+    })
+    setReadyQuarryScopeColorKey(quarryScopeColorKey)
+  }, [onHabitatLoss, quarryScopeUrl, quarryScopeColorKey, region?.id, region?.kind])
   const drivers = useDrivers(year ?? LATEST_BASEMAP_YEAR)
   const [driverEnabled, setDriverEnabled] = useState<Record<DriverKind, boolean>>({
     quarry: true,
@@ -120,6 +150,10 @@ export default function MapStage({ activeStep, year }: MapStageProps) {
   ])
 
   const isOn = (id: string) => layers.find((l) => l.id === id)?.enabled ?? false
+  const classificationAvailability = useRasterAvailability(
+    classificationYear,
+    privateDataAccess && isOn('classification-2025'),
+  )
   const toggle = (id: string) => {
     if (id === 'quarry' || id === 'agriculture') {
       setDriverEnabled((prev) => ({ ...prev, [id]: !prev[id] }))
@@ -141,6 +175,8 @@ export default function MapStage({ activeStep, year }: MapStageProps) {
   const driverStatus: DriverDisplayStatus =
     drivers.status === 'loading'
       ? 'loading'
+      : drivers.status === 'unavailable'
+        ? 'unavailable'
       : drivers.status === 'error'
         ? 'error'
         : scopedBlobs.length === 0
@@ -220,7 +256,7 @@ export default function MapStage({ activeStep, year }: MapStageProps) {
         attributionControl={false}
         interactiveLayerIds={[
           ...(privateDataAccess && isOn('study-areas') ? ['region-hit'] : []),
-          ...(onHabitatLoss && driverStatus !== 'loading' && driverStatus !== 'error'
+          ...(onHabitatLoss && driverStatus !== 'loading' && driverStatus !== 'error' && driverStatus !== 'unavailable'
             ? ['driver-quarry-fill', 'driver-agriculture-fill']
             : []),
         ]}
@@ -228,7 +264,7 @@ export default function MapStage({ activeStep, year }: MapStageProps) {
         onLoad={onLoad}
       >
         {/* Satellite basemap — first child so it renders UNDER every overlay. */}
-        {isOn('satellite') && (
+        {isOn('satellite') && basemapTiles && (
           <Source
             key={baseYear}
             id="satellite"
@@ -252,7 +288,7 @@ export default function MapStage({ activeStep, year }: MapStageProps) {
 
         {/* The selected year's classifier is served from private R2 by the Worker.
             Keep it above the scrim and reload the source whenever the year changes. */}
-        {isOn('classification-2025') && (
+        {isOn('classification-2025') && classificationAvailability === 'available' && (
           <Source
             key={classificationSourceId}
             id={classificationSourceId}
@@ -287,13 +323,6 @@ export default function MapStage({ activeStep, year }: MapStageProps) {
           </Source>
         )}
 
-        {/* Protected areas — dashed cyan line, reference context. */}
-        {isOn('pa') && (
-          <Source id="pa" type="geojson" data={protectedAreas}>
-            <Layer {...protectedLine()} />
-          </Source>
-        )}
-
         {/* DEV-ONLY: analysis regions. Hit target + inactive outlines go down
             first; the spotlight dims outside the active region; the active outline
             and labels sit on top so they stay bright. */}
@@ -308,14 +337,6 @@ export default function MapStage({ activeStep, year }: MapStageProps) {
         {privateDataAccess && isOn('study-areas') && spotlight && (
           <Source id="spotlight" type="geojson" data={spotlight}>
             <Layer {...spotlightMask()} />
-          </Source>
-        )}
-
-        {/* Active-region highlight + region labels, on top. */}
-        {privateDataAccess && isOn('study-areas') && devStudyAreas && (
-          <Source id="study-areas-top" type="geojson" data={devStudyAreas}>
-            <Layer {...{ ...regionActiveOutline(), filter: regionActiveFilter }} />
-            <Layer {...labelSymbol('name')} />
           </Source>
         )}
 
@@ -335,17 +356,40 @@ export default function MapStage({ activeStep, year }: MapStageProps) {
             onPin={setPinnedDriverId}
           />
         )}
+        {onHabitatLoss && driverEnabled.quarry && readyQuarryScopeColorKey === quarryScopeColorKey && (
+          <Source
+            key={`quarry-scope-${quarryScopeColorKey}`}
+            id={`quarry-scope-${classificationYear}`}
+            type="raster"
+            url={`cog://${quarryScopeUrl}`}
+            tileSize={256}
+          >
+            <Layer id={`quarry-scope-layer-${classificationYear}`} type="raster" paint={{ 'raster-opacity': 1 }} />
+          </Source>
+        )}
+        {/* Keep dashed boundaries and the selected-region outline over the quarry tint. */}
+        {isOn('pa') && (
+          <Source id="pa" type="geojson" data={protectedAreas}>
+            <Layer {...protectedLine()} />
+          </Source>
+        )}
+        {privateDataAccess && isOn('study-areas') && devStudyAreas && (
+          <Source id="study-areas-top" type="geojson" data={devStudyAreas}>
+            <Layer {...{ ...regionActiveOutline(), filter: regionActiveFilter }} />
+            <Layer {...labelSymbol('name')} />
+          </Source>
+        )}
       </Map>
 
       <LayerControl
         layers={[
           ...layers.map((l) => {
-            if (l.id === 'satellite') return { ...l, label: `Satellite ${baseYear}` }
+            if (l.id === 'satellite') return { ...l, label: basemapTiles ? `Satellite ${baseYear}` : `Satellite unavailable for ${baseYear}` }
             if (l.id === 'classification-2025') return { ...l, label: `Land-cover classes ${classificationYear}` }
             return l
           }),
           // Driver toggles only on Step 01, defaulting on.
-          ...(onHabitatLoss
+          ...(onHabitatLoss && classificationYear >= 2001 && classificationYear <= 2025
             ? [
                 { id: 'quarry', label: `Quarry (${classificationYear === 2017 ? '2017 baseline' : `${classificationYear - 1}–${classificationYear}`} screening)`, enabled: driverEnabled.quarry },
                 { id: 'agriculture', label: `Agriculture (${classificationYear === 2017 ? '2017 baseline' : `${classificationYear - 1}–${classificationYear}`} screening)`, enabled: driverEnabled.agriculture },
@@ -354,11 +398,35 @@ export default function MapStage({ activeStep, year }: MapStageProps) {
         ]}
         onToggle={toggle}
         footer={
-          onHabitatLoss ? (
-            <DriverControls minHa={minHa} onMinHa={setMinHa} status={driverStatus} count={scopedBlobs.length} />
-          ) : undefined
+          <>
+            {onHabitatLoss && (classificationYear === 2000 ? (
+              <p className="text-xs text-secondary">2000 is the baseline year; annual driver outlines are not available.</p>
+            ) : (
+              <DriverControls minHa={minHa} onMinHa={setMinHa} status={driverStatus} count={scopedBlobs.length} />
+            ))}
+            {classificationYear < 2017 && (
+              <p className="mt-2 text-xs text-secondary">2000-2016 outlines come from 30 m Landsat-derived maps resampled to the app grid and differ in source from 2017+; compare with care.</p>
+            )}
+            {onHabitatLoss && classificationYear >= 2001 && classificationYear < 2017 && (
+              <p className="mt-2 text-xs text-secondary">Quarry 3 km context: Not available for this year.</p>
+            )}
+            {onHabitatLoss && driverEnabled.quarry && visibleBlobs.some((blob) => blob.properties.scope === 'within-3km') && (
+              <p className="mt-2 border-t border-brd pt-2 text-xs text-secondary">Dashed outline: quarries within 3 km</p>
+            )}
+            {privateDataAccess && (
+              (isOn('patches') && patchOverlay.loading || isOn('corridors-dev') && corridorOverlay.loading) &&
+              <p className="mt-2 border-t border-brd pt-2 text-xs text-secondary">Loading outlines...</p>
+            )}
+          </>
         }
       />
+
+      {isOn('classification-2025') && classificationAvailability === 'missing' && (
+        <div className="absolute left-3 top-16 z-20 rounded-card border border-brd bg-card/95 px-3 py-2 text-xs text-secondary">Not available for this year.</div>
+      )}
+      {isOn('classification-2025') && classificationAvailability === 'checking' && (
+        <div className="absolute left-3 top-16 z-20 rounded-card border border-brd bg-card/95 px-3 py-2 text-xs text-secondary">Checking land-cover data…</div>
+      )}
 
       {/* Token-driven legend; shows only the groups whose layers are on. */}
       <div className="absolute bottom-3 left-3 z-10">

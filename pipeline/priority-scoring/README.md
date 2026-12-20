@@ -18,14 +18,6 @@ WDPA / site polygons   ─┘       (4a: collate)        (the contract)         
   mean across T/V/E/G, tiers P1/P2/P3. Re-running with new weights takes
   seconds and never touches a raster.
 
-Three documents cover this step; read the one that matches your question:
-
-| Document | Answers |
-| --- | --- |
-| this README | what the step is, how to run it, what the current run's limits are |
-| [READING_THE_OUTPUTS.md](READING_THE_OUTPUTS.md) | how to read the ranked list, tiers, reasons and dimensions |
-| [CALCULATIONS.md](CALCULATIONS.md) | the exact formulas, and how to change weights, anchors or indicators |
-
 The scorer writes three files into the folder of its output path:
 
 | file | for | contents |
@@ -45,11 +37,8 @@ The `hotspot_id` is what lets someone in the field find the specific patch.
 
 Like the CSVs, it contains no coordinates.
 
-**Maintaining or changing the scoring?** [CALCULATIONS.md](CALCULATIONS.md)
-gives every formula (value functions, within-dimension averaging, the
-weighted geometric mean, tiers and reasons), the design rationale behind
-them, and a checklist for each kind of change: new weights, new anchors, a
-new indicator, new ordinal vocabulary.
+The full design rationale lives in the team's framework doc
+(hotspot-priority-scoring-framework).
 
 ## Running it
 
@@ -70,22 +59,6 @@ rasters from the GEE exports (`SVW data/classifications/`). **None of that
 data, and none of the outputs, belong in this repository** — hotspot rows
 carry precise quarry coordinates, and the repo policy (SECURITY.md) keeps
 precise location data out of git. `outputs/` is gitignored accordingly.
-
-## Dashboard export
-
-`risk_summary.py` collapses the scorer's per-patch output to one card per
-site for the dashboard's Habitat risk step: each site is read through its
-most urgent patch, whose four dimension reads, priority and tier become the
-card's dimensions, 0-1 score and High/Med/Low band. Confidence is the share
-of the scorer's indicators present for that patch, reported separately from
-the score, with "verify first" set for historically-occupied but unsurveyed
-sites. The file carries no coordinates. The dashboard reads a committed copy
-at `web/src/results/risk-dashboard-2025.json`; to update it, copy a new
-run's `outputs/risk-dashboard.json` over that file.
-
-```bash
-python risk_summary.py outputs/hotspots-scored.csv outputs/hotspots-scoring-input.csv
-```
 
 ## Classification raster encoding
 

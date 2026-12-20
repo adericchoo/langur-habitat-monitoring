@@ -5,6 +5,7 @@ import { usePins } from '../report/pins'
 import type policyResult from '../../../pipeline/policy-bank/results/policy-briefs-2025.json'
 import { useCompare } from '../compare/CompareContext'
 import { useRegion } from '../regions/RegionContext'
+import { analysisYearsIncluding, hasAnnualAnalysisData } from '../samples/compareYears'
 import { buildPolicyLimitationsText } from '../report/policyDisplay'
 import { deepLink } from '../lib/deepLink'
 import type { PolicyCitation } from '../components/PolicyBox'
@@ -81,19 +82,22 @@ export default function PolicyStep() {
   const comparisonTriggerRef = useRef<HTMLButtonElement>(null)
   const comparisonControlsId = useId()
   const { isPinned, toggle, count } = usePins()
-  const { baselineYear, currentYear, setBaselineYear, setCurrentYear, availableYears } = useCompare()
+  const { baselineYear, currentYear, setBaselineYear, setCurrentYear } = useCompare()
   const { activeRegion } = useRegion()
   const [loaded, setLoaded] = useState<typeof policyResult | null>(null)
   const [pending, setPending] = useState(false)
+  const analysisAvailable = hasAnnualAnalysisData(baselineYear) && hasAnnualAnalysisData(currentYear)
+  const policyYearOptions = analysisYearsIncluding(baselineYear, currentYear)
   useEffect(() => {
     const controller = new AbortController()
     setLoaded(null)
-    setPending(true)
+    setPending(analysisAvailable)
+    if (!analysisAvailable) return () => controller.abort()
     loadPolicyPair(`/dev/policy-briefs-${baselineYear}-${currentYear}.json`, controller.signal)
       .then((value) => { if (!controller.signal.aborted) setLoaded(value) })
       .finally(() => { if (!controller.signal.aborted) setPending(false) })
     return () => controller.abort()
-  }, [baselineYear, currentYear])
+  }, [baselineYear, currentYear, analysisAvailable])
   const selectedSiteId = policySiteIdForRegion(activeRegion)
   const brief = policyBriefForRegion(loaded?.briefs, activeRegion)
 
@@ -132,39 +136,41 @@ export default function PolicyStep() {
           className="mt-3 border-t border-brd pt-3"
           aria-labelledby={`${comparisonControlsId}-heading`}
         >
-          <h3 id={`${comparisonControlsId}-heading`} className="text-sm font-semibold text-navy">
-            Choose map years to compare
-          </h3>
-          <div
-            className="mt-2 grid gap-2"
-            style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))' }}
-          >
-            <label htmlFor={`${comparisonControlsId}-earlier`} className="text-xs text-secondary">
-              Earlier map
-              <select
-                id={`${comparisonControlsId}-earlier`}
-                value={baselineYear}
-                onChange={(event) => setBaselineYear(Number(event.target.value))}
-                className="mt-1 w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
-              >
-                {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
-              </select>
-            </label>
-            <label htmlFor={`${comparisonControlsId}-later`} className="text-xs text-secondary">
-              Later map
-              <select
-                id={`${comparisonControlsId}-later`}
-                value={currentYear}
-                onChange={(event) => setCurrentYear(Number(event.target.value))}
-                className="mt-1 w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
-              >
-                {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
-              </select>
-            </label>
-          </div>
-          <p className="mt-2 text-xs text-secondary">
-            Loads the saved screening brief for the selected comparison.
-          </p>
+          {!analysisAvailable ? <p className="text-sm text-secondary">Not available for this year.</p> : <>
+            <h3 id={`${comparisonControlsId}-heading`} className="text-sm font-semibold text-navy">
+              Choose map years to compare
+            </h3>
+            <div
+              className="mt-2 grid gap-2"
+              style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 12rem), 1fr))' }}
+            >
+              <label htmlFor={`${comparisonControlsId}-earlier`} className="text-xs text-secondary">
+                Earlier map
+                <select
+                  id={`${comparisonControlsId}-earlier`}
+                  value={baselineYear}
+                  onChange={(event) => setBaselineYear(Number(event.target.value))}
+                  className="mt-1 w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+                >
+                  {policyYearOptions.map((year) => <option key={year} value={year}>{year}</option>)}
+                </select>
+              </label>
+              <label htmlFor={`${comparisonControlsId}-later`} className="text-xs text-secondary">
+                Later map
+                <select
+                  id={`${comparisonControlsId}-later`}
+                  value={currentYear}
+                  onChange={(event) => setCurrentYear(Number(event.target.value))}
+                  className="mt-1 w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal focus-visible:ring-offset-2"
+                >
+                  {policyYearOptions.map((year) => <option key={year} value={year}>{year}</option>)}
+                </select>
+              </label>
+            </div>
+            <p className="mt-2 text-xs text-secondary">
+              Loads the saved screening brief for the selected comparison.
+            </p>
+          </>}
           <div className="mt-3 flex justify-end">
             <button
               type="button"
@@ -179,7 +185,10 @@ export default function PolicyStep() {
           </div>
         </div>
       </section>
-      {!loaded ? (
+      <p className="mb-3 text-xs text-secondary">Policy: inside region only.</p>
+      {!analysisAvailable ? (
+        <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">Not available for this year.</p>
+      ) : !loaded ? (
         <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
           {pending
             ? `Loading policy calculations for ${baselineYear}→${currentYear}…`

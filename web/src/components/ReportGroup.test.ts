@@ -37,4 +37,14 @@ describe('ReportGroup pinned rows', () => {
     expect(markup).toContain('Conditions to confirm first')
     expect(markup).toContain('Policy option · Tam Diep · 2018 to 2024')
   })
+
+  it('renders a cross-source notice above the pinned figures', () => {
+    const notice = '2000–2016 maps use 30 m Landsat-derived land cover, resampled to the app grid. 2017–2025 maps use a different 10 m source. Differences between the two may reflect the change of source and classification, not only real change on the ground. Treat these figures as indicative, not as validated change estimates.'
+    const markup = renderToStaticMarkup(createElement(ReportGroup, {
+      title: 'Compare',
+      items: [{ label: 'Forest gross loss', value: '42 ha', layer: 'Forest', area: 'Kim Bang', period: '2016 to 2017', notice }],
+    }))
+    expect(markup.indexOf(notice)).toBeLessThan(markup.indexOf('42 ha'))
+    expect(markup).toContain('role="note"')
+  })
 })

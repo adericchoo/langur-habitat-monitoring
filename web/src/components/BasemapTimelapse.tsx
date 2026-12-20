@@ -3,8 +3,8 @@ import { MAP_TOKENS } from '../map/mapTokens'
 
 /**
  * Step Zero timelapse scrubber (bottom): drags/plays through years that have
- * matching satellite, classification and driver layers. The year lives in the
- * parent and drives those map sources; this owns the play/drag UX and ticks.
+ * satellite and land-cover imagery. Driver layers are available for 2017-2025.
+ * The year lives in the parent and drives map sources; this owns play/drag UX.
  */
 export interface BasemapTimelapseProps {
   year: number
@@ -96,7 +96,7 @@ export default function BasemapTimelapse({
           value={year}
           onChange={(e) => onYear(Number(e.target.value))}
           aria-label="Map timelapse year"
-          aria-valuetext={`${year}, satellite, land cover and driver layers`}
+          aria-valuetext={year < 2017 ? `${year}, satellite and land cover` : `${year}, satellite, land cover and driver layers`}
           className="mt-[-9px] w-full accent-teal"
         />
         <div className="mt-1 flex justify-between text-[10px]" style={{ color: MAP_TOKENS.region }}>

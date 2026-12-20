@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import type { MapYearContext } from '../App'
-import { availableCompareYears } from '../samples/compareYears'
+import { availableAnalysisYears } from '../samples/compareYears'
 import Sidebar from '../components/Sidebar'
 import ReportGroup, { type ReportItem } from '../components/ReportGroup'
 import { usePins, type PinnedItem } from '../report/pins'
@@ -10,6 +10,10 @@ import { buildReportDocument, type ReportDocument } from '../report/document'
 import ReportPreview from '../report/ReportPreview'
 import ReportImagePicker from '../report/ReportImagePicker'
 import { useRegion } from '../regions/RegionContext'
+import { CROSS_SOURCE_COMPARE_NOTICE, isCrossSourceComparePeriod } from '../compare/compareSourceNotice'
+import { useCompare } from '../compare/CompareContext'
+import { buildModelConfidenceReport } from '../report/modelConfidence'
+import { buildInternalTestMetricsReport } from '../report/internalTestMetrics'
 
 // Steps that can contribute pinned items (everything but Report itself), in
 // journey order so the report reads top-to-bottom like the workflow.
@@ -36,6 +40,8 @@ export function toRow(item: PinnedItem): ReportItem {
     layer,
     area: item.area,
     period,
+    notice: item.source.includes('annual_compare.py') && item.period && isCrossSourceComparePeriod(item.period.start, item.period.end)
+      ? CROSS_SOURCE_COMPARE_NOTICE : undefined,
   }
 }
 
@@ -62,15 +68,52 @@ function habitatLossMetricLabel(label: string, layer: string): string {
  *  by step and assembles a preview on demand. */
 export default function ReportStep() {
   const { mapYear, setMapYear } = useOutletContext<MapYearContext>()
+  const { compareOn, baselineYear, currentYear } = useCompare()
   const { activeRegion } = useRegion()
   const { items, count, setImage, overviewImage, setOverviewImage } = usePins()
   const [report, setReport] = useState<ReportDocument | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
+  const [generating, setGenerating] = useState(false)
 
   const grouped = REPORT_STEPS.map((step) => ({
     step,
     rows: items.filter((i) => i.step === step.slug).map(toRow),
   })).filter((g) => g.rows.length > 0)
+
+  async function generateReport() {
+    setGenerating(true)
+    try {
+      const pinnedPair = items.find((item) =>
+        (item.step === 'habitat-loss' || item.step === 'fragmentation') &&
+        item.period && item.period.start < item.period.end)?.period
+      const years = compareOn ? [baselineYear, currentYear]
+        : pinnedPair ? [pinnedPair.start, pinnedPair.end] : [mapYear]
+      let data: unknown
+      let internalTestData: unknown
+      try {
+        const response = await fetch('/data/class_confidence.json', {
+          credentials: 'include', cache: 'no-store',
+        })
+        if (response.ok) data = await response.json()
+      } catch {
+        data = undefined
+      }
+      try {
+        const response = await fetch('/data/internal_test_metrics.json', {
+          credentials: 'include', cache: 'no-store',
+        })
+        if (response.ok) internalTestData = await response.json()
+      } catch {
+        internalTestData = undefined
+      }
+      const modelConfidence = buildModelConfidenceReport(years, data)
+      const internalTestMetrics = buildInternalTestMetricsReport(internalTestData)
+      setReport(buildReportDocument(items, new Date(), overviewImage, activeRegion?.name, modelConfidence, internalTestMetrics))
+      setPreviewOpen(true)
+    } finally {
+      setGenerating(false)
+    }
+  }
 
   return (
     <Sidebar
@@ -87,7 +130,7 @@ export default function ReportStep() {
         <select value={mapYear} onChange={(event) => setMapYear(Number(event.target.value))}
           aria-label="Report map year"
           className="rounded-pill border border-brd bg-card px-2 py-1 font-semibold text-ink">
-          {[...availableCompareYears].sort((a, b) => b - a).map((year) => <option key={year} value={year}>{year}</option>)}
+          {[...availableAnalysisYears].sort((a, b) => b - a).map((year) => <option key={year} value={year}>{year}</option>)}
         </select>
       </label>
       {items.length === 0 ? (
@@ -119,13 +162,11 @@ export default function ReportStep() {
 
           <button
             type="button"
-            onClick={() => {
-              setReport(buildReportDocument(items, new Date(), overviewImage, activeRegion?.name))
-              setPreviewOpen(true)
-            }}
+            onClick={() => { void generateReport() }}
+            disabled={generating}
             className="w-full rounded-pill bg-navy px-4 py-2 text-sm font-semibold text-card hover:opacity-90"
           >
-            {report === null ? 'Generate report' : 'Regenerate report'}
+            {generating ? 'Generating report…' : report === null ? 'Generate report' : 'Regenerate report'}
           </button>
 
           {report !== null && (

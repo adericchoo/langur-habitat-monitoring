@@ -6,43 +6,72 @@ import { usePrivateDataAccess } from '../auth/PrivateDataAccess'
  * Load the local, gitignored year-specific GeoJSON. Missing data must be visible
  * as unavailable rather than silently substituting a different time period.
  */
-export type DriverStatus = 'loading' | 'ready' | 'error'
+export type DriverStatus = 'loading' | 'ready' | 'error' | 'unavailable'
 
 export interface DriversResult {
   status: DriverStatus
   blobs: DriverFeature[]
+  /** Quarry 3 km context is published only for 2017-2025. */
+  quarryContextAvailable: boolean | null
+}
+
+export function isDriverYearAvailable(year: number): boolean {
+  return year >= 2001 && year <= 2025
+}
+
+export function hasQuarryContextForYear(year: number): boolean {
+  return year >= 2017 && year <= 2025
 }
 
 export function useDrivers(year: number): DriversResult {
   const enabled = usePrivateDataAccess()
-  const [state, setState] = useState<DriversResult>({ status: 'loading', blobs: [] })
+  const [state, setState] = useState<DriversResult>({ status: 'loading', blobs: [], quarryContextAvailable: null })
 
   useEffect(() => {
     let alive = true
-    if (!enabled) {
-      setState({ status: 'error', blobs: [] })
+    if (!isDriverYearAvailable(year)) {
+      setState({ status: 'unavailable', blobs: [], quarryContextAvailable: false })
       return () => { alive = false }
     }
-    setState({ status: 'loading', blobs: [] })
-    fetch(`/data/drivers/drivers_${year}.geojson`)
-      .then((r) => {
-        if (!r.ok) throw new Error(`Driver data for ${year} unavailable (${r.status})`)
-        return r.json() as Promise<DriverCollection>
+    if (!enabled) {
+      setState({ status: 'error', blobs: [], quarryContextAvailable: false })
+      return () => { alive = false }
+    }
+    setState({ status: 'loading', blobs: [], quarryContextAvailable: null })
+    const load = hasQuarryContextForYear(year)
+      ? Promise.all([
+          fetch(`/data/drivers/drivers_${year}.geojson`),
+          fetch(`/data/quarry-3km/quarries_${year}.geojson`),
+        ]).then(async ([driversResponse, nearbyResponse]) => {
+          if (!driversResponse.ok) throw new Error(`Driver data for ${year} unavailable (${driversResponse.status})`)
+          if (!nearbyResponse.ok) throw new Error(`Quarry data for ${year} unavailable (${nearbyResponse.status})`)
+          const [drivers, nearby] = await Promise.all([
+            driversResponse.json() as Promise<DriverCollection>,
+            nearbyResponse.json() as Promise<DriverCollection>,
+          ])
+          return { collection: { ...drivers, features: [...drivers.features, ...nearby.features] }, quarryContextAvailable: true }
+        })
+      : fetch(`/data/drivers/drivers_${year}.geojson`).then(async (driversResponse) => {
+        if (!driversResponse.ok) throw new Error(`Driver data for ${year} unavailable (${driversResponse.status})`)
+        return { collection: await driversResponse.json() as DriverCollection, quarryContextAvailable: false }
       })
-      .then((json) => {
+    load.then(({ collection, quarryContextAvailable }) => {
         if (!alive) return
-        const feats = json && Array.isArray(json.features) ? json.features : []
+        const feats = collection && Array.isArray(collection.features) ? collection.features : []
         if (!feats.length) throw new Error(`Driver data for ${year} contains no features`)
         // Namespacing prevents a pin from a previous year opening on the new map.
         const yearFeatures = feats.map((feature) => ({
           ...feature,
-          properties: { ...feature.properties, id: `${year}-${feature.properties.id}` },
+          properties: {
+            ...feature.properties,
+            id: `${year}-${feature.properties.scope === 'within-3km' ? 'nearby-' : ''}${feature.properties.id}`,
+          },
         }))
-        setState({ status: 'ready', blobs: yearFeatures })
+        setState({ status: 'ready', blobs: yearFeatures, quarryContextAvailable })
       })
       .catch(() => {
         if (!alive) return
-        setState({ status: 'error', blobs: [] })
+        setState({ status: 'error', blobs: [], quarryContextAvailable: false })
       })
     return () => {
       alive = false

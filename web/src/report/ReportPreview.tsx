@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import type { PinnedItem } from './pins'
 import type { ReportDocument } from './document'
+import { quarryBasisDisplay, QUARRY_METHOD_NOTE } from './quarryScope'
 import { parsePolicyLimitations, safeSourceHref } from './policyDisplay'
 import {
   cleanReportText,
@@ -19,6 +20,8 @@ import {
   uniqueSectionCaveats,
 } from './reportDisplay'
 import './report-preview.css'
+import { CROSS_SOURCE_COMPARE_NOTICE, isCrossSourceComparePeriod } from '../compare/compareSourceNotice'
+import { INTERNAL_TEST_METRICS_CAPTION } from './internalTestMetrics'
 
 function displayValue(item: PinnedItem) {
   if (item.value) return formatReportValue(item.value, item.unit)
@@ -31,6 +34,17 @@ function displayPeriod(item: PinnedItem) {
   return item.period.start === item.period.end
     ? String(item.period.end)
     : `${item.period.start} to ${item.period.end}`
+}
+
+function isQuarryFinding(item: PinnedItem): boolean {
+  return item.step === 'habitat-loss' && /quarry footprint/i.test(item.label)
+}
+
+function glanceDescription(item: PinnedItem): string {
+  const base = reportGlanceDescription(item.label, item.area, item.step)
+  return isQuarryFinding(item)
+    ? `${base} · Quarry: ${quarryBasisDisplay(item.quarryBasis ?? 'inside-only')}`
+    : base
 }
 
 export function formatReportGeneratedAt(isoTime: string) {
@@ -54,10 +68,11 @@ export default function ReportPreview({ report, onClose }: {
     return () => window.removeEventListener('keydown', handleKey)
   }, [onClose])
 
-  const figures = report.sections.flatMap((section) => section.findings)
-    .filter((item) => item.value !== undefined)
-    .slice(0, 4)
+  const allFindings = report.sections.flatMap((section) => section.findings)
+  const figures = allFindings.filter((item) => item.value !== undefined).slice(0, 4)
+  const quarryFigures = allFindings.filter(isQuarryFinding)
   const overviewImage = report.overviewImage?.approvedForReport ? report.overviewImage : undefined
+  const internalMetrics = report.internalTestMetrics?.metrics ?? null
   const caveats = uniqueSectionCaveats(report.sections.map((section) => section.step))
   const limitationEntries = new Map<string, { grade?: string; caveat: boolean }>()
   for (const caveat of caveats) limitationEntries.set(caveat, { caveat: true })
@@ -115,7 +130,7 @@ export default function ReportPreview({ report, onClose }: {
                 {figures.map((item) => (
                   <div className="report-glance-card" key={item.id}>
                     <strong>{reportGlanceValue(item.value, item.unit, item.step)}</strong>
-                    <span>{reportGlanceDescription(item.label, item.area, item.step)}</span>
+                    <span>{glanceDescription(item)}</span>
                   </div>
                 ))}
               </div>
@@ -135,14 +150,78 @@ export default function ReportPreview({ report, onClose }: {
             <section className="report-section" key={section.step} aria-labelledby={`report-${section.step}`}>
               <div className="report-section-opening">
                 <h3 id={`report-${section.step}`}>{reportSectionHeading(section.title)}</h3>
+                {section.step === 'habitat-loss' && <p className="report-section-note">Forest loss: inside region only.</p>}
+                {section.step === 'fragmentation' && <p className="report-section-note">Fragmentation: inside region only.</p>}
+                {section.step === 'habitat-risk' && <p className="report-section-note">Habitat risk: inside region only.</p>}
+                {section.step === 'policy' && <p className="report-section-note">Policy: inside region only.</p>}
                 {SECTION_CAVEATS[section.step] && <p className="report-section-caveat">{SECTION_CAVEATS[section.step]}</p>}
                 {section.step === 'policy' && <p className="report-section-caveat">{POLICY_SECTION_CAVEAT}</p>}
-                {section.step === 'habitat-loss' && <p className="report-section-note">Forest means non-karst forest. Habitat means karst forest (class 2), the dedicated langur habitat class.</p>}
+                {section.step === 'habitat-loss' && <p className="report-section-note">Forest means classes 1 + 2 (plain + karst forest; total tree cover). Habitat means class 2 (karst forest), a subset of Forest. Do not sum Forest and Habitat.</p>}
                 {groupFindings(section.findings)[0] && <ReportFindingGroup items={groupFindings(section.findings)[0]} />}
               </div>
               {groupFindings(section.findings).slice(1).map((items) => <ReportFindingGroup items={items} key={items[0].id} />)}
             </section>
           ))}
+
+          {quarryFigures.length > 0 && <p className="report-section-note">{QUARRY_METHOD_NOTE}</p>}
+
+          {report.modelConfidence && <section className="report-section report-confidence-section" aria-labelledby="report-model-confidence">
+            <h3 id="report-model-confidence">Model confidence by class</h3>
+            <p className="report-section-note">Model confidence is the classifier&apos;s probability for the class it assigned. It is not validated accuracy, and it is not precision or recall.</p>
+            {report.modelConfidence.earlySourceNote && <p className="report-section-caveat">2000-2016 maps are based on 30 m Landsat data; 2017 onward uses a different source. Compare areas in hectares, and do not read changes across 2016/2017 as a trend.</p>}
+            <p className="report-section-note">Quarry confidence is low in every year and should be read with caution.</p>
+            {report.modelConfidence.years.map((year) => (
+              <div className="report-confidence-year" key={`${year.label}-${year.year}`}>
+                <h4>{year.label} · {year.year}</h4>
+                {!year.classes
+                  ? <p>confidence unavailable for {year.year}</p>
+                  : <div className="report-confidence-table-wrap"><table className="report-confidence-table">
+                    <thead><tr><th>Class</th><th>Mean conf (%)</th><th>Median conf (%)</th><th>Pixels &gt;= 80 (%)</th><th>Area (ha)</th></tr></thead>
+                    <tbody>{year.classes.map((row) => <tr key={row.id}>
+                      <th scope="row">{row.label}</th>
+                      <td>{row.mean_conf.toFixed(2)}</td>
+                      <td>{row.median_conf.toFixed(2)}</td>
+                      <td>{row.pct_ge_80.toFixed(2)}</td>
+                      <td>{row.area_ha.toLocaleString('en-US', { maximumFractionDigits: 2 })}</td>
+                    </tr>)}</tbody>
+                  </table></div>}
+              </div>
+            ))}
+          </section>}
+
+          <section className="report-section report-internal-test-section" aria-labelledby="report-internal-test">
+            <h3 id="report-internal-test">Internal test accuracy</h3>
+            <p className="report-section-caveat">{INTERNAL_TEST_METRICS_CAPTION}</p>
+            {!internalMetrics
+              ? <p>internal test accuracy unavailable</p>
+              : <>
+                <h4>2025 model</h4>
+                <p>Stage 1 overall test accuracy: {internalMetrics.stage1.overall_test_accuracy.toFixed(1)}%</p>
+                <div className="report-confidence-table-wrap"><table className="report-confidence-table">
+                  <caption>Stage 1: no threshold</caption>
+                  <thead><tr><th>Class</th><th>Recall (%)</th><th>Precision (test) (%)</th><th>Precision (landscape) (%)</th></tr></thead>
+                  <tbody>{internalMetrics.stage1.classes.map((row) => <tr key={`stage1-${row.id}`}>
+                    <th scope="row">{row.label}</th><td>{row.recall.toFixed(1)}</td><td>{row.precision_test.toFixed(1)}</td>
+                    <td>{row.precision_landscape?.toFixed(1) ?? '—'}</td>
+                  </tr>)}</tbody>
+                </table></div>
+                <h4>Stage 2: karst vs plain forest · {internalMetrics.stage2.accuracy.toFixed(1)}% ({internalMetrics.stage2.correct}/{internalMetrics.stage2.total})</h4>
+                <div className="report-confidence-table-wrap"><table className="report-confidence-table">
+                  <caption>Confusion matrix · rows are true class, columns are predicted class</caption>
+                  <thead><tr><th>True class</th>{internalMetrics.stage2.confusion_matrix.labels.map((label) => <th key={label}>{label}</th>)}</tr></thead>
+                  <tbody>{internalMetrics.stage2.confusion_matrix.rows.map((row, index) => <tr key={internalMetrics.stage2.classes[index].id}>
+                    <th scope="row">{internalMetrics.stage2.classes[index].label}</th><td>{row[0]}</td><td>{row[1]}</td>
+                  </tr>)}</tbody>
+                </table></div>
+                <div className="report-confidence-table-wrap"><table className="report-confidence-table">
+                  <caption>Stage 2 class performance</caption>
+                  <thead><tr><th>Class</th><th>Recall (%)</th><th>Precision (test) (%)</th></tr></thead>
+                  <tbody>{internalMetrics.stage2.classes.map((row) => <tr key={`stage2-${row.id}`}>
+                    <th scope="row">{row.label}</th><td>{row.recall.toFixed(1)}</td><td>{row.precision_test.toFixed(1)}</td>
+                  </tr>)}</tbody>
+                </table></div>
+              </>}
+          </section>
 
           <section className="report-section report-documentation-section" aria-labelledby="report-sources">
             <p className="report-kicker">DOCUMENTATION</p>
@@ -150,7 +229,7 @@ export default function ReportPreview({ report, onClose }: {
             <div className="report-method-list">
               <div className="report-method-row">
                 <h4 className="report-method-label">Land cover and habitat loss</h4>
-                <p className="report-method-text">Habitat loss is screened by comparing classified land-cover maps for 2017 and 2025. Both maps come from the same source and use a six-class legend at 10 m resolution. Loss means gross conversion of habitat classes to other classes. The quarry and agriculture shares come from the class each area changed into, not from a separate driver dataset. The 2025 classification used Google Earth Engine&apos;s Satellite Embedding V1 Annual and USGS SRTM elevation and slope as inputs.</p>
+                <p className="report-method-text">Habitat loss is screened by comparing classified land-cover maps for 2017 and 2025. Both maps come from the same source and use a six-class legend at 10 m resolution. Loss means gross conversion of habitat classes to other classes. The quarry and agriculture shares come from the class each area changed into, not from a separate driver dataset. The v3 2025 classification used Google Earth Engine&apos;s Satellite Embedding V1 Annual and USGS SRTM elevation and slope as inputs.</p>
               </div>
               <div className="report-method-row">
                 <h4 className="report-method-label">Annual loss rate</h4>
@@ -251,6 +330,7 @@ function ReportFindingGroup({ items }: { items: PinnedItem[] }) {
     && items.every((item) => reportDetailWithoutRepeatedScope(item.detail, item.area) === reportDetailWithoutRepeatedScope(first.detail, first.area))
       ? reportDetailWithoutRepeatedScope(first.detail, first.area) : undefined
   return <div className="report-finding-group">
+    {items.some((item) => item.source.includes('annual_compare.py') && item.period && isCrossSourceComparePeriod(item.period.start, item.period.end)) && <p className="report-section-note">{CROSS_SOURCE_COMPARE_NOTICE}</p>}
     <div className="report-context-opening">
       <div className="report-context-line">
         <span>{cleanReportText(first.area)} · {displayPeriod(first)}</span>
@@ -273,6 +353,7 @@ function ReportFinding({ item, sharedDetail }: { item: PinnedItem; sharedDetail?
           : ''}{displayValue(item)}
       </strong>}
     </div>
+    {isQuarryFinding(item) && <p className="report-quarry-basis">Quarry: {quarryBasisDisplay(item.quarryBasis ?? 'inside-only')}</p>}
     {(item.validation === 'sample' || item.validation === 'validated') && <p>{item.validation === 'sample' ? 'Illustrative sample' : 'Independently validated'}</p>}
     {item.step === 'policy' && item.detail && <p>
       <span className="report-status-chip">{cleanReportText(item.detail).replace(/^./, (letter) => letter.toUpperCase())}</span>
