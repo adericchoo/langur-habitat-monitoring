@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import type { QuarryBasis } from './quarryScope'
 
 /** A pinned figure/intervention, captured at pin time with enough display data
  *  for the Report step (H2) to render it without reaching back into the source. */
@@ -26,6 +27,8 @@ export interface PinnedItem {
   /** Never infer validation from a score or the presence of pipeline data. */
   validation: 'sample' | 'screening' | 'validated'
   limitations: string
+  /** New quarry findings record their display basis; absent means legacy inside-only. */
+  quarryBasis?: QuarryBasis
   /** Add only imagery explicitly cleared for inclusion in a shared report. */
   image?: {
     url: string

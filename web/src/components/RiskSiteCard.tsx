@@ -10,9 +10,7 @@ interface RiskSiteCardProps {
 }
 
 /** A single habitat-risk site. Collapsed: name + risk badge + score + pin.
- *  Expanded: adds a SEPARATE confidence band and one row per TVEG dimension.
- *  Confidence is never folded into the score — a low-confidence, high-score site
- *  is flagged "verify first" and keeps its band. */
+ *  Expanded: one row per TVEG dimension. */
 export default function RiskSiteCard({ site, pinned, onTogglePin }: RiskSiteCardProps) {
   const [expanded, setExpanded] = useState(false)
   const panelId = useId()
@@ -48,34 +46,13 @@ export default function RiskSiteCard({ site, pinned, onTogglePin }: RiskSiteCard
 
       {expanded ? (
         <div id={panelId} className="mt-4">
-          {site.confidence ? <ConfidenceBand confidence={site.confidence} calculated={!site.sample} /> :
-            <div className="rounded-card bg-teal-tint px-3 py-2.5 text-xs text-secondary"><span className="font-semibold uppercase tracking-wide text-navy">Confidence</span><p>Not available from this output · {site.patchCount} suspected patches</p></div>}
-          <ul className="mt-4 space-y-4">
+          <ul className="space-y-4">
             {site.dimensions.map((dim, i) => (
               <DimensionRow key={dim.key} index={i + 1} dim={dim} />
             ))}
           </ul>
         </div>
       ) : null}
-    </div>
-  )
-}
-
-/** Separate confidence block (teal-tint). Shows the confidence label + score and,
- *  when flagged, a "verify first" note — it never changes the risk score/band. */
-function ConfidenceBand({ confidence, calculated }: { confidence: NonNullable<RiskSite['confidence']>; calculated: boolean }) {
-  return (
-    <div className="rounded-card bg-teal-tint px-3 py-2.5">
-      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-        <span className="text-xs font-semibold uppercase tracking-wide text-navy">Confidence</span>
-        <span className="text-sm font-semibold text-teal">
-          {calculated ? `${(confidence.score * 100).toFixed(1)}% non-karst regional model confidence` : `${confidence.label} · ${confidence.score.toFixed(2)}`}
-        </span>
-        {confidence.verifyFirst ? (
-          <span className="text-xs text-secondary">— flagged to verify first, never demoted</span>
-        ) : null}
-      </div>
-      {calculated ? <p className="mt-1 text-xs text-secondary">Karst not included due to lack of accurate ground truth.</p> : null}
     </div>
   )
 }

@@ -5,6 +5,7 @@ export interface ReportItem {
   layer?: string
   area?: string
   period?: string
+  notice?: string
 }
 
 export interface ReportGroupProps {
@@ -50,6 +51,7 @@ export default function ReportGroup({ title, items }: ReportGroupProps) {
               <span className="min-w-0 break-words">{group.layer} · {group.area} · {group.period}</span>
               <span className="shrink-0 whitespace-nowrap text-secondary">{group.items.length} pinned</span>
             </h4>
+            {group.items.find((item) => item.notice)?.notice && <p role="note" className="border-b border-amber-700 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-ink">{group.items.find((item) => item.notice)?.notice}</p>}
             <dl className="divide-y divide-brd">
               {group.items.map((item, index) => (
                 <div key={`${item.label}-${index}`} className="flex min-w-0 items-center justify-between gap-3 px-4 py-2.5">

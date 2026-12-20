@@ -3,6 +3,7 @@ import { useOutletContext } from 'react-router-dom'
 import type { MapYearContext } from '../App'
 import { useCompare } from '../compare/CompareContext'
 import { useRegion } from '../regions/RegionContext'
+import { analysisYearsIncluding, hasAnnualAnalysisData } from '../samples/compareYears'
 import Sidebar from './Sidebar'
 import RiskSiteCard from './RiskSiteCard'
 import { usePins } from '../report/pins'
@@ -65,6 +66,42 @@ const DIMENSIONS: { key: DimensionKey; label: string; weight: number }[] = [
   { key: 'exposure', label: 'Adjacent exposure', weight: 0.25 },
   { key: 'governance', label: 'Governance leverage', weight: 0.15 },
 ]
+
+function dimensionBand(score: number): 'high' | 'moderate' | 'low' {
+  if (score >= 0.66) return 'high'
+  if (score >= 0.33) return 'moderate'
+  return 'low'
+}
+
+export function riskDimensionSentence(
+  key: DimensionKey, score: number,
+): string {
+  const band = dimensionBand(score)
+  const sentences: Record<DimensionKey, Record<'high' | 'moderate' | 'low', string>> = {
+    threat: {
+      high: 'Large, fast-spreading or recent clearing.',
+      moderate: 'Some clearing, with moderate spread or recency.',
+      low: 'Little clearing, or it is older and slow.',
+    },
+    value: {
+      high: 'Substantial forest remains, close to an important langur record.',
+      moderate: 'Some forest remains that is worth protecting.',
+      low: 'Limited habitat value remains here.',
+    },
+    exposure: {
+      high: 'A lot of forest lies close to the patch and could go next.',
+      moderate: 'Some forest near the patch could be affected.',
+      low: 'Little forest nearby is exposed.',
+    },
+    governance: {
+      high: 'Protected and reachable, so action is easier.',
+      moderate: 'Partly protected or reachable, so action is possible.',
+      low: 'Weak protection or far for rangers, so action is harder.',
+    },
+  }
+  return sentences[key]?.[band] ?? 'Dimension read for the highest scored suspected-change patch in this site.'
+}
+
 function asRiskSite(site: SiteSummary, result: RiskSummary): RiskSite {
   return {
     id: site.id, name: site.name, sample: false, score: site.priority / 100,
@@ -77,24 +114,27 @@ function asRiskSite(site: SiteSummary, result: RiskSummary): RiskSite {
     source: `${result.source_script}; priority_config.yaml (${result.config_hash})`,
     limitations: result.limitations,
     dimensions: DIMENSIONS.map((d) => ({ ...d, score: site.dimensions[d.key],
-      sentence: 'Dimension read for the highest scored suspected-change patch in this site.' })),
+      sentence: riskDimensionSentence(d.key, site.dimensions[d.key]) })),
   }
 }
 
 /** Measured hotspot priority, clearly labelled as a site-risk proxy. */
 export default function RiskPanel() {
-  const { baselineYear, currentYear, setBaselineYear, setCurrentYear, availableYears } = useCompare()
+  const { baselineYear, currentYear, setBaselineYear, setCurrentYear } = useCompare()
   const { setMapYearFromApp } = useOutletContext<MapYearContext>()
   const { isPinned, toggle, count } = usePins()
   const [result, setResult] = useState<RiskSummary | null>(null)
   const [loading, setLoading] = useState(true)
   const { activeRegion } = useRegion()
   const [sort, setSort] = useState<SortKey>('composite')
+  const analysisAvailable = hasAnnualAnalysisData(baselineYear) && hasAnnualAnalysisData(currentYear)
+  const riskYearOptions = analysisYearsIncluding(baselineYear, currentYear)
   useEffect(() => setMapYearFromApp(currentYear), [currentYear, setMapYearFromApp])
   useEffect(() => {
     const controller = new AbortController()
     setResult(null)
-    setLoading(true)
+    setLoading(analysisAvailable)
+    if (!analysisAvailable) return () => controller.abort()
     fetch(`/dev/risk-summary-${baselineYear}-${currentYear}.json`, { signal: controller.signal })
       .then((response) => {
         if (!response.ok) throw new Error('Risk proxy unavailable')
@@ -110,7 +150,7 @@ export default function RiskPanel() {
       .catch(() => { if (!controller.signal.aborted) setResult(null) })
       .finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [baselineYear, currentYear])
+  }, [baselineYear, currentYear, analysisAvailable])
 
   const sites = result?.sites.map((site) => asRiskSite(site, result)) ?? []
   const visible = riskCardsForDisplay(sites, activeRegion).sort((a, b) => {
@@ -119,28 +159,29 @@ export default function RiskPanel() {
     return value(b.site) - value(a.site)
   })
 
-  return <Sidebar title="Habitat risk" subtitle={<span className="flex flex-wrap items-center gap-1.5">
+  return <Sidebar title="Habitat risk" subtitle={analysisAvailable ? <span className="flex flex-wrap items-center gap-1.5">
     <span>Compare to ·</span>
     <select value={currentYear} onChange={(event) => setCurrentYear(Number(event.target.value))}
       aria-label="Compare to year" className="rounded-pill border border-brd bg-card px-2 py-0.5 text-sm font-semibold text-ink">
-      {[...availableYears].filter((year) => year > availableYears[0]).reverse().map((year) => <option key={year} value={year}>{year}</option>)}
+      {[...riskYearOptions].filter((year) => year > baselineYear).reverse().map((year) => <option key={year} value={year}>{year}</option>)}
     </select>
-  </span>}
+  </span> : `Compare ${baselineYear}–${currentYear}`}
     headerAction={<span className="rounded-pill bg-teal-tint px-2.5 py-0.5 text-xs font-semibold text-teal">Report · {count} pinned</span>}>
     <p className="mb-3 text-xs leading-relaxed text-secondary">
       Pick two years. We compare them to see what changed. Showing places that may have changed between {baselineYear} and {currentYear}.
     </p>
-    <label className="mb-3 block">
+    {analysisAvailable && <label className="mb-3 block">
       <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">Compare from</span>
       <select value={baselineYear} onChange={(event) => setBaselineYear(Number(event.target.value))}
         className="w-full rounded-pill border border-brd bg-card px-3 py-1.5 text-sm text-ink">
-        {availableYears.map((year) => <option key={year} value={year}>{year}</option>)}
+        {riskYearOptions.map((year) => <option key={year} value={year}>{year}</option>)}
       </select>
-    </label>
+    </label>}
     <div className="mb-3 block">
       <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">Region</span>
       <p className="text-sm text-ink">{activeRegion?.name ?? 'All regions (overall)'}</p>
     </div>
+    <p className="mb-3 text-xs text-secondary">Habitat risk: inside region only.</p>
     <label className="mb-3 block">
       <span className="mb-1 block text-xs font-semibold uppercase tracking-wide text-secondary">Sort by · highest first</span>
       <select value={sort} onChange={(event) => setSort(event.target.value as SortKey)}
@@ -149,7 +190,7 @@ export default function RiskPanel() {
         {DIMENSIONS.map((item) => <option key={item.key} value={item.key}>{item.label}</option>)}
       </select>
     </label>
-    {!result ? <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
+    {!analysisAvailable ? <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">Not available for this year.</p> : !result ? <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
       {loading ? 'Loading calculated hotspot priorities…' : `No calculated priority summary for ${baselineYear}–${currentYear}.`}
     </p> : visible.length ? <div className="space-y-3">{visible.map(({ site, highlighted }) => {
       const pin = riskPinForSite(site, baselineYear, currentYear, result)
@@ -159,6 +200,6 @@ export default function RiskPanel() {
     })}</div> : <p className="rounded-card border border-brd bg-card p-4 text-sm text-secondary">
       No scored suspected-change patch for this site and period. This does not mean low risk.
     </p>}
-    <p className="mt-4 text-xs text-secondary">Pinned sites carry into Step 05 · Report. Highest hotspot priority for {baselineYear}–{currentYear}; weights provisional. Confidence averages the classifier's assigned-class score across non-karst pixels in the whole region in {currentYear}; it is not independent accuracy. Karst not included due to lack of accurate ground truth.</p>
+    {analysisAvailable && <p className="mt-4 text-xs text-secondary">Pinned sites carry into Step 05 · Report. Highest hotspot priority for {baselineYear}–{currentYear}; weights provisional. Confidence averages the classifier's assigned-class score across non-karst pixels in the whole region in {currentYear}; it is not independent accuracy. Karst not included due to lack of accurate ground truth.</p>}
   </Sidebar>
 }

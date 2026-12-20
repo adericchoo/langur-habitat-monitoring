@@ -73,12 +73,40 @@ const YEARS: YearData[] = [
 /** The sample years, newest first — the order the selects present them in. */
 export const compareYearsData: YearData[] = [...YEARS].sort((a, b) => b.year - a.year)
 
-/** Years with local imagery and classified rasters. Comparison figures remain
- * unavailable until a matching per-year metrics snapshot is supplied. */
-export const availableCompareYears: number[] = Array.from(
+export const availableAnalysisYears: number[] = Array.from(
   { length: 2025 - 2017 + 1 },
   (_, index) => 2017 + index,
 )
+
+/** Map imagery and compare-map years, including the Landsat period. */
+export const availableMapYears: number[] = Array.from(
+  { length: 2025 - 2000 + 1 },
+  (_, index) => 2000 + index,
+)
+
+/** Years offered by the two-map compare controls. */
+export const availableCompareYears: number[] = [...availableMapYears]
+
+export function hasAnnualAnalysisData(year: number): boolean {
+  return year >= 2017 && year <= 2025
+}
+
+/** Year options for analysis-only selectors. Early imagery years are excluded. */
+export function analysisYearsIncluding(..._selected: number[]): number[] {
+  return [...availableAnalysisYears]
+}
+
+/** Clamp persisted, default, or programmatic selections to the supported range. */
+export function clampAnalysisYear(year: number): number {
+  if (!Number.isFinite(year)) return DEFAULT_CURRENT_YEAR
+  return Math.max(2017, Math.min(2025, Math.round(year)))
+}
+
+/** Clamp a compare-map year to the available imagery range. */
+export function clampCompareYear(year: number): number {
+  if (!Number.isFinite(year)) return DEFAULT_CURRENT_YEAR
+  return Math.max(2000, Math.min(2025, Math.round(year)))
+}
 
 /** Default pair (spec example): 2017 baseline → 2025 current. */
 export const DEFAULT_BASELINE_YEAR = 2017

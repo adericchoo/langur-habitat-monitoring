@@ -30,7 +30,7 @@ const DRIVER_NAME: Record<DriverKind, string> = { quarry: 'Quarry', agriculture:
 const fmt = (n: number) => n.toLocaleString('en-US')
 const signed = (n: number) => `${n >= 0 ? '+' : ''}${fmt(n)}`
 const labelFor = (blob: DriverBlobProps) =>
-  `${DRIVER_NAME[blob.driver]} · ${fmt(blob.areaHa)} ha · ${signed(blob.deltaHa)} ha`
+  `${DRIVER_NAME[blob.driver]}${blob.scope === 'within-3km' ? ' · within 3 km' : ''} · ${fmt(blob.areaHa)} ha · ${signed(blob.deltaHa)} ha`
 
 function centroid(geom: Polygon): [number, number] {
   const pts = geom.coordinates[0].slice(0, -1) // drop the closing vertex
@@ -73,10 +73,16 @@ export default function DriverLayers({
           <Layer {...driverFill(kind, { opacity: ['get', '_opacity'] })} />
           {/* Draw each driver boundary in its matching color. */}
           <Layer {...driverOutline(kind)} />
+          {kind === 'quarry' && <Layer
+            id="driver-quarry-within-3km-outline"
+            type="line"
+            filter={['==', ['get', 'scope'], 'within-3km']}
+            paint={{ 'line-color': MAP_TOKENS.quarryOutline, 'line-width': 2, 'line-dasharray': [2, 1.5], 'line-opacity': 1 }}
+          />}
         </Source>
       ))}
 
-      {blobs.map((blob) => {
+      {blobs.filter((blob) => blob.properties.scope !== 'within-3km' || blob.properties.id === pinnedId).map((blob) => {
         const [longitude, latitude] = centroid(blob.geometry)
         const { id } = blob.properties
         const isPinned = id === pinnedId

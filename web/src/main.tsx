@@ -26,7 +26,7 @@ const classColors: Record<number, [number, number, number]> = {
   5: [255, 140, 0],   // Urban / buildings
   6: [128, 128, 128], // Other
 }
-for (let year = 2017; year <= 2025; year += 1) {
+for (let year = 2000; year <= 2025; year += 1) {
   const cogUrl = `${window.location.origin}/rasters/landcover_${year}.tif`
   setColorFunction(cogUrl, (pixel, color, metadata) => {
     const code = Math.round(pixel[0])

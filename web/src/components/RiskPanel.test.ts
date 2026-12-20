@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { riskCardsForDisplay, riskPinForSite } from './RiskPanel'
+import riskPanelSource from './RiskPanel.tsx?raw'
+import riskSiteCardSource from './RiskSiteCard.tsx?raw'
+import riskTypesSource from '../types/risk.ts?raw'
+import { riskCardsForDisplay, riskDimensionSentence, riskPinForSite } from './RiskPanel'
 import type { RiskSite } from '../types/risk'
 
 const sites: RiskSite[] = [
@@ -36,6 +39,60 @@ const result = {
 }
 
 describe('Habitat risk region display and pins', () => {
+  it('uses the specified one-line sentence for every dimension and score band', () => {
+    const expected = {
+      threat: [
+        'Large, fast-spreading or recent clearing.',
+        'Some clearing, with moderate spread or recency.',
+        'Little clearing, or it is older and slow.',
+      ],
+      value: [
+        'Substantial forest remains, close to an important langur record.',
+        'Some forest remains that is worth protecting.',
+        'Limited habitat value remains here.',
+      ],
+      exposure: [
+        'A lot of forest lies close to the patch and could go next.',
+        'Some forest near the patch could be affected.',
+        'Little forest nearby is exposed.',
+      ],
+      governance: [
+        'Protected and reachable, so action is easier.',
+        'Partly protected or reachable, so action is possible.',
+        'Weak protection or far for rangers, so action is harder.',
+      ],
+    } as const
+    const bandScores = [0.66, 0.33, 0.32]
+    for (const key of ['threat', 'value', 'exposure', 'governance'] as const) {
+      for (let bandIndex = 0; bandIndex < bandScores.length; bandIndex += 1) {
+        expect(riskDimensionSentence(key, bandScores[bandIndex])).toBe(expected[key][bandIndex])
+      }
+    }
+  })
+
+  it('gives a typical site four different sentences and keeps low governance distinct from risk', () => {
+    const sentences = [
+      riskDimensionSentence('threat', 0.683),
+      riskDimensionSentence('value', 0.45),
+      riskDimensionSentence('exposure', 0.629),
+      riskDimensionSentence('governance', 0.30),
+    ]
+    expect(new Set(sentences).size).toBe(4)
+    expect(sentences[3]).toBe('Weak protection or far for rangers, so action is harder.')
+    expect(sentences[3]).not.toContain('low risk')
+  })
+
+  it('omits the confidence box from the card while retaining confidence types and data', () => {
+    expect(riskSiteCardSource).not.toContain('ConfidenceBand')
+    expect(riskSiteCardSource).not.toContain('site.confidence')
+    expect(riskTypesSource).toContain('confidence?: ConfidenceInfo')
+  })
+
+  it('does not load an unsupported early-year pair or reuse a later risk summary', () => {
+    expect(riskPanelSource).toContain('if (!analysisAvailable) return')
+    expect(riskPanelSource).toContain('Not available for this year.')
+  })
+
   it('keeps all seven cards visible for every Step 00 region, Overall, and an unmatched region', () => {
     for (const region of regionChoices) {
       const cards = riskCardsForDisplay(sites, region)

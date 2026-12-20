@@ -7,6 +7,8 @@ export interface SidebarProps {
   subtitle?: ReactNode
   /** Optional element pinned top-right of the header (e.g. a "Report · N pinned" chip). */
   headerAction?: ReactNode
+  /** Shows the Compare reading note after its comparison data has loaded. */
+  compareReadingNoteReady?: boolean
   children: ReactNode
 }
 
@@ -16,6 +18,7 @@ export default function Sidebar({
   title,
   subtitle,
   headerAction,
+  compareReadingNoteReady = false,
   children,
 }: SidebarProps) {
   return (
@@ -35,7 +38,7 @@ export default function Sidebar({
       {/* Fixed compare-years band — self-nulls except on the steps that support
           compare (Habitat loss, Fragmentation) and outside the app shell (e.g.
           /gallery). See CompareControls. */}
-      <CompareControls />
+      <CompareControls readingNoteReady={compareReadingNoteReady} />
       <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
     </aside>
   )

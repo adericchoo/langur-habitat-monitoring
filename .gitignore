@@ -221,3 +221,21 @@ pipeline/policy-bank/outputs/
 
 # Local archive of files not used by the website.
 /not in use/
+
+# Local release packages and generated map/data products. Keep helper scripts
+# visible for review while excluding their generated outputs.
+/backend/deployment/staging-site-*/
+/quarry_driver_3km_*/
+/basemap_exports_landsat/previews/
+/basemap_exports_landsat/upload_verify/
+/basemap_exports_landsat/tiling_validation_summary.csv
+/basemap_exports_landsat/upload-log.md
+/updated_maps_converted/**/*.json
+/updated_maps_converted/remaining-upload-progress.txt
+/updated_maps_converted/upload-log.md
+*.geojson
+*.vrt
+*.csv
+class_confidence.json
+internal_test_metrics.json
+/NUL

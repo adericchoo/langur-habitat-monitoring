@@ -37,6 +37,8 @@ export interface DriverBlobProps {
   verified: boolean
   /** Region this blob is attributed to (matches the registry region id). */
   regionId: string
+  /** Present only for the additive quarry polygons outside original boundaries. */
+  scope?: 'within-3km'
 }
 
 export type DriverFeature = Feature<Polygon, DriverBlobProps>

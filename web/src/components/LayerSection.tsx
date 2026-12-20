@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 
 /**
- * The Habitat-loss step reports two land-cover layers stacked: FOREST (the
- * plain-forest class, 1) and HABITAT (the karst-forest class, 2 = langur habitat).
+ * The Habitat-loss step reports two land-cover layers stacked: FOREST (classes
+ * 1 + 2, total tree cover) and HABITAT (class 2, the karst-forest subset).
+ * Forest is a superset of Habitat; the tracks must not be summed.
  * Both are now produced by the pipeline (habitat_loss.py emits a `forest` and a
  * `habitat` track) and fill with real metrics in the single-year view.
  *
@@ -10,7 +11,7 @@ import type { ReactNode } from 'react'
  * two-year interval model has not yet been wired to the real tracks.
  */
 export const LAYER_META = {
-  forest: { title: 'Forest', hint: 'plain-forest class (land cover)' },
+  forest: { title: 'Forest', hint: 'all tree cover · plain + karst forest' },
   habitat: { title: 'Habitat', hint: 'karst-forest class · langur habitat' },
 } as const
 

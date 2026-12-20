@@ -2,8 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { useLocation } from 'react-router-dom'
 import {
   availableCompareYears,
+  clampAnalysisYear,
+  clampCompareYear,
   DEFAULT_BASELINE_YEAR,
   DEFAULT_CURRENT_YEAR,
+  hasAnnualAnalysisData,
 } from '../samples/compareYears'
 
 export type YearTab = 'habitat-loss' | 'fragmentation' | 'habitat-risk' | 'policy' | 'report'
@@ -23,7 +26,10 @@ type ChangeResult = { state: YearSelections; prompt: YearSharePrompt | null }
 const YEAR_TABS: YearTab[] = ['habitat-loss', 'fragmentation', 'habitat-risk', 'policy', 'report']
 
 export function initialYearSelections(): YearSelections {
-  const pair = { baseline: DEFAULT_BASELINE_YEAR, current: DEFAULT_CURRENT_YEAR }
+  const pair = {
+    baseline: clampAnalysisYear(DEFAULT_BASELINE_YEAR),
+    current: clampAnalysisYear(DEFAULT_CURRENT_YEAR),
+  }
   return {
     pairs: {
       'habitat-loss': { ...pair },
@@ -44,6 +50,11 @@ export function initialYearSelections(): YearSelections {
 
 /** Apply a manual pair edit locally and produce the confirmation prompt. */
 export function proposePairChange(state: YearSelections, tab: YearTab, pair: YearPair): ChangeResult {
+  pair = {
+    baseline: clampCompareYear(pair.baseline),
+    current: clampCompareYear(pair.current),
+  }
+  pair = orderPair(pair.baseline, pair.current, availableCompareYears)
   const current = state.pairs[tab]
   if (current.baseline === pair.baseline && current.current === pair.current) {
     return { state, prompt: null }
@@ -55,7 +66,15 @@ export function proposePairChange(state: YearSelections, tab: YearTab, pair: Yea
 }
 
 /** Apply a manual single-year edit locally and produce the confirmation prompt. */
-export function proposeMapYearChange(state: YearSelections, tab: YearTab, year: number): ChangeResult {
+export function proposeMapYearChange(
+  state: YearSelections,
+  tab: YearTab,
+  year: number,
+  allowHistorical = false,
+): ChangeResult {
+  year = allowHistorical && (tab === 'habitat-loss' || tab === 'fragmentation')
+    ? clampCompareYear(year)
+    : clampAnalysisYear(year)
   if (state.mapYears[tab] === year) return { state, prompt: null }
   return {
     state: { ...state, mapYears: { ...state.mapYears, [tab]: year } },
@@ -65,6 +84,7 @@ export function proposeMapYearChange(state: YearSelections, tab: YearTab, year: 
 
 /** Programmatic changes update only their target tab and never request sharing. */
 export function applyProgrammaticMapYear(state: YearSelections, tab: YearTab, year: number): ChangeResult {
+  year = clampAnalysisYear(year)
   if (state.mapYears[tab] === year) return { state, prompt: null }
   return {
     state: { ...state, mapYears: { ...state.mapYears, [tab]: year } },
@@ -84,13 +104,15 @@ export function resolveYearSharePrompt(
     const mapYears = { ...state.mapYears }
     for (const tab of YEAR_TABS) {
       pairs[tab] = { ...prompt.pair }
-      // Tabs that display a single map year follow the pair's later year.
-      mapYears[tab] = prompt.pair.current
+      // A map-only early pair must not become an analysis tab's single-map year.
+      if (hasAnnualAnalysisData(prompt.pair.current)) mapYears[tab] = prompt.pair.current
     }
     return { ...state, pairs, mapYears }
   }
   const mapYears = { ...state.mapYears }
-  for (const tab of YEAR_TABS) mapYears[tab] = prompt.year
+  for (const tab of YEAR_TABS) {
+    mapYears[tab] = tab === prompt.tab ? prompt.year : clampAnalysisYear(prompt.year)
+  }
   return { ...state, mapYears }
 }
 
@@ -107,7 +129,7 @@ interface CompareStore {
   setYears: (next: YearSelections) => void
   setProgrammaticMapYear: (tab: YearTab, year: number) => void
   requestPairChange: (tab: YearTab, pair: YearPair) => void
-  requestMapYearChange: (tab: YearTab, year: number) => void
+  requestMapYearChange: (tab: YearTab, year: number, allowHistorical?: boolean) => void
   availableYears: number[]
   resolvePrompt: (shareWithAll: boolean) => void
   pendingPrompt: (YearSharePrompt & { opener: HTMLElement | null }) | null
@@ -149,8 +171,8 @@ export function CompareProvider({ children }: { children: ReactNode }) {
     setPendingPrompt({ ...result.prompt, opener })
   }, [])
 
-  const requestMapYearChange = useCallback((tab: YearTab, year: number) => {
-    const result = proposeMapYearChange(yearsRef.current, tab, year)
+  const requestMapYearChange = useCallback((tab: YearTab, year: number, allowHistorical = false) => {
+    const result = proposeMapYearChange(yearsRef.current, tab, year, allowHistorical)
     if (!result.prompt) return
     yearsRef.current = result.state
     setYears(result.state)
@@ -273,6 +295,7 @@ interface ScopedCompareStore {
   availableYears: number[]
   mapYear: number
   setMapYear: (year: number) => void
+  setHabitatLossMapYear: (year: number) => void
   setMapYearFromApp: (year: number) => void
   setMapYearForTab: (tab: YearTab, year: number) => void
 }
@@ -290,7 +313,8 @@ function useScopedCompare(): ScopedCompareStore | null {
   const setCurrentYear = (year: number) => {
     store.requestPairChange(tab, orderPair(pair.baseline, year, store.availableYears))
   }
-  const setMapYear = (year: number) => store.requestMapYearChange(tab, year)
+  const setMapYear = (year: number) => store.requestMapYearChange(tab, year, tab === 'fragmentation')
+  const setHabitatLossMapYear = (year: number) => store.requestMapYearChange(tab, year, tab === 'habitat-loss')
   const setMapYearFromApp = (year: number) => store.setProgrammaticMapYear(tab, year)
 
   return {
@@ -303,6 +327,7 @@ function useScopedCompare(): ScopedCompareStore | null {
     availableYears: store.availableYears,
     mapYear: store.years.mapYears[tab],
     setMapYear,
+    setHabitatLossMapYear,
     setMapYearFromApp,
     setMapYearForTab: store.setProgrammaticMapYear,
   }

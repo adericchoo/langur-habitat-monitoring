@@ -2,37 +2,46 @@ import { useEffect, useState } from 'react'
 import type { FeatureCollection } from 'geojson'
 import { usePrivateDataAccess } from '../auth/PrivateDataAccess'
 
+export interface DevOverlayResult {
+  data: FeatureCollection | null
+  loading: boolean
+}
+
+export function isDevOverlayYearAvailable(year: number): boolean {
+  return year >= 2000 && year <= 2025
+}
+
 /**
  * DEV-ONLY habitat-patch overlay data (Part A output; see corridor-method.md).
  *
  * The GeoJSON is PRECISE HABITAT GEOMETRY — the sensitive tier — so it is never
- * bundled or committed. It is served only from web/public/dev/ (gitignored) and
- * fetched here ONLY in a dev build. In production `import.meta.env.DEV` is false,
- * the effect returns immediately, and nothing is requested or shipped.
+ * bundled or committed. It is fetched from the private /dev route only after
+ * private-data access is enabled; no geometry is shipped in the static bundle.
  *
- * Returns null until loaded (or always, in production / if the file is absent —
- * regenerate it with scratchpad make_patch_geojson.py into web/public/dev/).
+ * Returns a loading flag while the private GeoJSON is fetched and null data when
+ * unavailable.
  */
-export function useDevPatches(year: number): FeatureCollection | null {
+export function useDevPatches(year: number): DevOverlayResult {
   const enabled = usePrivateDataAccess()
-  const [data, setData] = useState<FeatureCollection | null>(null)
+  const [result, setResult] = useState<DevOverlayResult>({ data: null, loading: false })
 
   useEffect(() => {
-    setData(null)
-    if (!enabled) return
     let alive = true
+    setResult({ data: null, loading: false })
+    if (!enabled || !isDevOverlayYearAvailable(year)) return () => { alive = false }
+    setResult({ data: null, loading: true })
     fetch(`/dev/habitat_patches_${year}.geojson`)
       .then((r) => (r.ok ? (r.json() as Promise<FeatureCollection>) : null))
       .then((json) => {
-        if (alive && json) setData(json)
+        if (alive) setResult({ data: json, loading: false })
       })
       .catch(() => {
-        /* no dev file present — overlay simply stays off */
+        if (alive) setResult({ data: null, loading: false })
       })
     return () => {
       alive = false
     }
   }, [enabled, year])
 
-  return data
+  return result
 }

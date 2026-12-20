@@ -1,5 +1,7 @@
 import type { PinnedItem } from './pins'
 import { STEPS } from '../steps'
+import type { ModelConfidenceReport } from './modelConfidence'
+import { INTERNAL_TEST_METRICS_CAPTION, type InternalTestMetricsReport } from './internalTestMetrics'
 
 export interface ReportSection {
   step: string
@@ -25,9 +27,17 @@ export interface ReportDocument {
   limitations: string[]
   sections: ReportSection[]
   overviewImage?: PinnedItem['image']
+  /** New optional report field; older saved pins and report payloads remain valid. */
+  modelConfidence?: ModelConfidenceReport
+  /** Optional static model evaluation; older saved report payloads remain valid. */
+  internalTestMetrics?: InternalTestMetricsReport
 }
 
-export function buildReportDocument(items: PinnedItem[], generatedAt = new Date(), overviewImage?: PinnedItem['image'], selectedRegion?: string): ReportDocument {
+export function buildReportDocument(
+  items: PinnedItem[], generatedAt = new Date(), overviewImage?: PinnedItem['image'],
+  selectedRegion?: string, modelConfidence?: ModelConfidenceReport,
+  internalTestMetrics?: InternalTestMetricsReport,
+): ReportDocument {
   const sections = STEPS.filter((step) => step.slug !== 'report')
     .map((step) => ({
       step: step.slug,
@@ -78,6 +88,8 @@ export function buildReportDocument(items: PinnedItem[], generatedAt = new Date(
     limitations: [...new Set(findings.map((item) => item.limitations))],
     sections,
     overviewImage: overviewImage?.approvedForReport ? { ...overviewImage } : undefined,
+    ...(modelConfidence ? { modelConfidence } : {}),
+    ...(internalTestMetrics ? { internalTestMetrics } : {}),
   }
 }
 
@@ -103,6 +115,38 @@ export function formatReportPreview(document: ReportDocument): string {
     }
     lines.push('')
   }
+
+  if (document.modelConfidence) {
+    lines.push('## Model confidence by class')
+    lines.push("Model confidence is the classifier's probability for the class it assigned. It is not validated accuracy, and it is not precision or recall.")
+    if (document.modelConfidence.earlySourceNote) {
+      lines.push('2000-2016 maps are based on 30 m Landsat data; 2017 onward uses a different source. Compare areas in hectares, and do not read changes across 2016/2017 as a trend.')
+    }
+    lines.push('Quarry confidence is low in every year and should be read with caution.')
+    for (const year of document.modelConfidence.years) {
+      lines.push(`### ${year.label} · ${year.year}`)
+      if (!year.classes) {
+        lines.push(`confidence unavailable for ${year.year}`)
+      } else {
+        for (const row of year.classes) {
+          lines.push(`- ${row.label}: mean ${row.mean_conf}%; median ${row.median_conf}%; ${row.pct_ge_80}% at or above 80%; ${row.area_ha} ha`)
+        }
+      }
+    }
+    lines.push('')
+  }
+
+  lines.push('## Internal test accuracy')
+  lines.push(INTERNAL_TEST_METRICS_CAPTION)
+  const internalMetrics = document.internalTestMetrics?.metrics ?? null
+  if (!internalMetrics) {
+    lines.push('internal test accuracy unavailable')
+  } else {
+    lines.push('2025 model')
+    lines.push(`Stage 1 overall test accuracy: ${internalMetrics.stage1.overall_test_accuracy}%`)
+    lines.push(`Stage 2 karst vs plain forest accuracy: ${internalMetrics.stage2.accuracy}% (${internalMetrics.stage2.correct}/${internalMetrics.stage2.total})`)
+  }
+  lines.push('')
 
   return lines.join('\n').trimEnd()
 }
