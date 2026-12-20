@@ -73,3 +73,7 @@ not put credential values in the manifest or Git.
 The owner must provide the data package separately. This handover does not
 assert that any existing live-site data has been copied, regenerated, or
 verified for a client account.
+
+## Forest metric inputs and provenance
+
+The study-area boundary required by `habitat_loss.py` is private and not tracked in GitHub. The data owner must transfer it securely to the client; the expected filename and placeholder location are documented in `PIPELINE.md`. The current live Forest JSON's exact producing run was not preserved. Regenerate the Forest metric with the transferred boundary, then compare and validate the result before publishing it. The metric script's year-suffixed JSON output must be copied or renamed manually to the runtime `data/forest_loss.json` filename; no repository script performs that step.
