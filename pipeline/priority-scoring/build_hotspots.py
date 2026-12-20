@@ -210,7 +210,7 @@ def main(args):
         pix_ha = abs(e.res[0] * e.res[1]) / 10_000
         raster_bbox = box(*e.bounds)
     if args.class_schema == "six-class":
-        # Annual v2 legend: 1 forest, 2 karst forest, 3 quarry,
+        # Annual v3 legend: 1 forest, 2 karst forest, 3 quarry,
         # 4 agriculture, 5 urban, 6 other. Bare rock has no separate class.
         change_classes = {(1, 3): "forest_to_quarry", (2, 3): "forest_to_quarry"}
         forest_late = (b == 1) | (b == 2)

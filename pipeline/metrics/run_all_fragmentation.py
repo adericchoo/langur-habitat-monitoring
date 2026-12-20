@@ -32,7 +32,7 @@ def main() -> int:
         if valid(target, year):
             print(f"{year}: existing output", flush=True)
             continue
-        raster = ROOT / "data" / "raster_trial" / f"class_{year}_mosaic.vrt"
+        raster = ROOT / "data" / "raster_trial_v3" / f"class_{year}_mosaic.vrt"
         if not raster.is_file() or not AREAS.is_file():
             failures.append(year)
             print(f"{year}: missing input", flush=True)

@@ -78,8 +78,8 @@ def main() -> int:
         with path.open(newline="", encoding="utf-8") as file:
             rows = list(csv.DictReader(file))
         if late not in confidence_by_year:
-            raster_paths = sorted((ROOT / "data" / "allbands").glob(
-                f"langur_v2_{late}_allbands*.tif"))
+            raster_paths = [ROOT / "updated maps" / f"langur_v3_{late}_light.tif"]
+            raster_paths = [path for path in raster_paths if path.is_file()]
             if not raster_paths:
                 raise FileNotFoundError(f"No current-year confidence raster for {late}")
             with ExitStack() as stack:
