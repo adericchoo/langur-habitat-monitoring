@@ -128,14 +128,31 @@ def test_sibling_forest_churn_excluded():
     mask = np.ones_like(a, dtype=bool)
 
     # Habitat track (target = karst, 2): only K->Q is durable loss; K<->P ignored.
-    mh = hl.metrics_in_mask(a, b, mask, px_area_ha=1.0, pixel_m=100.0, target=2)
+    mh = hl.metrics_in_mask(a, b, mask, px_area_ha=1.0, pixel_m=100.0, targets=(2,))
     assert mh["habitat_lost"] == pytest.approx(1.0)   # K->Q; K->P excluded
     assert mh["forest_gain"] == pytest.approx(0.0)    # P->K excluded, no hard->K
 
-    # Forest track (target = plain, 1): only P->Q is durable loss; P<->K ignored.
-    mf = hl.metrics_in_mask(a, b, mask, px_area_ha=1.0, pixel_m=100.0, target=1)
-    assert mf["habitat_lost"] == pytest.approx(1.0)   # P->Q; P->K excluded
-    assert mf["forest_gain"] == pytest.approx(0.0)    # K->P excluded, no hard->P
+    # Forest track (targets = plain + karst): both tree-cover classes count;
+    # their mutual transition is internal, while both transitions to quarry are loss.
+    mf = hl.metrics_in_mask(a, b, mask, px_area_ha=1.0, pixel_m=100.0, targets=(1, 2))
+    assert mf["habitat_lost"] == pytest.approx(2.0)
+    assert mf["forest_gain"] == pytest.approx(0.0)
+    assert mf["habitat_remaining"] == pytest.approx(6.0)
+
+
+def test_forest_extent_is_plain_plus_karst_and_internal_switches_are_neutral():
+    """Combined Forest includes both tree classes; 1<->2 is neither loss nor gain."""
+    assert set(hl.HARD_CLASSES) == {3, 4, 5, 6}
+    a = np.array([[1, 2, 1, 2]], dtype=np.uint8)
+    b = np.array([[2, 1, 2, 1]], dtype=np.uint8)
+    mask = np.ones_like(a, dtype=bool)
+    plain = hl.metrics_in_mask(a, b, mask, 1.0, 10.0, targets=(1,))
+    habitat = hl.metrics_in_mask(a, b, mask, 1.0, 10.0, targets=(2,))
+    forest = hl.metrics_in_mask(a, b, mask, 1.0, 10.0, targets=(1, 2))
+    assert forest["habitat_remaining"] == plain["habitat_remaining"] + habitat["habitat_remaining"]
+    assert forest["habitat_remaining"] == 4.0
+    assert forest["habitat_lost"] == 0.0
+    assert forest["forest_gain"] == 0.0
 
 
 def test_loss_rate_tracks_year_span():

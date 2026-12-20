@@ -8,7 +8,7 @@ onto the driver classes, CLIPPED to the study-area regions so a blob is the
 quarry / cropland footprint *inside* a region (a pressure on that region), not the
 whole landscape (agriculture is a landscape-wide class).
 
-v2 6-class legend (single-band classification_v2_*.tif): 3 = quarry, 4 = agriculture.
+v3 6-class legend (class band from langur_v3_*_light.tif): 3 = quarry, 4 = agriculture.
 
 Per blob: areaHa (end-year extent inside the strict region mask), deltaHa (pixels
 new since the start year inside the strict region mask),
@@ -25,8 +25,8 @@ committed/published. See CLAUDE.md / SECURITY.md.
 
 Usage (repo root, inside the venv with pipeline/metrics/requirements.txt):
     python -I pipeline/metrics/habitat_drivers.py \
-        --r-end   docs/classification_v2_2025.tif --year-end   2025 \
-        --r-start docs/classification_v2_2017.tif --year-start 2017 \
+        --r-end   data/raster_trial_v3/class_2025_mosaic.vrt --year-end   2025 \
+        --r-start data/raster_trial_v3/class_2017_mosaic.vrt --year-start 2017 \
         --areas   data/study_areas/habitat_areas.geojson \
         --out     pipeline/metrics/outputs/drivers_2025.geojson
 Defaults match those paths. Stage the result to web/public/data/drivers.json
@@ -44,8 +44,10 @@ import numpy as np
 import rasterio
 from rasterio.features import rasterize, shapes
 from rasterio.warp import transform_geom
+from shapely import distance, points
+from shapely.geometry import shape as shapely_shape
 
-# v2 legend driver classes.
+# v3 legend driver classes.
 DRIVER_CLASSES = {"quarry": 3, "agriculture": 4}
 CONNECTIVITY = 8
 
@@ -171,9 +173,15 @@ def majority_region(labels, catchment, n, k):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--r-end", default="docs/classification_v2_2025.tif")
-    ap.add_argument("--r-start", default="docs/classification_v2_2017.tif")
+    ap.add_argument("--r-end", default="data/raster_trial_v3/class_2025_mosaic.vrt")
+    ap.add_argument("--r-start", default="data/raster_trial_v3/class_2017_mosaic.vrt")
     ap.add_argument("--areas", default="data/study_areas/habitat_areas.geojson")
+    ap.add_argument("--original-areas", default=None,
+                    help="original region polygons for nearest-region attribution when --areas is buffered")
+    ap.add_argument("--extra-only", action="store_true",
+                    help="emit only quarry pixels outside original regions but within --areas")
+    ap.add_argument("--driver-only", choices=tuple(DRIVER_CLASSES), default=None,
+                    help="emit one driver class only; default emits both")
     ap.add_argument("--year-start", type=int, default=2017)
     ap.add_argument("--year-end", type=int, default=2025)
     ap.add_argument("--min-ha", type=float, default=2.0, help="drop blobs below this (speckle)")
@@ -200,7 +208,8 @@ def main():
         end = de.read(1)
         start = ds.read(1)
 
-    # Burn region ids (1..N) from the study areas; keep only in-region pixels.
+    # Burn the requested analysis boundary. The default --areas remains the original
+    # seven regions, preserving the existing output and attribution behaviour.
     with open(args.areas, encoding="utf-8") as f:
         areas = json.load(f)["features"]
     regions = []  # (idx, name, registry_id)
@@ -214,21 +223,60 @@ def main():
         regions.append((i, name, rid))
         # Study areas are EPSG:4326; rasterize needs them in the raster CRS.
         burn.append((transform_geom("EPSG:4326", crs, feat["geometry"]), i))
-    region_raster = rasterize(burn, out_shape=end.shape, transform=transform, fill=0, dtype=np.int32)
-    # Driver footprints are strictly scoped to the rasterized study-area boundaries.
-    catchment = region_raster
-    in_catchment = region_raster > 0
+    analysis_raster = rasterize(burn, out_shape=end.shape, transform=transform, fill=0, dtype=np.int32)
+    in_catchment = analysis_raster > 0
     id_by_index = {i: rid for i, _n, rid in regions}
-    log(f"regions burned: {len(regions)}  strict in-boundary pixels: {int(in_catchment.sum()):,}")
+
+    # With a buffered --areas file, assign pixels in overlapping buffers to the
+    # nearest original region edge. This matches quarry_scope.py's stable rule and
+    # prevents buffered feature order from dropping or misattributing polygons.
+    strict_region_raster = analysis_raster
+    outside_original = np.zeros(end.shape, dtype=bool)
+    nearest_region_geometries = []
+    if args.original_areas:
+        with open(args.original_areas, encoding="utf-8") as f:
+            original_areas = json.load(f)["features"]
+        original_by_id = {}
+        original_burn = []
+        for feat in original_areas:
+            name = feat["properties"]["name"]
+            rid = REGION_ID_BY_NAME.get(name)
+            if not rid:
+                raise SystemExit(f"No registry id for original study area {name!r}")
+            original_by_id[rid] = feat
+        if set(original_by_id) != set(id_by_index.values()):
+            raise SystemExit("Original and expanded study areas do not contain the same regions")
+        for i, name, rid in regions:
+            feat = original_by_id[rid]
+            original_burn.append((transform_geom("EPSG:4326", crs, feat["geometry"]), i))
+            nearest_region_geometries.append((rid, shapely_shape(
+                transform_geom("EPSG:4326", crs, feat["geometry"]))))
+        strict_region_raster = rasterize(original_burn, out_shape=end.shape, transform=transform,
+                                         fill=0, dtype=np.int32)
+        outside_original = strict_region_raster == 0
+
+    catchment = analysis_raster
+    if args.original_areas:
+        # Preserve strict assignments here. Nearest-region attribution is computed
+        # only for emitted driver pixels below, avoiding distance work across the
+        # entire buffered raster area.
+        catchment = strict_region_raster
+    if args.extra_only and not args.original_areas:
+        raise SystemExit("--extra-only requires --original-areas")
+    log(f"regions burned: {len(regions)}  analysis pixels: {int(in_catchment.sum()):,}")
 
     features = []
     counters = {}
     for kind, cls in DRIVER_CLASSES.items():
+        if args.driver_only and kind != args.driver_only:
+            continue
         # Clip both driver classes to the strict study-area mask by default. This
         # prevents quarry rims and agricultural zones from being drawn outside the
         # selected boundary. A nonzero --catchment-m is an explicit opt-in for
         # expanded attribution/geometry.
         mask = (end == cls) & in_catchment
+        if args.extra_only:
+            mask &= outside_original
         if not mask.any():
             log(f"{kind}: no pixels")
             continue
@@ -241,10 +289,31 @@ def main():
         # Closing can fill a pixel just outside a polygon edge; clip again so no
         # generated driver geometry spills beyond its study-area mask.
         cleaned &= in_catchment
+        if args.extra_only:
+            cleaned &= outside_original
         core = binary_erosion(cleaned, 1)  # 1-px core => compactness proxy
 
-        src = cleaned.astype(np.uint8)
-        geoms = [g for g, _v in shapes(src, mask=cleaned, connectivity=CONNECTIVITY, transform=transform)]
+        shape_region_indices = []
+        if args.original_areas:
+            attribution_raster = strict_region_raster.copy()
+            ring_rows, ring_cols = np.nonzero(cleaned & outside_original)
+            if ring_rows.size:
+                xs = transform.c + (ring_cols + 0.5) * transform.a + (ring_rows + 0.5) * transform.b
+                ys = transform.f + (ring_cols + 0.5) * transform.d + (ring_rows + 0.5) * transform.e
+                pixel_centers = points(xs, ys)
+                ordered = sorted(nearest_region_geometries, key=lambda item: item[0])
+                distances = np.column_stack([distance(pixel_centers, geom) for _rid, geom in ordered])
+                nearest = np.argmin(distances, axis=1)
+                index_for_id = {rid: i for i, _name, rid in regions}
+                attribution_raster[ring_rows, ring_cols] = np.asarray(
+                    [index_for_id[ordered[j][0]] for j in nearest], dtype=np.int32)
+            src = np.where(cleaned, attribution_raster, 0).astype(np.int32)
+            shape_rows = list(shapes(src, mask=cleaned, connectivity=CONNECTIVITY, transform=transform))
+            geoms = [g for g, _value in shape_rows]
+            shape_region_indices = [int(value) for _g, value in shape_rows]
+        else:
+            src = cleaned.astype(np.uint8)
+            geoms = [g for g, _v in shapes(src, mask=cleaned, connectivity=CONNECTIVITY, transform=transform)]
         n = len(geoms)
         if n == 0:
             log(f"{kind}: 0 blobs after denoise")
@@ -254,17 +323,18 @@ def main():
         area_px = np.bincount(labels.ravel(), minlength=n + 1)
         core_px = np.bincount(labels[core].ravel(), minlength=n + 1)
         new_px = np.bincount(labels[start != cls].ravel(), minlength=n + 1)  # new since start year
-        # Attribute each blob to the region catchment it overlaps most (membership
-        # test). A whole quarry crossing the catchment edge still maps to its region;
-        # a blob touching no catchment (0) is dropped below.
-        lab_region = majority_region(labels, catchment, n, len(areas))
+        if args.original_areas:
+            lab_region = np.zeros(n + 1, dtype=np.int32)
+            lab_region[1:] = np.asarray(shape_region_indices, dtype=np.int32)
+        else:
+            lab_region = majority_region(labels, catchment, n, len(areas))
 
         # In-region (STRICT polygon) portion of each blob — the part that counts as
         # the region's habitat-loss quarry footprint, distinct from the whole-object
         # areaHa. A quarry can be a huge object whose rim is mostly OUTSIDE the habitat.
         pix_lab = labels.ravel()
         pix_breg = lab_region[pix_lab]  # the attributed region of each pixel's blob
-        in_strict = (pix_lab > 0) & (pix_breg > 0) & (region_raster.ravel() == pix_breg)
+        in_strict = (pix_lab > 0) & (pix_breg > 0) & (strict_region_raster.ravel() == pix_breg)
         in_strict_px = np.bincount(pix_lab[in_strict], minlength=n + 1)
 
         kept = 0
@@ -292,6 +362,7 @@ def main():
                     "confidence": {"score": score, "label": clabel},
                     "verified": False,
                     "regionId": rid,
+                    **({"scope": "within-3km"} if args.extra_only else {}),
                 },
             })
             kept += 1

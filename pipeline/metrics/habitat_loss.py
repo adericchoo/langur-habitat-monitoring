@@ -7,29 +7,29 @@ per metric per study_area, plus an "All regions (overall)" rollup.
 
 SCREENING, NOT PROOF. A class transition is *suspected* loss, not field-verified.
 
-"Habitat" is the KARST-FOREST class (class 2) of the v2 6-class legend — the
-dedicated langur-habitat class, confirmed from the GEE author's legend (no longer
-a forest proxy). The method is class-agnostic: only the CLASS_NAMES / HABITAT_CLASS
-/ driver map below encode the legend, so a legend change stays local to them.
+"Forest" is total tree cover: plain forest + karst forest (classes 1 + 2) in the
+v3 6-class legend. "Habitat" is class 2 only, the karst-forest subset. Forest is
+a superset of Habitat; these tracks must not be summed. The class constants and
+driver map below encode the legend.
 
 Inputs are LOCAL and gitignored (rasters + study-area geometry); the CSV output is
 aggregated (hectares + public area names) and is the publishable tier.
 
 Two tracks are produced (--target both, the default): HABITAT = karst forest
-(class 2 = langur habitat) and FOREST = plain forest (class 1). Each is written to
-its own CSV, {track}_loss_{ys}_{ye}.csv, under --outdir. 1<->2 (karst<->plain
-forest) transitions count as neither loss nor gain for either track, so the two
-numbers never contaminate each other.
+(class 2 = langur habitat) and FOREST = total tree cover (classes 1 + 2). Each is
+written to its own CSV, {track}_loss_{ys}_{ye}.csv, under --outdir. For Forest,
+1<->2 transitions remain within total tree cover and count as neither loss nor
+gain. Habitat remains class 2 only.
 
 Usage (from repo root, inside the venv with requirements.txt installed):
     python -I pipeline/metrics/habitat_loss.py \
-        --r2017 docs/classification_v2_2017.tif \
-        --r2025 docs/classification_v2_2025.tif \
+        --r2017 data/raster_trial_v3/class_2017_mosaic.vrt \
+        --r2025 data/raster_trial_v3/class_2025_mosaic.vrt \
         --areas data/study_areas/habitat_areas.geojson \
         --outdir pipeline/metrics/outputs            # --target habitat|forest|both
-Defaults match those paths, so bare `python -I pipeline/metrics/habitat_loss.py`
-writes both tracks. The inputs are the single-band class extracts of the v2 GEE
-export (band 1, class 0 = nodata); not the raw multi-band langur_v2_*.tif.
+Defaults use the v3 class VRTs, so bare `python -I pipeline/metrics/habitat_loss.py`
+writes both tracks. Each VRT exposes band 1 (`class`) from a v3 `class`/`conf`
+raster; class 0 is background and excluded from study-area metrics.
 
 For a different pair of epochs, pass the rasters AND their years so the output is
 labelled correctly and loss_rate uses the right span:
@@ -53,8 +53,7 @@ from rasterio.warp import transform_geom
 
 # --- Configuration (domain calls — tune with SVW) ---------------------------
 
-# v2 GEE export, confirmed 6-class discrete legend (band 1 of langur_v2_*, as
-# extracted to the single-band classification_v2_*.tif where class 0 = nodata).
+# v3 GEE export, confirmed 6-class discrete legend (band 1 of langur_v3_*_light.tif).
 # Same legend the patch/corridor scripts use. NOTE: this is NOT the stale 4-class
 # scheme — class 2 is karst forest here, and quarry moved from 1 to 3.
 CLASS_NAMES = {
@@ -62,22 +61,15 @@ CLASS_NAMES = {
     4: "agriculture", 5: "urban", 6: "other",
 }
 
-# Two forest-type classes exist in the v2 legend: plain forest (1) and karst
-# forest (2). The script runs ONE per "track": HABITAT measures the karst-forest
-# class (2 = langur habitat, confirmed from the GEE author's legend), FOREST
-# measures plain forest (1). HABITAT_CLASS stays the default target so the existing
-# contract/metric names are unchanged.
+# Two forest-type classes exist in the v3 legend: plain forest (1) and karst
+# forest (2). HABITAT measures class 2 only; FOREST measures both classes as total
+# tree cover. HABITAT_CLASS stays the default target for direct helper calls.
 HABITAT_CLASS = 2   # karst forest = langur habitat — the 'habitat' track's target
-FOREST_CLASS = 1    # plain forest — the 'forest' track's target
-TRACKS = {"habitat": HABITAT_CLASS, "forest": FOREST_CLASS}
+FOREST_CLASSES = (1, 2)  # plain + karst forest = total tree cover
+TRACKS = {"habitat": (HABITAT_CLASS,), "forest": FOREST_CLASSES}
 
-# Both tree-cover classes. A transition BETWEEN them (1<->2) is just the fuzzy
-# karst/non-karst boundary being re-drawn between two cloudy snapshots — NOT a
-# durable change on the ground — and it churns both ways in near-equal volume. So
-# 1<->2 counts as neither loss nor gain for EITHER track: loss is only a forest
-# class converting to a HARD (non-forest) class, and gain is the reverse. This is
-# what keeps the forest (1) and habitat (2) numbers from contaminating each other.
-FOREST_CLASSES = {1, 2}
+# HARD_CLASSES excludes both tree-cover classes, so within-forest 1<->2 transitions
+# are never loss or gain for the combined Forest track.
 
 # Hard (non-forest) destination class -> contract driver metric. Only three drivers
 # exist in the contract, so: quarry=mining, agriculture=farming, urban + water/other
@@ -101,14 +93,26 @@ REAL_CLASSES = [c for c in CLASS_NAMES if c != BACKGROUND]
 # forest class is automatically excluded for whichever track we run). == driver map.
 HARD_CLASSES = [c for c in REAL_CLASSES if c not in FOREST_CLASSES]
 
-LIMITATIONS = (
+HABITAT_LIMITATIONS = (
     "Screening product: per-pixel class-transition estimate from the 2017 and 2025 "
-    "v2 land-cover rasters (6-class), not field-verified. Habitat = karst forest "
+    "v3 land-cover rasters (6-class), not field-verified. Habitat = karst forest "
     "(class 2), the dedicated langur-habitat class. habitat_lost is GROSS "
     "habitat->non-habitat (any other class, including karst-forest->forest); regain "
     "is reported separately (forest_gain) and the smaller classes carry "
     "classification noise, so gross loss over-states durable change. Two epochs "
     "only, so loss_rate is a two-point rate with no trend."
+)
+
+# Forest is the classes 1+2 total-tree-cover superset of Habitat (class 2).
+# Keep the tracks separate; their areas and losses must not be added together.
+LIMITATIONS = (
+    "Screening product: per-pixel class-transition estimate from the 2017 and 2025 "
+    "v3 land-cover rasters (6-class), not field-verified. Forest = classes 1 + 2 "
+    "(plain + karst forest; total tree cover). Habitat = class 2 (karst forest), "
+    "a subset of Forest. Forest is a superset of Habitat and must not be summed "
+    "with it. Forest-type transitions within classes 1 and 2 are not loss or gain. "
+    "Gross loss over-states durable change; two epochs only, so loss_rate is a "
+    "two-point rate with no trend."
 )
 
 OVERALL_NAME = "All regions (overall)"
@@ -144,14 +148,13 @@ def area_mask_for(geom_lonlat, ds):
 
 
 def metrics_in_mask(a, b, mask, px_area_ha, pixel_m, years=YEAR_END - YEAR_START,
-                    target=HABITAT_CLASS):
-    """All loss metrics for the forest class `target`, over the masked pixels.
+                    targets=(HABITAT_CLASS,)):
+    """All loss metrics for a set of tree-cover `targets`, over masked pixels.
 
     a, b: 2D start / end class arrays. `years` is the span between the two epochs
-    and is the denominator of loss_rate. `target` is the forest class measured
-    (HABITAT_CLASS or FOREST_CLASS); the OTHER forest class is a sibling whose
-    1<->2 churn is excluded from loss and gain (see HARD_CLASSES). Returns a dict
-    metric -> value. Metric keys keep their contract names regardless of target.
+    and is the denominator of loss_rate. Habitat passes (2,); Forest passes (1, 2).
+    Loss and gain only cross to/from HARD_CLASSES, keeping 1<->2 internal to Forest.
+    Returns a dict metric -> value with stable contract keys.
     """
     av = a[mask].astype(np.int64)
     bv = b[mask].astype(np.int64)
@@ -160,15 +163,15 @@ def metrics_in_mask(a, b, mask, px_area_ha, pixel_m, years=YEAR_END - YEAR_START
     def c(i, j):  # pixels that went class i (2017) -> class j (2025)
         return int(counts[i * 10 + j])
 
-    T = target
-    target_2017_px = sum(c(T, j) for j in REAL_CLASSES + [BACKGROUND])  # extent of T in 2017
-    target_2025_px = sum(c(i, T) for i in REAL_CLASSES + [BACKGROUND])  # extent of T in 2025
+    targets = tuple(targets)
+    target_2017_px = sum(c(t, j) for t in targets for j in REAL_CLASSES + [BACKGROUND])
+    target_2025_px = sum(c(i, t) for t in targets for i in REAL_CLASSES + [BACKGROUND])
 
     # Durable loss: target -> a HARD (non-forest) class. Gain: hard class -> target.
     # The sibling forest class is not in HARD_CLASSES, so 1<->2 is excluded both ways.
-    loss_by_dest = {d: c(T, d) for d in HARD_CLASSES}
+    loss_by_dest = {d: sum(c(t, d) for t in targets) for d in HARD_CLASSES}
     gross_loss_px = sum(loss_by_dest.values())
-    gain_px = sum(c(s, T) for s in HARD_CLASSES)
+    gain_px = sum(c(s, t) for s in HARD_CLASSES for t in targets)
 
     habitat_2017_ha = target_2017_px * px_area_ha
     lost_ha = gross_loss_px * px_area_ha
@@ -177,9 +180,9 @@ def metrics_in_mask(a, b, mask, px_area_ha, pixel_m, years=YEAR_END - YEAR_START
     quarry_ha = sum(c(i, QUARRY_CLASS) for i in REAL_CLASSES + [BACKGROUND]) * px_area_ha
 
     # core_habitat: erode the 2025 target patch inward by EDGE_DEPTH_M.
-    habitat_2025_2d = (b == T) & mask
+    target_2025_2d = np.isin(b, targets) & mask
     iters = max(1, round(EDGE_DEPTH_M / pixel_m))
-    core_px = int(binary_erosion(habitat_2025_2d, iters).sum())
+    core_px = int(binary_erosion(target_2025_2d, iters).sum())
 
     out = {
         "habitat_remaining": round(target_2025_px * px_area_ha, 1),
@@ -223,13 +226,13 @@ METRIC_ORDER = [
 ]
 
 
-def rows_for(study_area, metrics, year_start, year_end, source_script):
+def rows_for(study_area, metrics, year_start, year_end, source_script, limitations):
     for m in METRIC_ORDER:
         yield {
             "metric": m, "value": metrics[m], "unit": UNITS[m],
             "year_start": year_start, "year_end": year_end,
             "study_area": study_area, "source_script": source_script,
-            "limitations": LIMITATIONS,
+            "limitations": limitations,
         }
 
 
@@ -244,29 +247,29 @@ def _print_row(label, m):
           f"{m['driver_mining']:>3}/{m['driver_farming']:>3}/{m['driver_other']:>3}")
 
 
-def run_track(track, target, a, b, masks, union, px_area_ha, pixel_m,
+def run_track(track, targets, a, b, masks, union, px_area_ha, pixel_m,
               years, year_start, year_end, out_path):
-    """Compute one track (habitat=class 2 or forest=class 1) for every study area
+    """Compute one track (habitat=class 2 or forest=classes 1+2) per study area
     plus the union rollup, print the table, and write the contract CSV.
 
     `masks` is [(name, bool mask)]; `union` is their OR. Returns the row count.
     """
     source_script = f"{track}_loss_{year_start}_{year_end}"
-    print(f"\n=== {track.upper()} track (target class {target} = "
-          f"{CLASS_NAMES[target]}) ===")
+    print(f"\n=== {track.upper()} track (target classes {', '.join(map(str, targets))}) ===")
+    limitations = HABITAT_LIMITATIONS if track == "habitat" else LIMITATIONS
     print(f"{'study_area':<26} {'remain':>9} {'lost':>8} {'rate':>6} "
           f"{'quarry':>7} {'core':>8} {'gain':>8}  drivers(mine/farm/other)")
 
     region_rows = []
     for name, mask in masks:
-        m = metrics_in_mask(a, b, mask, px_area_ha, pixel_m, years, target=target)
-        region_rows.extend(rows_for(name, m, year_start, year_end, source_script))
+        m = metrics_in_mask(a, b, mask, px_area_ha, pixel_m, years, targets=targets)
+        region_rows.extend(rows_for(name, m, year_start, year_end, source_script, limitations))
         _print_row(name, m)
 
-    overall = metrics_in_mask(a, b, union, px_area_ha, pixel_m, years, target=target)
+    overall = metrics_in_mask(a, b, union, px_area_ha, pixel_m, years, targets=targets)
     _print_row(OVERALL_NAME, overall)
     # "Overall" first, matching the frontend sample ordering.
-    all_rows = list(rows_for(OVERALL_NAME, overall, year_start, year_end, source_script)) + region_rows
+    all_rows = list(rows_for(OVERALL_NAME, overall, year_start, year_end, source_script, limitations)) + region_rows
 
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w", newline="", encoding="utf-8") as f:
@@ -286,12 +289,12 @@ def run_track(track, target, a, b, masks, union, px_area_ha, pixel_m,
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--r2017", default="docs/classification_v2_2017.tif")
-    ap.add_argument("--r2025", default="docs/classification_v2_2025.tif")
+    ap.add_argument("--r2017", default="data/raster_trial_v3/class_2017_mosaic.vrt")
+    ap.add_argument("--r2025", default="data/raster_trial_v3/class_2025_mosaic.vrt")
     ap.add_argument("--areas", default="data/study_areas/habitat_areas.geojson")
     ap.add_argument("--target", choices=["habitat", "forest", "both"], default="both",
-                    help="which forest class to measure: habitat=karst forest "
-                         "(class 2), forest=plain forest (class 1), or both (default)")
+                    help="which track to measure: habitat=karst forest (class 2), "
+                         "forest=total tree cover (classes 1+2), or both (default)")
     ap.add_argument("--outdir", default="pipeline/metrics/outputs",
                     help="directory for the per-track CSVs ({track}_loss_{ys}_{ye}.csv)")
     ap.add_argument("--year-start", type=int, default=YEAR_START,
