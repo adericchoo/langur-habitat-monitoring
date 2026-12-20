@@ -20,9 +20,9 @@ never commit or publish the raw geometry. See CLAUDE.md.
 
 Usage (repo root, inside the venv):
     python -I pipeline/metrics/habitat_patches.py \
-        --raster docs/classification_2025.tif \
+        --raster data/raster_trial_v3/class_2025_mosaic.vrt \
         --out    pipeline/metrics/outputs/habitat_patches_2025.geojson
-Defaults match those paths. --min-ha filters P5; 0 keeps every cored patch.
+Defaults use the v3 class VRT. --min-ha filters P5; 0 keeps every cored patch.
 """
 from __future__ import annotations
 
@@ -72,7 +72,7 @@ def binary_dilation(mask, iterations):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--raster", default="docs/classification_2025.tif")
+    ap.add_argument("--raster", default="data/raster_trial_v3/class_2025_mosaic.vrt")
     ap.add_argument("--out", default="pipeline/metrics/outputs/habitat_patches_2025.geojson")
     ap.add_argument("--min-ha", type=float, default=0.0,
                     help="P5 minimum patch size in hectares; 0 keeps every cored patch")

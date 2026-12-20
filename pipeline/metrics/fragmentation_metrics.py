@@ -14,7 +14,7 @@ Metrics, per study area (a single-year snapshot of the habitat = karst-forest cl
 
 SCREENING, NOT PROOF — all derived from the land-cover classification, not field work.
 
-"Habitat" is the KARST-FOREST class (HABITAT_CLASS=2, v2 legend, = langur habitat).
+"Habitat" is the KARST-FOREST class (HABITAT_CLASS=2, v3 legend, = langur habitat).
 Patches mirror habitat_patches.py (P1 mask -> P2 denoise -> P3 8-label -> P4 require a
 core), so num_patches reconciles with the patch artifact; core_area is computed the
 same way as habitat_loss.py's core_habitat (raw habitat eroded), so the two agree.
@@ -24,7 +24,7 @@ aggregated (hectares, counts, public area names) — the publishable tier, revie
 
 Usage (repo root, inside the venv):
     python -I pipeline/metrics/fragmentation_metrics.py \
-        --raster docs/classification_v2_2025.tif --year 2025 \
+        --raster data/raster_trial_v3/class_2025_mosaic.vrt --year 2025 \
         --areas  data/study_areas/habitat_areas.geojson \
         --out    pipeline/metrics/outputs/fragmentation_2025.csv
 Defaults match those paths. --min-ha mirrors Part A P5 (0 keeps every cored patch).
@@ -42,7 +42,7 @@ from rasterio.features import geometry_mask, rasterize, shapes
 from rasterio.warp import transform_geom
 
 # --- Shared with habitat_patches.py / habitat_loss.py — keep in sync -----------
-HABITAT_CLASS = 2   # 2 = karst forest = langur habitat (v2 legend, confirmed)
+HABITAT_CLASS = 2   # 2 = karst forest = langur habitat (v3 legend, confirmed)
 EDGE_DEPTH_M = 100  # core erosion depth; == habitat_loss core_habitat / corridors core
 CONNECTIVITY = 8    # P3 — decided
 BACKGROUND = 0      # nodata / outside study area — excluded from landscape area
@@ -169,7 +169,7 @@ def rows_for(study_area, metrics, year_start, year_end, source_script):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--raster", default="docs/classification_v2_2025.tif")
+    ap.add_argument("--raster", default="data/raster_trial_v3/class_2025_mosaic.vrt")
     ap.add_argument("--areas", default="data/study_areas/habitat_areas.geojson")
     ap.add_argument("--out", default="pipeline/metrics/outputs/fragmentation_2025.csv")
     ap.add_argument("--year", type=int, default=2025,

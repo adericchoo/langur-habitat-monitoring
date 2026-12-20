@@ -26,7 +26,7 @@ Pure numpy + rasterio (no scipy/skimage), matching habitat_patches.py / habitat_
 
 Usage (repo root, inside the venv):
     python -I pipeline/metrics/habitat_corridors.py \
-        --raster docs/classification_v2_2025.tif \
+        --raster data/raster_trial_v3/class_2025_mosaic.vrt \
         --out    pipeline/metrics/outputs/habitat_corridors_2025.geojson
 Defaults match those paths. --min-ha mirrors Part A P5 (0 keeps every cored patch).
 """
@@ -52,11 +52,11 @@ except ImportError:
     from gdal_raster_adapter import rasterize, shapes, transform_geom, Window, window_transform
 
 # --- Patch formation (mirror habitat_patches.py Part A — keep in sync) --------
-HABITAT_CLASS = 2      # 2 = Karst forest = langur habitat (v2 legend, confirmed)
+HABITAT_CLASS = 2      # 2 = Karst forest = langur habitat (v3 legend, confirmed)
 EDGE_DEPTH_M = 100     # P4 core erosion depth; == habitat_loss / fragmentation core
 CONNECTIVITY = 8       # P3 — decided
 
-# --- v2 class legend (confirmed with the GEE author) --------------------------
+# --- v3 class legend (confirmed with the GEE author) --------------------------
 # NOTE: this is the NEW 6-class scheme and deliberately does NOT reuse
 # habitat_loss.CLASS_NAMES (that is the older 4-class legend). Only HABITAT_CLASS
 # happens to still be 2 in both.
@@ -398,7 +398,7 @@ def classify_corridor(classes_win, path, px_m, cost):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--raster", default="docs/classification_v2_2025.tif")
+    ap.add_argument("--raster", default="data/raster_trial_v3/class_2025_mosaic.vrt")
     ap.add_argument("--out", default="pipeline/metrics/outputs/habitat_corridors_2025.geojson")
     ap.add_argument("--min-ha", type=float, default=0.0,
                     help="P5 minimum patch size in hectares; 0 keeps every cored patch")
