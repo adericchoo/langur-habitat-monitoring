@@ -244,8 +244,6 @@ The pipeline is not run by the browser. It creates files the browser later consu
 
 ### Metrics and map overlays
 
-> Describes pipeline changes pending review; not yet part of this release.
-
 | File | Role |
 | --- | --- |
 | pipeline/metrics/habitat_loss.py | Generates forest/habitat loss, remaining area, gain, rate, quarry-footprint and driver-share summaries from annual class maps. |
@@ -253,6 +251,10 @@ The pipeline is not run by the browser. It creates files the browser later consu
 | pipeline/metrics/annual_compare.py | Produces saved year-pair comparison records consumed by the comparison dashboard. |
 | pipeline/metrics/habitat_drivers.py | Creates coarsened quarry/agriculture driver features for the map. |
 | pipeline/metrics/habitat_patches.py and habitat_patches_gdal.py | Produce habitat-patch overlays through alternative raster-processing implementations. |
+
+For the metric class definitions, v3 input paths, and command options, see
+`pipeline/metrics/FOREST_DEFINITION.md`. Forest is total tree cover (classes
+1+2); Habitat is class 2, a subset of Forest. Do not sum the two tracks.
 | pipeline/metrics/habitat_corridors.py | Generates corridor network features and their internal statuses. |
 | pipeline/metrics/gdal_raster_adapter.py | Raster/GDAL compatibility helper. |
 | pipeline/metrics/run_all_fragmentation.py | Batch runner for yearly fragmentation outputs. |

@@ -1,7 +1,5 @@
 # Habitat-loss and total-tree-cover metrics
 
-> Describes pipeline changes pending review; not yet part of this release.
-
 Turns two land-cover classification rasters (2017 and 2025) into the summary
 metrics the frontend's **Habitat loss** step reads. It emits separate Habitat
 and Forest tracks.
@@ -25,9 +23,10 @@ forest, `3` quarry, `4` agriculture, `5` urban, `6` other.
 class 2 only (karst forest, the langur-habitat subset). Forest is a superset of
 Habitat: do not sum the two tracks.
 
-## Method
+The v3 input paths and script options are documented in
+[`FOREST_DEFINITION.md`](FOREST_DEFINITION.md).
 
-> Describes pipeline changes pending review; not yet part of this release.
+## Method
 
 Everything derives from one per-pixel **2017→2025 class cross-tabulation**,
 computed inside each study-area polygon (and over their union for "All regions").
