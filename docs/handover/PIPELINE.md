@@ -1,7 +1,5 @@
 # Pipeline order and metric contracts
 
-> **Start here:** Follow [CLIENT_HANDOVER.md](CLIENT_HANDOVER.md) first for the complete non-technical handover. This file is the detailed reference for pipeline details.
-
 The owner must first transfer the required local inputs (class rasters, study
 area boundaries, and any site/protected-area layers) from the separately held
 data package. Outputs must go to a new local output folder during review; do not

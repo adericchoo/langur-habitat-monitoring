@@ -1,7 +1,5 @@
 # Client setup
 
-> **Start here:** Follow [CLIENT_HANDOVER.md](CLIENT_HANDOVER.md) first for the complete non-technical handover. This file is the detailed reference for account and first deployment details.
-
 This repository deploys the web shell as Cloudflare Worker static assets. It does
 not require a Pages project. Create a Worker project and an R2 bucket in the
 client's Cloudflare account, then configure the bindings in a local copy of
