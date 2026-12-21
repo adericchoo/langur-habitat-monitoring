@@ -39,17 +39,32 @@ The tracked Worker files provide a better inventory than the dashboard settings.
 | Resource type | Evidence in current `origin/main` | What you create / fill |
 |---|---|---|
 | Cloudflare Worker | Worker source and `backend/edge/wrangler.example.jsonc`; static assets binding `ASSETS`. No Pages configuration found. | Create one client Worker from the reviewed example; use the developer-confirmed Worker name. |
-| R2 | One `PRIVATE_FILES` R2 binding in the example config. Worker serves `/basemap/*`, `/rasters/*`, `/data/*`, `/dev/*` from this private binding. | Create one client bucket `<YOUR_BUCKET_NAME>` and bind it as `PRIVATE_FILES`. Confirm all actual objects and prefixes against the data manifest. |
-| D1 | One `DB` binding and tracked `backend/edge/migrations/0001_auth.sql` for app authentication. | Create one client D1 database, update the example config with the client database name and ID, then apply the migration. The migration supplies schema, not the developer's account records. |
+| R2 | One `PRIVATE_FILES` R2 binding in the example config. Worker serves `/basemap/*`, `/rasters/*`, `/data/*`, `/dev/*` from this private binding. | TO CONFIRM WITH DEVELOPER: actual bucket count, name, location and storage class. Create the approved client bucket `<YOUR_BUCKET_NAME>` and bind it as `PRIVATE_FILES`; confirm all actual objects and prefixes against the data manifest. |
+| D1 | One `DB` binding and tracked `backend/edge/migrations/0001_auth.sql` for app authentication. | TO CONFIRM WITH DEVELOPER: client database name/ID and whether existing account records should move. Create the database, update the example config, then apply the migration. The migration supplies schema, not the developer's account records. |
 | KV, Queues, Durable Objects, cron | No declarations found in the Worker config/source. | Do not create any unless the developer separately confirms they are in use. |
-| Worker/API names | Worker source contains login, logout, session, first-admin setup, admin-user and health routes. The file routes data prefixes through the private R2 binding. | Use the supplied config and current route implementation; do not expose R2 directly. |
+| Worker/API names | Worker source contains `/api/setup/first-admin`, `/api/login`, `/api/logout`, `/api/session`, `/api/healthz`, `/api/admin/users`, and user update/enable/disable route patterns. It routes data prefixes through the private R2 binding. | Use the supplied config and current route implementation; do not expose R2 directly. |
 | Cloudflare Access, DNS, custom domain, WAF/rate limits | Access (Cloudflare sign-in protection) is referenced by handover docs; WAF (web application firewall) and DNS/domain records are account-level settings. | TO CONFIRM WITH DEVELOPER: policy, protected routes, exact domain, DNS and any additional firewall/rate rules. |
-| Environment and secret names | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_SOURCE_DIR`, `R2_UPLOAD_WORKERS`, `GEE_SERVICE_ACCOUNT_JSON`, `FIRST_ADMIN_SETUP_SECRET`, `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `ADMIN_EMAILS`, `USER_EMAILS`, `APP_BASE_URL`, `LLM_BASE_URL`, `VITE_TILES_BASE_URL`, `VITE_BASEMAP_TILES`, and `VITE_BASEMAP_TILES_2000` appear in examples/docs/source. | Names only. The developer must confirm which names are required in each build/runtime environment. Never copy values into GitHub. |
+| Environment and secret names | `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_SOURCE_DIR`, `R2_UPLOAD_WORKERS`, `GEE_SERVICE_ACCOUNT_JSON`, `FIRST_ADMIN_SETUP_SECRET`, `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `ADMIN_EMAILS`, `USER_EMAILS`, `APP_BASE_URL`, `LLM_BASE_URL`, `VITE_TILES_BASE_URL`, `VITE_BASEMAP_TILES`, and `VITE_BASEMAP_TILES_2000` appear in examples/docs/source. | Names only. TO CONFIRM WITH DEVELOPER: which names are required for each build/runtime environment and which are secrets. Never copy values into GitHub. |
 | Data paths | Worker R2 prefixes are `/basemap/`, `/rasters/`, `/data/`, and `/dev/`. The app/data docs describe year tile paths and aggregate JSON outputs. | Copy only keys listed in the completed `docs/handover/data_manifest.template.csv`; preserve relative keys. |
 | Example data keys | `basemap/tiles-YEAR/{z}/{x}/{y}.png`, `data/forest_loss.json`, `data/habitat_loss.json`, `data/annual_compare.json`, `data/fragmentation_YEAR.json`, `data/drivers/drivers_YEAR.geojson`, `dev/habitat_patches_YEAR.geojson`, `dev/habitat_corridors_YEAR.geojson`, plus raster objects under `rasters/`. | These are contract examples, not a complete live inventory. Copy only manifest-listed objects. The Worker README treats the R2-backed prefixes as private and served through the Worker. |
 | GitHub automation | `.github/workflows/web-ci.yml` runs `npm ci`, typecheck, and build; no deploy command is in that workflow. | Cloudflare Workers Builds settings are configured in the dashboard and must be confirmed separately. |
 
 The repository documents private Earth Engine assets and the study-area boundary as owner-controlled inputs outside GitHub. The exact source exports and working rasters must be listed in the data manifest; do not assume that every source file is already in R2.
+
+## Items to confirm with the developer before setup
+
+The following details cannot be safely copied from a public example. Ask the developer to provide them in a private handover channel:
+
+- **TO CONFIRM WITH DEVELOPER:** the source repository URL, whether it supports **Use this template**, and the client’s approved branch/access method.
+- **TO CONFIRM WITH DEVELOPER:** the live Worker name and count, whether separate staging and production Workers exist, and the client config file to create from the example.
+- **TO CONFIRM WITH DEVELOPER:** the R2 bucket count and names, location/storage class, exact object keys and prefixes, and the public/private classification for every object.
+- **TO CONFIRM WITH DEVELOPER:** the source bucket and read-only transfer credential, approved destination bucket, completed manifest, expected file counts/sizes/checksums, and whether any `/dev/` objects should be copied.
+- **TO CONFIRM WITH DEVELOPER:** whether existing D1 account records should be transferred or recreated, and the secure export/import method if they must move.
+- **TO CONFIRM WITH DEVELOPER:** the Access application/policy, protected paths, user groups, domain/DNS records, and any WAF, rate-limit, or cache rules.
+- **TO CONFIRM WITH DEVELOPER:** the GitHub repository/branch connected to Workers Builds, production and preview behavior, and whether a push can deploy automatically.
+- **TO CONFIRM WITH DEVELOPER:** which listed environment-variable names are required in build time or runtime, and which secret values will be sent securely.
+- **TO CONFIRM WITH DEVELOPER:** private Earth Engine assets, study-area boundary filename/path, required rasters, export provenance, and the data package to transfer.
+- **TO CONFIRM WITH DEVELOPER:** the required backup, verification, gradual rollout, and rollback procedure for the client account.
 
 ## Information to collect
 
