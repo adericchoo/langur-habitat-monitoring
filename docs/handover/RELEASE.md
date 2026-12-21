@@ -1,5 +1,7 @@
 # Release procedure
 
+> **Start here:** Follow [CLIENT_HANDOVER.md](CLIENT_HANDOVER.md) first for the complete non-technical handover. This file is the detailed reference for release details.
+
 ## Build and audit
 
 ```powershell

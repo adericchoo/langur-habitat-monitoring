@@ -1,5 +1,7 @@
 # Attribution and licence review
 
+> **Start here:** Follow [CLIENT_HANDOVER.md](CLIENT_HANDOVER.md) first for the complete non-technical handover. This file is the detailed reference for attribution details.
+
 The repository's code licence is in the root `LICENSE` file. That code licence
 does not, by itself, establish rights to external imagery, classifications,
 protected-area boundaries, partner data, or GEE assets.

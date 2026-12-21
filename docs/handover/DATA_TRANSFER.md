@@ -1,5 +1,7 @@
 # Data transfer
 
+> **Start here:** Follow [CLIENT_HANDOVER.md](CLIENT_HANDOVER.md) first for the complete non-technical handover. This file is the detailed reference for data-transfer details.
+
 The repository contains application code and example configuration, not the
 private runtime package or private Google Earth Engine (GEE) assets. Private
 data and GEE assets are **NOT in GitHub** and must be transferred separately and
